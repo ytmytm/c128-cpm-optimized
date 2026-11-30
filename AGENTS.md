@@ -1,6 +1,6 @@
 # Working on the C128 BIOS
 
-- Treat the nested historical checkout `c128cpm/` as read-only. Build from the top-level Makefile. The standalone build uses the archival disk in `assets/`.
+- Treat the nested historical checkout `attic/c128cpm/` as read-only. Build from the top-level Makefile. The standalone build uses the archival disk in `assets/`.
 - Keep BIOS text sources in LF. The build stages uppercase CP/M names, CRLF and a CP/M EOF byte for the original assemblers. Preserve the bytes of COM, SPR and D71 files.
 - After changing a drive vector, DPB, MMU mapping or GENCPM allocation, run both hardware profiles. A successful GENCPM or an A: prompt alone cannot detect aliased banks. The expanded test copies different files through M: and N: and checks the returned bytes.
 - For performance changes, run `make benchmark`. Record the emulator revision, drive model, screen mode, workload and emulated cycles. Compare cold and repeated operations separately. The sibling 1581 tests use addresses from the May 1987 binary. Lookup symbols again before reusing a breakpoint in a rebuilt BIOS.
