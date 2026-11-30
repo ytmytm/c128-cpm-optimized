@@ -358,7 +358,7 @@ esc$E:
 ;
 esc$C:
 	call	cont$later
-	lxi	b,4*256+4		; max+1 num, offset
+	lxi	b,5*256+5		; max+1 num, offset
 	jr	esc$num$cont
 
 ;
@@ -366,14 +366,14 @@ esc$C:
 ;
 esc$B:
 	call	cont$later
-	lxi	b,4*256+0		; max+1 num, offset
+	lxi	b,5*256+0		; max+1 num, offset
 	jr	esc$num$cont
 ;
 ;	Set Attribute sequence
 ;
 esc$G:
 	call	cont$later
-	lxi	b,5*256+8		; max+1 num, table offset
+	lxi	b,5*256+10		; max+1 num, table offset
 esc$num$cont:
 	call	remove$exec$adr
 	sui	'0'			; remove ascii bias
@@ -598,16 +598,52 @@ esc$exec$adr:
 ;
 ;
 ;
+; Kaypro ESC C4 hides the VDC cursor. Repeated hides preserve the
+; previous start line and blink mode for ESC B4.
+esc$c$4:
+	mvi	a,10
+	call	R$wait
+	inp	a
+	mov	d,a
+	ani	60h
+	cpi	20h
+	rz
+	mov	a,d
+	sta	cursorMode
+	ani	1fh
+	ori	20h
+	jr	cursorSet
+esc$b$4:
+	mvi	a,10
+	call	R$wait
+	inp	a
+	ani	60h
+	cpi	20h
+	rnz
+	lda	cursorMode
+cursorSet:
+	push	psw
+	mvi	a,10
+	call	R$wait
+	pop	psw
+	outp	a
+	ret
+cursorMode: db	0
+
 esc$num$tbl:
 	dw	esc$b$0		; ESC B0	reverse video ON
 	dw	esc$b$1		; ESC B1 ???	half bright ON
 	dw	esc$b$2		; ESC B2 ???	blink ON
 	dw	esc$b$3		; ESC B3 ???	under line ON
 
+	dw	esc$b$4
+
 	dw	esc$c$0		; ESC C0	reverse video OFF
 	dw	esc$c$1		; ESC C1 ???	half bright OFF
 	dw	esc$c$2		; ESC C2 ???	blink OFF
 	dw	esc$c$3		; ESC C3 ???	under line OFF
+
+	dw	esc$c$4
 
 	dw	esc$g$0		; ESC G0 clear attributes (all G functions)
 	dw	esc$g$1		; ESC G1 alt char set

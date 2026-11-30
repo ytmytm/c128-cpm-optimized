@@ -11,6 +11,25 @@ scans   equ     5f06h
         shld    begin
         shld    cold
         shld    lookups
+	if	printer = 1
+	call	cursorreg
+	sta	oldcursor
+	lxi	d,hide
+	mvi	c,9
+	call	5
+	call	cursorreg
+	ani	60h
+	cpi	20h
+	jnz	fail
+	lxi	d,show
+	mvi	c,9
+	call	5
+	call	cursorreg
+	mov	b,a
+	lda	oldcursor
+	cmp	b
+	jnz	fail
+	endif
         call    begin
 	lxi	b,1024
 chars:	push	b
@@ -107,4 +126,29 @@ pattern:	db	1,'???????????'
 	ds	24
 fcb:	db	1,'TIMING  BIN'
 	ds	24
+	if	printer = 1
+hide:	db	27,'C4',27,'C4','$'
+show:	db	27,'B4','$'
+oldcursor: db	0
+cursorreg:
+	di
+	lda	0ff00h
+	push	psw
+	sta	0ff04h
+	lxi	b,0d600h
+	mvi	a,10
+	db	0edh,79h		; OUT (C),A
+cursorwait:
+	db	0edh,78h		; IN A,(C)
+	ora	a
+	jp	cursorwait
+	inr	c
+	db	0edh,78h
+	mov	d,a
+	pop	psw
+	sta	0ff00h
+	ei
+	mov	a,d
+	ret
+	endif
 	end
