@@ -99,6 +99,12 @@ RESET		equ	0FFFCh
 start:
 	@ldx	1,#
 	@lda	vic$cmd
+		if	georam = 0
+	@cmp	18,#
+	@beq	reuslow
+	@cmp	19,#
+	@beq	reuslow
+	endif
 	@cmp	VIC$RM$rd,#
 	@beq	reuslow
 	@cmp	VIC$RM$wr,#
@@ -144,11 +150,13 @@ iotbl:
 	dw	ram23$dsk$wr	; 17 RAM disk (bank 2 & 3) write
 	endif
 
-	if	georam
 	if	bank23 = 0
 	dw	bad$command,bad$command
 	endif
+	if	georam
 	dw	georead,geowrite
+	else
+	dw	reub1rd,reub1wr
 	endif
 NUMCMD		equ	($-IOTBL)/2	; NUMBER OF COMMANDS
 iotbl$low	equ	low(iotbl)
@@ -518,6 +526,21 @@ fast$F:				;-K
 ;
 ;
 ;
+	if	georam = 0
+reub1rd: @ldx	81h,#
+	@skip$2
+reub1wr: @ldx	80h,#
+	@lda	ram$reg
+	@pha
+	@ora	40h,#		; VIC DMA bank 1
+	@sta	ram$reg
+	@jsr	reudma
+	@lda	3eh,#
+	@sta	force$map
+	@pla
+	@sta	ram$reg
+	@rts
+	endif
 ram$dsk$rd:			; RAM disk read
 	@ldx	81h,#			;-K
 	@skip$2				;-K
@@ -526,7 +549,7 @@ ram$dsk$rd:			; RAM disk read
 ;
 ram$dsk$wr:			; RAM disk write
 	@ldx	80h,#			;-K
-	@lda	0,#
+reudma:	@lda	0,#
 	@sta	VIC$speed	; REU DMA requires 1 MHz
 	@lda	3fh,#			;-K  point to RAM bank 0
 	@stx	RM$command		;-K

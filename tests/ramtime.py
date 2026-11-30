@@ -8,7 +8,7 @@ from bootmedia import boot, root
 
 image = root / 'build/expanded.d71'
 system = (root / 'build/expanded/CPM+.SYS').read_bytes()
-pattern = bytes.fromhex('2100010ced690ced617acd')
+pattern = bytes.fromhex('2e00630ced690ced617acd')
 assert system.count(pattern) == 1
 pos = system.index(pattern) + len(pattern)
 fun65 = int.from_bytes(system[pos:pos+2], 'little')

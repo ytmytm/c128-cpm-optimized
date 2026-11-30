@@ -42,6 +42,7 @@ help:
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
 	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8, 9 and 10'
 	@echo 'make test-georam Check automatic format and persistence across cold starts'
+	@echo 'make test-multio Verify drive selection and time single and grouped REU writes'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
 	@echo 'make clean    Remove generated files'
 build/RunCPM: $(wildcard tools/runcpm/*.h) tools/runcpm/main.c
@@ -85,3 +86,7 @@ test-georam: $(geo_disk)
 	python3 -B tests/georam.py $<
 benchmark-ram: build/expanded.d71
 	python3 -B tests/ramtime.py
+
+.PHONY: test-multio
+test-multio: build/standard.d71
+	python3 -B tests/multio.py

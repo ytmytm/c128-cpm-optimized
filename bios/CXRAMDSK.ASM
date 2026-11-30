@@ -99,34 +99,71 @@ dpb$RM$512:	;	dpb	256,1,2048,2048,128,0
 	dseg
 RM$write:
 	mvi	d,VIC$RM$wr
-	lda	@dbnk		; get disk bank
-	ana	a
-	lhld	@dma
-	jrz	RM$do$rd$wr
-	call	?dkmov+3	; A<>0 transfers data from local$DMA to buffer
-	mvi	d,VIC$RM$wr
-	jr	RM$do$rd$wr$buf
-;
-;
-;
+	jr	RMtransfer
 RM$read:
 	mvi	d,VIC$RM$rd
-	lda	@dbnk		; get disk bank
-	ana	a		; is it bank zero
-	lhld	@dma
-	jrz	RM$do$rd$wr	; yes, go read it
-
-	call	RM$do$rd$wr$buf	; no,  transfer through buffer
-	lhld	@dma
-	call	?dkmov+3	; A=0 transfers data from buffer to local$DMA
+RMtransfer:
+	lda	@cnt
+	ora	a
+	jp	RMfirst
+	inr	a			; negative count of already transferred sectors
+	sta	@cnt
 	xra	a
 	ret
-;
-;
-;
-RM$do$rd$wr$buf:
+RMfirst:
+	ora	a
+	jnz	RMlength
+	inr	a			; default to one sector
+RMlength:
+	mov	e,a
+	lhld	@dma
+	lda	@dbnk
+	ora	a
+	jz	RMdirect
+	; Bank 1 changes to common RAM at E000. The relocated low pages
+	; and buffers spanning the common boundary use the BIOS copy.
+	mov	a,h
+	cpi	2
+	jrc	RMbuffered
+	add	e
+	jrc	RMbuffered
+	cpi	0e0h
+	jrc	RMbank1
+	jrnz	RMbuffered
+	mov	a,l
+	ora	a
+	jrnz	RMbuffered
+RMbank1:
+	mov	a,d
+	adi	8			; internal bank-1 commands 18/19
+	mov	d,a
+RMdirect:
+	mvi	a,1
+	sub	e
+	sta	@cnt
+	jr	RMdma
+RMbuffered:
+	xra	a
+	sta	@cnt			; subsequent calls each copy one sector
+	mov	a,d
+	cpi	VIC$RM$rd
+	jrz	RMbufread
+	mvi	a,1
+	call	?dkmov+3
+	mvi	d,VIC$RM$wr
 	lxi	h,@buffer
-RM$do$rd$wr:
+	mvi	e,1
+	jr	RMdma
+RMbufread:
+	lxi	h,@buffer
+	mvi	e,1
+	call	RMdma
+	lhld	@dma
+	xra	a
+	call	?dkmov+3
+	xra	a
+	ret
+RMdma:
 	lxi	b,VIC$speed
 	xra	a
 	outp	a
@@ -142,7 +179,8 @@ RM$do$rd$wr:
 	outp	l
 	inr	c		; RM$ext$hi
 	outp	h
-	lxi	h,256
+	mvi	l,0
+	mov	h,e
 	inr	c		; RM$count$low
 	outp	l
 	inr	c		; RM$count$hi
@@ -158,6 +196,8 @@ RM$do$rd$wr:
 ;
 	dseg
 RM$init:
+	xra	a
+	sta	@cnt
 	lxi	b,VIC$speed
 	xra	a
 	outp	a

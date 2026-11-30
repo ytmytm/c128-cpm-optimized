@@ -810,6 +810,10 @@ ipchl:
 ;		@CNT
 multio:
 	mov	a,c
+	cpi	65			; group at most 16 KiB of 256-byte sectors
+	jrc	setcount
+	xra	a			; service longer requests one sector at a time
+setcount:
 	sta	@cnt
 	ret
 
