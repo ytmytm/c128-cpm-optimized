@@ -1,5 +1,6 @@
 .DEFAULT_GOAL := all
 BANK23 ?= n
+GEORAM ?= n
 ACIA ?= n
 ACIA_ADDR ?= de00
 valid = $(and $(filter 1,$(words $(1))),$(filter $(2),$(1)))
@@ -12,24 +13,36 @@ endif
 ifeq ($(call valid,$(ACIA_ADDR),de00 df00 d700),)
 $(error ACIA_ADDR must be de00, df00 or d700)
 endif
-suffix := $(if $(filter y,$(ACIA)),-$(ACIA_ADDR))
+ifeq ($(call valid,$(GEORAM),y n),)
+$(error GEORAM must be y or n)
+endif
+ifeq ($(GEORAM)$(ACIA),yy)
+ifneq ($(ACIA_ADDR),d700)
+$(error GeoRAM and SwiftLink overlap unless ACIA_ADDR=d700)
+endif
+endif
+suffix := $(if $(filter y,$(ACIA)),-$(ACIA_ADDR))$(if $(filter y,$(GEORAM)),-geo)
 standard_disk := build/standard$(suffix).d71
 expanded_disk := build/expanded$(suffix).d71
 .PHONY: image
-image: $(if $(filter y,$(BANK23)),$(expanded_disk),$(standard_disk))
+selected := $(if $(filter y,$(BANK23)),$(expanded_disk),$(standard_disk))
+image: $(selected) $(selected:.d71=.d81)
 .PHONY: all standard expanded help test clean
 all: standard expanded
-standard: $(standard_disk)
-expanded: $(expanded_disk)
+standard: $(standard_disk) $(standard_disk:.d71=.d81)
+expanded: $(expanded_disk) $(expanded_disk:.d71=.d81)
 help:
-	@echo 'make [all]    Build both bootable D71 images'
-	@echo 'make image BANK23=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, de00)'
+	@echo 'make [all]    Build bootable D71 and D81 images for both profiles'
+	@echo 'make image BANK23=y|n GEORAM=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, de00)'
 	@echo 'make standard Build for a stock C128 with optional REU (M:)'
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
 	@echo 'make test     Exercise the images under VICE x128'
 	@echo 'make benchmark Compare FastCPM and both profiles (KIB=1..31, default 20)'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
+	@echo 'make test-boot Check D71/D81 startup on IEC units 8, 9 and 10'
+	@echo 'make test-georam Check explicit format and persistence across cold starts'
+	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
 	@echo 'make clean    Remove generated files'
 build/RunCPM: $(wildcard tools/runcpm/*.h) tools/runcpm/main.c
 	@mkdir -p build
@@ -38,7 +51,12 @@ build/ctools/ctools build/ctools/cformat &: $(wildcard tools/ctools/*)
 	@mkdir -p build/ctools
 	cp tools/ctools/* build/ctools/
 	$(MAKE) -C build/ctools -f makefile.unx ctools cformat
-build/%.d71: tools/build.py assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM) build/RunCPM build/ctools/ctools build/ctools/cformat
+build/1571.bin: tools/boot/1571.asm
+	@mkdir -p build
+	acme -o $@ $<
+build/%.d81: build/%.d71 assets/1581-system-track.bin tools/d81.py
+	python3 tools/d81.py $< assets/1581-system-track.bin $@
+build/%.d71: build/1571.bin tools/build.py assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM) build/RunCPM build/ctools/ctools build/ctools/cformat
 	python3 tools/build.py $*
 test: all
 	PROFILE_SUFFIX="$(suffix)" python3 tests/vice.py
@@ -56,3 +74,12 @@ test-1581: standard
 test-formats: build/standard.d71
 	@test -f "$(D81)" || { echo 'Set D81 to a reference C128 CP/M D81'; exit 1; }
 	python3 -B tests/formats.py "$(D81)"
+
+.PHONY: test-boot test-georam benchmark-ram
+test-boot: image
+	@set -e; for format in d71 d81; do for unit in 8 9 10; do python3 -B tests/bootmedia.py $(selected) $$unit $$format; done; done
+geo_disk := $(patsubst %-geo,%,$(basename $(selected)))-geo.d71
+test-georam: $(geo_disk)
+	python3 -B tests/georam.py $<
+benchmark-ram: build/expanded.d71
+	python3 -B tests/ramtime.py

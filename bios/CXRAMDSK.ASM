@@ -127,6 +127,9 @@ RM$read:
 RM$do$rd$wr$buf:
 	lxi	h,@buffer
 RM$do$rd$wr:
+	lxi	b,VIC$speed
+	xra	a
+	outp	a
 	lxi	b,RM$128$low
 	outp	l
 	inr	c		; RM$128$mid
@@ -155,6 +158,9 @@ RM$do$rd$wr:
 ;
 	dseg
 RM$init:
+	lxi	b,VIC$speed
+	xra	a
+	outp	a
 	lxi	b,RM$control
 	xra	a
 	outp	a			; increment both addresses

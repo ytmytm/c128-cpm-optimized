@@ -63,3 +63,17 @@ The same stock 128 KiB build ran both tests on VICE x128 3.8 r44935, PAL, 80 col
 GP formatting took 6.5% fewer cycles and gained three 2 KiB allocation blocks. The Commodore layout took 3.6% fewer cycles for the write and 0.4% fewer for the cold read. These are end-to-end command times, including the 1571, CCP and program loading. The 32 KiB results give little reason to choose GP for transfer speed. Use GP for the extra capacity or Commodore for automatic recognition. Physical-drive timing remains unmeasured.
 
 The comparison exposed an R6 login error. The selector read the previous type byte from the drive header when it should have stored the chosen MFM type. Choosing GP could therefore install its DPB and still dispatch transfers through another geometry. The corrected store and the FORMAT81 channel inquiry are exercised by `make test-formats D81=/path/to/c128-cpm.d81`.
+
+## RAM disk sector transfers
+
+`make benchmark-ram` compares 64 pairs of 256-byte writes and reads on VICE x128 3.8 r44935 (PAL C128, 80 columns, four banks). Each alternative uses the same common-memory buffer and sector. The stopwatch includes register setup, the loop and both CPU handoffs on the 8502 path. It excludes CP/M file calls and disk caching. Before and after timing, the test wipes the buffer between writing the pattern and reading it back. The host also checks physical RAM bank 2 or the saved cartridge image.
+
+| Target | 8502 cycles per pair | Native Z80 cycles per pair | Implementation in the system image |
+| --- | ---: | ---: | --- |
+| 512 KiB REU | 1,464 | 860 | Z80 programs the REU registers, 8502 issues DMA at 1 MHz |
+| Internal banks 2/3 | 5,186 | 6,337 | 8502 relocates its stack page and copies with PHA/PLA |
+| 512 KiB GeoRAM | 5,053 | 10,933 | 8502 indexes the cartridge window at $DE00 |
+
+These counts are emulator system cycles, rounded to the nearest cycle per pair. The Z80 internal-bank test maps page 1 while bank 1 is selected and uses LDIR. The GeoRAM comparison uses fixed-buffer indexed 8502 loads and stores versus Z80 IN/OUT with an incrementing port address. Both select a page for each sector. The production GeoRAM driver also derives the two selector bytes from the BIOS track and stages BDOS buffers as needed.
+
+VICE completed a Z80-triggered REU transfer. The REU programming documentation requires 8502 control and 1 MHz for a DMA request. The shipped driver clears $D030 before REU register setup and again on the 8502 before issuing the command. Physical C128 timings have not been measured. [REU operation description](https://manuals.plus/m/f2dc4b4673c215a0de92a9cd082b163905e2f5f92c4971dae3eef70ac39a13e0.pdf)

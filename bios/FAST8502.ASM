@@ -97,7 +97,14 @@ RESET		equ	0FFFCh
 ; **** THIS IS THE COMMAND LOOP ****
 ;
 start:
-	@ldx	1,#		;-K  get desired system speed
+	@ldx	1,#
+	@lda	vic$cmd
+	@cmp	VIC$RM$rd,#
+	@beq	reuslow
+	@cmp	VIC$RM$wr,#
+	@bne	setspeed
+reuslow: @dex
+setspeed:
 	@stx	vic$speed	;-K  set system speed
 	@ldx	-1,#		;-K
 	@txs			;-K set the stack to the top
@@ -137,6 +144,12 @@ iotbl:
 	dw	ram23$dsk$wr	; 17 RAM disk (bank 2 & 3) write
 	endif
 
+	if	georam
+	if	bank23 = 0
+	dw	bad$command,bad$command
+	endif
+	dw	georead,geowrite
+	endif
 NUMCMD		equ	($-IOTBL)/2	; NUMBER OF COMMANDS
 iotbl$low	equ	low(iotbl)
 
@@ -192,6 +205,8 @@ bad$command:
 ;	initialize the 8502
 ;
 initilize:			;**CMD ENTRY**
+	@lda	0bah		; last SETLFS in the bootstrap
+	@sta	bootunit
 	@ldx	low(irqs),#		;-K
 	@ldy	high(irqs),#		;-K
 	@stx	314h			;-K  IRQ vector
@@ -511,6 +526,8 @@ ram$dsk$rd:			; RAM disk read
 ;
 ram$dsk$wr:			; RAM disk write
 	@ldx	80h,#			;-K
+	@lda	0,#
+	@sta	VIC$speed	; REU DMA requires 1 MHz
 	@lda	3fh,#			;-K  point to RAM bank 0
 	@stx	RM$command		;-K
 	@sta	force$map		;-K
@@ -574,6 +591,33 @@ ram23$dsk$loop$end:
 	@ldx	DEVNO		; restore stack
 	@txs
 	@plp
+	@rts
+	endif
+
+	if	georam
+georead:
+	@jsr	geopage
+geordlp:
+	@lda	0de00h,x
+	@sta	@buffer,x
+	@inx
+	@bne	geordlp
+	@rts
+geowrite:
+	@jsr	geopage
+geowrlp:
+	@lda	@buffer,x
+	@sta	0de00h,x
+	@inx
+	@bne	geowrlp
+	@rts
+geopage:
+	@lda	vic$trk
+	@and	63,#
+	@sta	0dffeh
+	@lda	vic$sect
+	@sta	0dfffh
+	@ldx	0,#
 	@rts
 	endif
 
@@ -779,7 +823,17 @@ unit$nu$0:
 	@adc	0,#		; set the lsb if carry set (carry cleared)
 	@sta	F$cmd
 	@tya 			;-K get device # to A
-	@sta	devno		;-K save device #
+	@cpy	8,#
+	@bne	otherunit
+	@lda	bootunit
+	@jmp	unitset
+otherunit:
+	@cpy	bootunit
+	@bne	unitset
+	@lda	8,#
+unitset:	@sta	devno
+	@tya
+	@clc
 	@adc	3,#		;-K make the data chan# (carry cleared above)
 	@sta	datchn		;-K save data chan#
 	@adc	4,#		;-K make the cmd chan#
@@ -792,6 +846,7 @@ unit$nu$0:
 	page
 
 ;
+bootunit: db 8
 ; **** CONVERT BINARY TO ASCII ****
 ;
 BINASC:

@@ -42,8 +42,8 @@ def test(image, profile, work, kib=12, benchmark=False):
     (work / 'DONE.COM').write_bytes(bytes.fromhex('21 34 12 36 76 e9'))
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    addr = os.getenv('PROFILE_SUFFIX', '').lstrip('-') if image.stem != 'cpmfast' else ''
-    reu = profile == 'expanded' and not benchmark and addr != 'df00'
+    addr = os.getenv('PROFILE_SUFFIX', '').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
+    reu = profile == 'expanded' and not benchmark and addr != 'df00' and not image.stem.endswith('-geo')
     test_ram_drives = full_banks and not benchmark
     serial = bool(addr) and not benchmark
     if serial:
@@ -116,6 +116,10 @@ def test(image, profile, work, kib=12, benchmark=False):
                     'g', f'delete {number}' if check_irq else 'delete', 'stopwatch', 'stopwatch reset']
     if serial:
         monitor += ['break 5f07', 'g', f'delete {first + 6}']
+    if reu:
+        # Arm after the timed workload, before the PIP round trip through M:.
+        monitor += ['watch store df01 if (@io:$d030 & $01) == $01',
+                    f'command {first + 6 + int(serial)} "quit"']
     monitor += ['break 1234', 'g', 'r', 'bank vdc', 'bsave "screen.bin" 0 0000 07cf', 'detach 8', 'quit']
     (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
     args += ['-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname', 'test.log',

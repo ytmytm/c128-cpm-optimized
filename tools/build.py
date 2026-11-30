@@ -8,9 +8,12 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 variant = sys.argv[1]
-profile, _, port = variant.partition('-')
+geo = variant.endswith('-geo')
+profile, _, port = variant.removesuffix('-geo').partition('-')
 if profile not in ('standard', 'expanded') or port not in ('', 'de00', 'df00', 'd700'):
     sys.exit('Unknown hardware profile')
+if geo and port in ('de00', 'df00'):
+    sys.exit('GeoRAM and SwiftLink overlap unless ACIA_ADDR=d700')
 output = root / 'build' / variant
 output.mkdir(exist_ok=True)
 log = output / 'build.log'
@@ -28,6 +31,9 @@ with tempfile.TemporaryDirectory() as tmp:
         if src.suffix != '.SPR':
             if src.name == 'CZ.SUB' and profile == 'standard':
                 data = data.replace(b'rmac cxram23d $$pz-s\n', b'').replace(b',cxram23d,', b',')
+            if geo and src.name == 'CZ.SUB':
+                data = data.replace(b'cxramdsk', b'cxgeo')
+                data = b'mac geoinit $$pz-s\n' + data
             data = data.replace(b'\n', b'\r\n') + b'\x1a'
         if src.name == 'GENCPM.DAT' and port == 'df00':
             # M: has no DPH in this configuration. N: owns its buffers.
@@ -36,6 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
         (drive / src.name).write_bytes(data)
     (drive / 'PROFILE.LIB').write_bytes((
         f"bank23 equ {int(profile == 'expanded')}\r\nacia equ {int(bool(port))}\r\n"
+        f"georam equ {int(geo)}\r\n"
         f"port65 equ 0{port or 'de00'}h\r\nwithreu equ {int(port != 'df00')}\r\n\x1a"
     ).encode())
     with log.open('wb') as out:
@@ -72,8 +79,18 @@ with tempfile.TemporaryDirectory() as tmp:
     (work / 'FORMAT81.COM').write_bytes(fmt)
     files = [system, work / 'FORMAT81.COM', programs / 'DISKINFO.COM']
     remove = ['cpm+.sys', 'screen40.com']
+    if geo:
+        remove.append('initdir.com')
+        hexf = drive / 'GEOINIT.HEX'
+        hexf.write_bytes(hexf.read_bytes().split(b'\x1a')[0])
+        subprocess.run(['objcopy', '-I', 'ihex', '-O', 'binary', hexf, work / 'GEOINIT.COM'], check=True)
+        program = work / 'GEOINIT.COM'
+        with program.open('ab') as pad:
+            pad.write(bytes(-pad.tell() % 128))
+        files.append(work / 'GEOINIT.COM')
     if port:
-        remove.append('initdir.com')  # available on the original utilities disk
+        if 'initdir.com' not in remove:
+            remove.append('initdir.com')  # available on the original utilities disk
         for name, offsets in (
             ('QTERM.COM', (0x33, 0x43, 0x86, 0x1d5, 0x1ef, 0x207, 0x222, 0x23a)),
             ('INITACIA.COM', (0x1b,)),
@@ -99,4 +116,6 @@ with tempfile.TemporaryDirectory() as tmp:
         if (extracted / name).read_bytes() != file.read_bytes():
             sys.exit(f'{name} changed during disk packaging')
     shutil.copyfile(system, output / system.name)
+    with image.open('r+b') as disk:
+        disk.write((root / 'build/1571.bin').read_bytes())
     image.replace(output.with_suffix('.d71'))

@@ -1,17 +1,17 @@
 # CP/M Plus for the Commodore 128
 
-An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 disk support and an optional RAM disk in internal banks 2 and 3. Both boot images use the FastCPM command processor and utilities. Boot from device 8 with a 1571 or a compatible emulator and use the VDC display.
+An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 disk support and an optional RAM disk in internal banks 2 and 3. Both boot images use the FastCPM command processor and utilities. Use the VDC display. A: follows the IEC unit selected by the C128 KERNAL, including a manual BASIC 7.0 boot such as `BOOT U9`. If the selected unit is 9, B: addresses unit 8. The same swap applies to C: or D: for units 10 or 11.
 
 | Boot disk | Target hardware | RAM drives |
 | --- | --- | --- |
-| `build/standard.d71` | Stock 128 KiB C128, including machines with an REU | M: when an REU is present |
-| `build/expanded.d71` | 256 KiB C128 with MMU-addressable banks 2 and 3 | N: in internal RAM and M: when an REU is present |
+| `build/standard.d71`, `build/standard.d81` | Stock 128 KiB C128, including machines with an REU | M: when an REU is present |
+| `build/expanded.d71`, `build/expanded.d81` | 256 KiB C128 with MMU-addressable banks 2 and 3 | N: in internal RAM and M: when an REU is present |
 
 **Select the expanded image only on a machine with banks 2 and 3.** Its driver takes ownership of both banks at boot. An external REU alone calls for the standard image. The expanded driver preserves a recognized N: directory across reinitialization. Removing power loses its contents. Its 128 KiB hold 126 KiB of file data and 64 directory slots, one used for the volume label.
 
 ## Build and boot
 
-On Linux, install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers and Python 3.9 or later. From the Linux shell, Make compiles RunCPM and ctools. RunCPM executes the guest build script `bios/CZ.SUB`. RMAC/MAC assemble the BIOS, LINK builds the relocatable BIOS, GENCPM AUTO applies GENCPM.DAT, and ADDBIOS produces CPM+.SYS. The native ctools executable installs that file in a copy of the FastCPM D71. It runs offline. Output includes both D71 images, a standalone `CPM+.SYS` and the guest build log under each profile directory.
+On Linux, install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers, ACME, GNU objcopy and Python 3.9 or later. From the Linux shell, Make compiles RunCPM and ctools. RunCPM executes the guest build script `bios/CZ.SUB`. RMAC/MAC assemble the BIOS, LINK builds the relocatable BIOS, GENCPM AUTO applies GENCPM.DAT, and ADDBIOS produces CPM+.SYS. The native ctools executable installs that file in a copy of the FastCPM D71. It runs offline. Every profile produces a D71 for a 1571 and a Commodore-format D81 for a 1581, with the same system, CP/M user areas, utilities and file attributes. Build output also includes a standalone `CPM+.SYS` and the guest build log under each profile directory.
 
 ```sh
 make help
@@ -21,6 +21,8 @@ x128 -default -80col -c128fullbanks -drive8type 1571 -drive8truedrive -8 build/e
 ```
 
 Add `-reu -reusize 512` to emulate a 512 KiB REU. At the A> prompt, use `DIR [SYS]` to list the system utilities. On the expanded image try `PIP N:DEMO.COM=A:PIP.COM[OR]`. The R option lets PIP read the system file. The system uses the R6 keyboard definitions assembled into the BIOS by ADDBIOS.
+
+The D71 stub selects the IEC device in both SETLFS calls of the relocated C128 ROM loader. The D81 selects it in both disk-resident loader stages. Its reserved 5 KiB on cylinder 40 comes from the Commodore May 1987 system disk (uncompressed SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`). [Commodore D81](https://www.zimmers.net/anonftp/pub/cbm/demodisks/c128/cpm.622-5002336.d81.gz)
 
 ## Hardware options
 
@@ -32,6 +34,8 @@ x128 -default -80col -c128fullbanks -acia1 -acia1mode 1 -acia1base 0xd700 \
     -drive8type 1571 -drive8truedrive -8 build/expanded-d700.d71
 make test ACIA=y ACIA_ADDR=d700
 ```
+
+For a battery-backed GeoRAM of at least 512 KiB, build with `GEORAM=y`. This assigns M: to the first 512 KiB of GeoRAM. N: remains available with `BANK23=y`. A simultaneous SwiftLink requires `ACIA_ADDR=d700` because GeoRAM uses both cartridge I/O regions. Boot reads a versioned signature. An unrecognized cartridge stays offline and its data is preserved. To dedicate the cartridge to CP/M, run **`GEOINIT ERASE`** and cold-boot. This explicitly clears the directory and writes the signature. The volume has 506 KiB for files. A larger cartridge uses the same layout in its first 512 KiB.
 
 All three addresses assume a SwiftLink-compatible double-speed crystal. The BIOS provides a polled `6551` character device, initially at 9600 baud, 8N1. Assign it with `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551`. QTERM sets its own baud rate and installs its receive hook on entry. Run `QTERM` for terminal mode or pass a chat script. `INITACIA OFF` drops DTR, and `INITACIA` enables the interface again. ACIA images include the July 1990 QTERM 4.2g patch with the corrected erase-to-end-of-screen sequence. The build relocates the register accesses in QTERM and INITACIA together with the BIOS. The ACIA images omit INITDIR.COM to make room. The original utility is on `assets/cpmfast.d71`. The archived package includes a [QTERM manual](docs/QTERM.DOC) and [chat script reference](docs/QTCHAT.DOC).
 
@@ -64,7 +68,7 @@ The historical checkout includes Carsten Elton Sørensen's build repository at `
 
 Both the initial backup of the command processor and its warm reload briefly reduce the common area from 8 KiB to 4 KiB. The BIOS copies 16 bytes at a time with maskable interrupts disabled, then restores the normal mapping and enables interrupts between chunks. In VICE the previous build entered the IM2 vector at $FDFD with $D506 equal to $09 during a warm reload (HL = $E033, DE = $0133). The emulator test now stops on that condition. [Original bug report](https://web.archive.org/web/20260223225000/https://c-128.freeforums.net/thread/915/0000-bios-bugs-finally-solved)
 
-The 40-column driver was removed in R6. The packaged disk omits SCREEN40.COM. The boot sector sends FastCPM's verify-setting command to device 8, and the BIOS skips the VDC track/sector update on each transfer.
+The 40-column driver was removed in R6. The packaged disk omits SCREEN40.COM. The D71 boot sector sends FastCPM's verify-setting command to the selected device, and the BIOS skips the VDC track/sector update on each transfer.
 
 ## Verification
 
@@ -72,6 +76,9 @@ Tests additionally need GNU objcopy and VICE x128 with C128 and drive ROMs. Set 
 
 ```sh
 make test
+make test-boot
+make test-georam
+make benchmark-ram
 make benchmark            # 20 KiB file, FastCPM and both profiles
 make benchmark KIB=24     # exceed the floppy data cache
 make test-1581 D81=/path/to/c128-cpm.d81
