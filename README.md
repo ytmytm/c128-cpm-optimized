@@ -1,28 +1,29 @@
 # CP/M Plus for the Commodore 128
 
-An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 disk support and an optional RAM disk in internal banks 2 and 3. Both boot images use the FastCPM command processor and utilities. Use the VDC display. A: follows the IEC unit selected by the C128 KERNAL, including a manual BASIC 7.0 boot such as `BOOT U9`. If the selected unit is 9, B: addresses unit 8. The same swap applies to C: or D: for units 10 or 11.
+An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 disk support and an optional RAM disk in internal banks 2 and 3. All boot images use the FastCPM command processor and utilities. Use the VDC display. A: follows the IEC unit selected by the C128 KERNAL, including a manual BASIC 7.0 boot such as `BOOT U9`. If the selected unit is 9, B: addresses unit 8. The same swap applies to C: or D: for units 10 or 11.
 
 | Boot disk | Target hardware | RAM drives |
 | --- | --- | --- |
-| `build/standard.d71`, `build/standard.d81` | Stock 128 KiB C128, including machines with an REU | M: when an REU is present |
-| `build/expanded.d71`, `build/expanded.d81` | 256 KiB C128 with MMU-addressable banks 2 and 3 | N: in internal RAM and M: when an REU is present |
+| `build/standard.d64`, `build/standard.d71`, `build/standard.d81` | Stock 128 KiB C128, including machines with an REU | M: when an REU is present |
+| `build/expanded.d64`, `build/expanded.d71`, `build/expanded.d81` | 256 KiB C128 with MMU-addressable banks 2 and 3 | N: in internal RAM and M: when an REU is present |
 
 **Select the expanded image only on a machine with banks 2 and 3.** Its driver takes ownership of both banks at boot. An external REU alone calls for the standard image. The expanded driver preserves a recognized N: directory across reinitialization. Removing power loses its contents. Its 128 KiB hold 126 KiB of file data and 64 directory slots, one used for the volume label.
 
 ## Build and boot
 
-On Linux, install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers, ACME, GNU objcopy and Python 3.9 or later. From the Linux shell, Make compiles RunCPM and ctools. RunCPM executes the guest build script `bios/CZ.SUB`. RMAC/MAC assemble the BIOS, LINK builds the relocatable BIOS, GENCPM AUTO applies GENCPM.DAT, and ADDBIOS produces CPM+.SYS. The native ctools executable installs that file in a copy of the FastCPM D71. It runs offline. Every profile produces a D71 for a 1571 and a Commodore-format D81 for a 1581, with the same system, CP/M user areas, utilities and file attributes. Build output also includes a standalone `CPM+.SYS` and the guest build log under each profile directory.
+On Linux, install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers, ACME, GNU objcopy and Python 3.9 or later. From the Linux shell, Make compiles RunCPM and ctools. RunCPM executes the guest build script `bios/CZ.SUB`. RMAC/MAC assemble the BIOS, LINK builds the relocatable BIOS, GENCPM AUTO applies GENCPM.DAT, and ADDBIOS produces CPM+.SYS. The native ctools executable installs that file in a copy of the FastCPM D71. It runs offline. Every profile produces a D71 for a 1571 and a Commodore-format D81 for a 1581, with the same system, CP/M user areas, utilities and file attributes. Every profile also produces a single-sided D64 for a 1541. It includes the system, startup script, file utilities, both disk formatters and the tools selected by the hardware profile. The larger help files and additional utilities are available on D71 and D81. The stock D64 leaves 42 KiB free. Build output also includes a standalone `CPM+.SYS` and the guest build log under each profile directory.
 
 ```sh
 make help
 make -j2
+x128 -default -80col -drive8type 1541 -drive8truedrive -8 build/standard.d64
 x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
 x128 -default -80col -c128fullbanks -drive8type 1571 -drive8truedrive -8 build/expanded.d71
 ```
 
 Add `-reu -reusize 512` to emulate a 512 KiB REU. At the A> prompt, use `DIR [SYS]` to list the system utilities. On the expanded image try `PIP N:DEMO.COM=A:PIP.COM[OR]`. The R option lets PIP read the system file. The system uses the R6 keyboard definitions assembled into the BIOS by ADDBIOS.
 
-The D71 stub selects the IEC device in both SETLFS calls of the relocated C128 ROM loader. The D81 selects it in both disk-resident loader stages. Its reserved 5 KiB on cylinder 40 comes from the Commodore May 1987 system disk (uncompressed SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`). [Commodore D81](https://www.zimmers.net/anonftp/pub/cbm/demodisks/c128/cpm.622-5002336.d81.gz)
+The D64 and D71 boot stub selects the IEC device in both SETLFS calls of the relocated C128 ROM loader. The D81 selects it in both disk-resident loader stages. Its reserved 5 KiB on cylinder 40 comes from the Commodore May 1987 system disk (uncompressed SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`). [Commodore D81](https://www.zimmers.net/anonftp/pub/cbm/demodisks/c128/cpm.622-5002336.d81.gz)
 
 ## Hardware options
 

@@ -13,7 +13,9 @@ from d81 import pack
 
 
 def boot(work, image, unit, media, commands, extra=(), monitor=None):
-    disk = work / 'boot.d71'
+    if media == 'd64':
+        image = image.with_suffix('.d64')
+    disk = work / ('boot' + image.suffix)
     track = (root / 'assets/1581-system-track.bin').read_bytes()
     if media == 'd81' and image.with_suffix('.d81').read_bytes() != pack(image.read_bytes(), track):
         raise ValueError('Released D81 differs from the source file set')
@@ -24,7 +26,8 @@ def boot(work, image, unit, media, commands, extra=(), monitor=None):
     profile.write_bytes(('\r\n'.join([*commands, 'done']) + '\r\n\x1a').encode())
     tool = root / 'build/ctools/ctools'
     subprocess.run([tool, disk, 'e', 'profile.sub'], check=True)
-    subprocess.run([tool, disk, 'e', 'ed.com'], check=True)  # space for the submit queue
+    if media != 'd64':
+        subprocess.run([tool, disk, 'e', 'ed.com'], check=True)  # space for the submit queue
     subprocess.run([tool, disk, 'p', profile, program], check=True)
     if media == 'd81':
         data = pack(disk.read_bytes(), track)
@@ -32,7 +35,7 @@ def boot(work, image, unit, media, commands, extra=(), monitor=None):
         disk.write_bytes(data)
     (work / 'm').write_text(monitor or 'break 1234\ng\nr\nbank vdc\nbsave "screen" 0 0000 07cf\nquit\n')
     args = [os.getenv('X128', 'x128'), '-default', '-console', '-warp', '+sound', '-80col',
-            f'-drive{unit}type', '1581' if media == 'd81' else '1571',
+            f'-drive{unit}type', {'d64': '1541', 'd71': '1571', 'd81': '1581'}[media],
             f'-drive{unit}truedrive', f'-{unit}', disk, '-moncommands', 'm',
             '-initbreak', 'reset', '-monlog', '-monlogname', 'monitor',
             '-limitcycles', '400000000', *extra]
@@ -52,8 +55,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('image', type=Path)
     parser.add_argument('unit', type=int)
-    parser.add_argument('media', choices=['d71', 'd81'])
+    parser.add_argument('media', choices=['d64', 'd71', 'd81'])
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        boot(Path(tmp), args.image, args.unit, args.media, [])
+        work = Path(tmp)
+        commands = ['pip a:proof.com=a:diskinfo.com[o]'] if args.media == 'd64' else []
+        boot(work, args.image, args.unit, args.media, commands)
+        if args.media == 'd64':
+            subprocess.run([root / 'build/ctools/ctools', 'boot.d64', 'g', 'proof.com'], cwd=work, check=True)
+            if (work / 'proof.com').read_bytes() != (root / 'assets/programs/DISKINFO.COM').read_bytes():
+                raise ValueError('D64 file written by PIP failed readback')
     print(f'{args.media} unit {args.unit} booted and executed PROFILE.SUB')
