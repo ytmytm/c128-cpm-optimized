@@ -7,4 +7,4 @@
 - After changing MFM login or sector translation, run `make test-formats D81=...`. The test boots a fresh emulator to read each work disk after writing it. A valid empty directory alone can hide an incorrect side or sector mapping.
 - For ACIA changes run `make test ACIA=y ACIA_ADDR=...` at each affected address. QTERM uses a relocated receive hook while BDOS AUX uses the polled BIOS driver. The guest test sends a distinct byte down each path.
 - For boot-loader changes run `make test-boot`. A successful loader banner precedes the BIOS handoff to A:. The test executes a transient from the selected unit.
-- For persistent RAM disks compare the entire unrecognized cartridge before and after boot, then cold-boot a recognized cartridge and verify a multi-bank file through a separate disk. Run `make test-georam`.
+- For persistent RAM disks verify that first boot updates only the signature and directory, then cold-boot a recognized cartridge and verify a multi-bank file through a separate disk. Run `make test-georam`.

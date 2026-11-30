@@ -41,7 +41,7 @@ help:
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
 	@echo 'make test-boot Check D71/D81 startup on IEC units 8, 9 and 10'
-	@echo 'make test-georam Check explicit format and persistence across cold starts'
+	@echo 'make test-georam Check automatic format and persistence across cold starts'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
 	@echo 'make clean    Remove generated files'
 build/RunCPM: $(wildcard tools/runcpm/*.h) tools/runcpm/main.c

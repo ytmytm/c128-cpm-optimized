@@ -1,4 +1,4 @@
-"""Exercise mounting, explicit initialization and cold-boot persistence."""
+"""Exercise mounting, automatic initialization and cold-boot persistence."""
 import subprocess
 import sys
 import tempfile
@@ -23,12 +23,13 @@ with tempfile.TemporaryDirectory() as tmp:
         boot(work, image, 8, 'd71', commands, [*extra, '-drive9type', '1571', '-drive9truedrive', '-9', floppy])
 
     start([])
-    assert geo.read_bytes() == original
-    start(['geoinit erase'])
-    data = geo.read_bytes()
-    assert data.startswith(b'C128CPM-GEO512\x01')
-    assert data[2048:6144] == bytes([0xe5]) * 4096
-    assert data[6144:] == original[6144:]
+    expected = bytearray(original)
+    expected[:len(wrong_version)] = b'C128CPM-GEO512\x01'
+    expected[2048:6144] = bytes([0xe5]) * 4096
+    assert geo.read_bytes() == expected
+
+    # A blank cartridge must be usable by PIP during its first boot.
+    geo.write_bytes(bytes(len(original)))
     start(['pip m:check.bin=a:help.hlp[or]'])
     saved = geo.read_bytes()
     assert bytes(b & 0x7f for b in saved[2049:2060]) == b'CHECK   BIN'
@@ -37,4 +38,4 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([root / 'build/ctools/ctools', image, 'g', 'help.hlp'], cwd=work, check=True)
     assert (work / 'proof.bin').read_bytes() == (work / 'help.hlp').read_bytes()
     assert geo.read_bytes() == saved
-    print('Unknown contents preserved, explicit format verified, file survived a cold boot.')
+    print('Automatic format verified, M: usable on first boot, file survived a cold boot.')
