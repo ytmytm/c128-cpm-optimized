@@ -111,7 +111,11 @@ start:
 	@bne	setspeed
 reuslow: @dex
 setspeed:
-	@stx	vic$speed	;-K  set system speed
+	@stx	vic$speed
+	@cmp	VIC$PT$rd,#
+	@bne	withstack
+	@jmp	port$rd			; no stack or dispatch writes for CAPS LOCK
+withstack:
 	@ldx	-1,#		;-K
 	@txs			;-K set the stack to the top
 	@JSR	VICIO		;-K  go find and do requested operation
@@ -225,11 +229,6 @@ initilize:			;**CMD ENTRY**
 	@sty	319h			;-K
 
 	@jsr	en$kernal		;-K
-	@lda	0fffeh			;+K
-	@sta	0fffeh			;+K  write to RAM under ROM
-	@lda	0ffffh			;+K
-	@sta	0ffffh			;+K
-
 	@lda	6,#			;+K
 	@sta	CIA2+data$dir$b		;+K setup user port for RS232
 

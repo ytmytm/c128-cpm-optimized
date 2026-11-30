@@ -42,6 +42,7 @@ help:
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
 	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8, 9 and 10'
 	@echo 'make test-georam Check automatic format and persistence across cold starts'
+	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
 	@echo 'make test-reu  Verify eight REU geometries and high-address file writes'
 	@echo 'make test-multio Verify drive selection and time single and grouped REU writes'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
@@ -95,3 +96,7 @@ test-multio: build/standard.d71
 .PHONY: test-reu
 test-reu: build/standard.d71
 	@set -e; for kib in 128 256 512 1024 2048 4096 8192 16384; do python3 -B tests/reu.py $$kib; done
+
+.PHONY: test-interrupts
+test-interrupts: build/standard.d71
+	python3 -B tests/interrupts.py

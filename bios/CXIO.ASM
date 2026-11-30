@@ -159,7 +159,16 @@ fun$di$wait:
 	lda	RS232$status
 	ani	01000010b		; transmitting or receiving ?
 	jrnz	fun$di$wait		; yes, wait for int to clean up
+	lda	vic$cmd
+	cpi	vic$PT$rd
+	jnz	fun$enable
+	db	0edh,057h		; LD A,I puts IFF2 in P/V
+	jr	fun$save
+fun$enable:
+	xra	a			; even parity: usual EI on return
+fun$save:
 	di
+	push	psw
 	lda	force$map		; get current MMU configuration
 	push	psw			; save it
 	sta	io$0			; make I/O 0 current
@@ -185,7 +194,10 @@ fun$di$wait:
 
 	pop	psw			; recover the MMU config.
 	sta	force$map		; restore it
-	ei				; turn interrupts back on
+	pop	psw
+	jpo	fun$result
+	ei
+fun$result:
 	lda	vic$data		; get command results
 	ora	a			; set the zero flag if A=0
 	ret
@@ -333,6 +345,9 @@ lx2:
 	page
 ;
 ;
+	lxi	h,rawIRQ
+	shld	0fffah			; 8502 NMI and IRQ/BRK with RAM mapped
+	shld	0fffeh
 	mvi	a,vicinit		; null command just to setup BIOS8502
 	call	?fun65
 ;
@@ -1209,6 +1224,24 @@ set$as$is:
 ;
 ;
 	cseg			; place code in common
+; Native 8502 hardware frame, with no KERNAL register pushes. Common
+; code stays visible while we enable bank 0 I/O to acknowledge sources.
+rawIRQ:
+	db	048h,0adh	; PHA, LDA abs
+	dw	force$map
+	db	048h,0a9h,03eh	; PHA, LDA #$3e
+	db	08dh		; STA abs
+	dw	force$map
+	db	0adh		; LDA abs (acknowledge CIA 1)
+	dw	CIA1+int$ctrl
+	db	0adh		; LDA abs (acknowledge CIA 2)
+	dw	CIA2+int$ctrl
+	db	0a9h,0fh,08dh	; LDA #$0f, STA abs
+	dw	VIC+25
+	db	068h,08dh	; PLA, STA abs
+	dw	force$map
+	db	068h,040h	; PLA, RTI
+
 ?move:
 	xchg			;*
 	lda	source$bnk	; =FFh if normal block move 
