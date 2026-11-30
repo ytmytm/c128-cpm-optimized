@@ -504,8 +504,10 @@ FMT1:	@LDA	FMTCMD,X	;+K
 	@BNE	FMT1		;+K
 	@JSR	K$clrchn	;+K
 fmt2:	@JSR	CKINCM		;+K check for errors
-	@BEQ	setup3		;+K no errors, return good status
-	@BNE	setup5		;+K error return error status
+	@bne	fmt$error
+	@jmp	setup3		;+K no errors, return good status
+fmt$error:
+	@jmp	setup5		;+K error return error status
 
 format$fast:
 	@ldx	@buffer		;-K get command length

@@ -57,10 +57,10 @@ The same stock 128 KiB build ran both tests on VICE x128 3.8 r44935, PAL, 80 col
 
 | Layout | File capacity on empty disk | Format cycles | PIP A: → B: | PIP B: → A: after reboot |
 | --- | ---: | ---: | ---: | ---: |
-| Commodore | 790 KiB | 109,022,809 | 35,970,241 | 52,468,584 |
-| 1581 GP | 796 KiB | 101,927,538 | 37,301,831 | 52,665,382 |
+| Commodore | 790 KiB | 109,022,848 | 36,121,753 | 52,468,627 |
+| 1581 GP | 796 KiB | 101,927,516 | 37,653,716 | 52,665,684 |
 
-GP formatting took 6.5% fewer cycles and gained three 2 KiB allocation blocks. The Commodore layout took 3.6% fewer cycles for the write and 0.4% fewer for the cold read. These are end-to-end command times, including the 1571, CCP and program loading. The 32 KiB results give little reason to choose GP for transfer speed. Use GP for the extra capacity or Commodore for automatic recognition. Physical-drive timing remains unmeasured.
+GP formatting took 6.5% fewer cycles and gained three 2 KiB allocation blocks. The Commodore layout took 4.1% fewer cycles for the write and 0.4% fewer for the cold read. These are end-to-end command times, including the 1571, CCP and program loading. The 32 KiB results give little reason to choose GP for transfer speed. Use GP for the extra capacity or Commodore for automatic recognition. Physical-drive timing remains unmeasured.
 
 The comparison exposed an R6 login error. The selector read the previous type byte from the drive header when it should have stored the chosen MFM type. Choosing GP could therefore install its DPB and still dispatch transfers through another geometry. The corrected store and the FORMAT81 channel inquiry are exercised by `make test-formats D81=/path/to/c128-cpm.d81`.
 
@@ -70,9 +70,9 @@ The comparison exposed an R6 login error. The selector read the previous type by
 
 | Target | 8502 cycles per pair | Native Z80 cycles per pair | Implementation in the system image |
 | --- | ---: | ---: | --- |
-| 512 KiB REU | 1,464 | 860 | Z80 programs the REU registers, 8502 issues DMA at 1 MHz |
-| Internal banks 2/3 | 5,186 | 6,337 | 8502 relocates its stack page and copies with PHA/PLA |
-| 512 KiB GeoRAM | 5,053 | 10,933 | 8502 indexes the cartridge window at $DE00 |
+| 512 KiB REU | 1,568 | 860 | Z80 programs the REU registers, 8502 issues DMA at 1 MHz |
+| Internal banks 2/3 | 5,273 | 6,341 | 8502 relocates its stack page and copies with PHA/PLA |
+| 512 KiB GeoRAM | 5,146 | 10,933 | 8502 indexes the cartridge window at $DE00 |
 
 These counts are emulator system cycles, rounded to the nearest cycle per pair. The Z80 internal-bank test maps page 1 while bank 1 is selected and uses LDIR. The GeoRAM comparison uses fixed-buffer indexed 8502 loads and stores versus Z80 IN/OUT with an incrementing port address. Both select a page for each sector. The production GeoRAM driver also derives the two selector bytes from the BIOS track and stages BDOS buffers as needed.
 

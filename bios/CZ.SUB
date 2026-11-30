@@ -16,7 +16,7 @@ rmac cxdisk $$pz-s
 rmac cxext $$pz-s
 rmac cxscb $$pz-s
 mac  cxkycode $$pz-s
-mac  fast8502 $$pz-s
+mac  fast8502 $$pz
 link bnkbios3[b]=cxkrnl,cxio,cxintr,cxkey,cxem,cxvt,cx80,cxprinte,cxdisk,cxramdsk,cxram23d,cxext,cxscb
 gencpm auto
 addbios fast8502

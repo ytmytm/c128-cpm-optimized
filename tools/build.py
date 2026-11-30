@@ -61,6 +61,18 @@ with tempfile.TemporaryDirectory() as tmp:
     if (re.search(rb'(?im)^[A-Z?] +\t|UNDEFINED SYMBOL|^ERROR:', trace)
             or b'SYSTEM GENERATION DONE' not in trace or b'Closing CPM+.SYS file' not in trace):
         sys.exit(f'CP/M build failed. See {log}')
+    # The 6502 macros emit a byte displacement even for an unreachable label.
+    listing = (drive / 'FAST8502.PRN').read_bytes()
+    symbols = {name: int(value, 16) for value, name in re.findall(
+        rb'([0-9A-F]{4}) ([A-Z0-9_?@]+)', (drive / 'FAST8502.SYM').read_bytes())}
+    branches = re.findall(rb'(?m)^ ([0-9A-F]{4})[ \t]+(?:[\w$]+:[ \t]*)?'
+                          rb'@B(?:CC|CS|EQ|MI|NE|PL|VC|VS)[ \t]+([\w$]+)', listing)
+    if not branches:
+        sys.exit('No 8502 branch addresses in assembler listing')
+    for pc, label in branches:
+        offset = symbols[label.replace(b'$', b'')] - int(pc, 16) - 2
+        if not -128 <= offset <= 127:
+            sys.exit(f'8502 branch at ${pc.decode()} to {label.decode()} exceeds range ({offset})')
     system = drive / 'CPM+.SYS'
     image = output / 'system.d71'
     shutil.copyfile(root / 'assets/cpmfast.d71', image)

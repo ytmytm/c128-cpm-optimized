@@ -72,6 +72,8 @@ def trial(work, reference, gp):
     media = data.read_bytes()
     if media == reference.read_bytes() or (gp and media != bytes([0xe5]) * 819200):
         raise ValueError('Unexpected freshly formatted media')
+    if not gp and media[0x61800:0x6180d] != b'\x28\x03D\0CP/M PLUS':
+        raise ValueError('Commodore FORMAT did not install the 1581 header on track 40')
     stage(['b:', 'a:beg', 'a:pip b:sample.bin=a:source.bin[o]', 'a:done'])
     source = bytes((i ^ (i >> 7)) & 255 for i in range(32 * 1024))
     (work / 'SOURCE.BIN').write_bytes(source)
