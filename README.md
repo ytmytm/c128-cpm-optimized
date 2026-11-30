@@ -92,6 +92,8 @@ make test-formats D81=/path/to/c128-cpm.d81
 
 The standard test boots with two banks and the REU disabled. The expanded test uses four banks and a 512 KiB REU. It moves an 84,736-byte file through N: and a different file of the same name through M:, copies both to B: and compares the extracted bytes. A second expanded run disables the REU and verifies the file through N: alone. The optional 1581 test writes and reads a file on a copy of the official CP/M D81 as device 9. The reference from the sibling pico-1581 harness has SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`. Other selectable MFM geometries and physical expansion boards still need hardware or format-specific testing.
 
+For a 720 KiB Amstrad PCW data disk, select **PCW 720K** with Right from Slicer and press Return. Both geometries match the sector inquiry. The PCW profile uses nine 512-byte sectors on each head, alternating heads for 160 logical tracks, with the first logical track reserved. Its 256-entry directory occupies four 2 KiB blocks. The sibling pico-1581 test boots a disposable copy of the standard D81, reads the JOYCE utilities disk as B: and compares the PIP copy of UTILS.TXT with the original. [JOYCE utilities disk](https://github.com/fdivitto/joyce-custom/blob/0ebcd9fa9eba034b853509e07def0960f2109c01/share/utils.dsk)
+
 See [buffer configuration and benchmark results](docs/performance.md).
 
 The VICE serial test runs INITACIA, has QTERM send and match a byte in a chat script, then uses the CP/M AUX assignments to echo a second byte. It checks both bytes on the host. The ordinary character path in the console now draws printable bytes directly, and the printer returns readiness status for IEC devices 4 and 5.
