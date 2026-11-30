@@ -35,6 +35,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 data = data.replace(b'cxramdsk', b'cxgeo')
                 data = b'mac geoinit $$pz-s\n' + data
             data = data.replace(b'\n', b'\r\n') + b'\x1a'
+        if src.name == 'GENCPM.DAT' and geo:
+            data = data.replace(b'NDTARECA = 14', b'NDTARECA = 13')
         if src.name == 'GENCPM.DAT' and port == 'df00':
             # M: has no DPH in this configuration. N: owns its buffers.
             data = data.replace(b'NDIRRECN = 00', b'NDIRRECN = 01')

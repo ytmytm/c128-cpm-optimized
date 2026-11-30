@@ -83,7 +83,7 @@ test-boot: image
 	@set -e; for format in d64 d71 d81; do for unit in 8 9 10; do python3 -B tests/bootmedia.py $(selected) $$unit $$format; done; done
 geo_disk := $(patsubst %-geo,%,$(basename $(selected)))-geo.d71
 test-georam: $(geo_disk)
-	python3 -B tests/georam.py $<
+	@set -e; for kib in 512 1024 2048 4096; do python3 -B tests/georam.py $< $$kib; done
 benchmark-ram: build/expanded.d71
 	python3 -B tests/ramtime.py
 
