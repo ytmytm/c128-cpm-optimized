@@ -1,0 +1,9 @@
+*.COM binary
+*.com binary
+*.SPR binary
+*.d71 binary
+*.DOC -text
+bios/*.ASM text eol=lf
+bios/*.LIB text eol=lf
+bios/*.SUB text eol=lf
+bios/*.DAT text eol=lf

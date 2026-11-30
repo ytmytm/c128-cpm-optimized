@@ -1,0 +1,51 @@
+# CP/M Plus for the Commodore 128
+
+An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 disk support and an optional RAM disk in internal banks 2 and 3. Both boot images use the FastCPM command processor and utilities. Boot from device 8 with a 1571 or a compatible emulator and use the VDC display.
+
+| Boot disk | Target hardware | RAM drives |
+| --- | --- | --- |
+| `build/standard.d71` | Stock 128 KiB C128, including machines with an REU | M: when an REU is present |
+| `build/expanded.d71` | 256 KiB C128 with MMU-addressable banks 2 and 3 | N: in internal RAM and M: when an REU is present |
+
+**Select the expanded image only on a machine with banks 2 and 3.** Its driver takes ownership of both banks at boot. An external REU alone calls for the standard image. The expanded driver preserves a recognized N: directory across reinitialization. Removing power loses its contents. Its 128 KiB hold 126 KiB of file data and 64 directory slots, one used for the volume label.
+
+## Build and boot
+
+On Linux, install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers and Python 3.9 or later. The build uses the included RunCPM sources, ctools and guest tools. It runs offline. Output includes both D71 images, a standalone `CPM+.SYS` and the guest build log under each profile directory.
+
+```sh
+make help
+make -j2
+x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
+x128 -default -80col -c128fullbanks -drive8type 1571 -drive8truedrive -8 build/expanded.d71
+```
+
+Add `-reu -reusize 512` to emulate a 512 KiB REU. At the A> prompt, use `DIR [SYS]` to list the system utilities. On the expanded image try `PIP N:DEMO.COM=A:PIP.COM[OR]`. The R option lets PIP read the system file. The system uses the R6 keyboard definitions assembled into the BIOS by ADDBIOS.
+
+## Integration choices
+
+| Source | What the build uses |
+| --- | --- |
+| Commodore May 1987 | Banked CP/M BIOS interfaces, disk geometry and the original MAC/RMAC, LINK, GENCPM and ADDBIOS generation chain. The earlier 1985 and localized disks in the archive are comparison material. |
+| Randy Winchester's BIOS R6 release 2 | 80-column configuration, drive table, official 1581 format and additional selectable disk formats, REU on M: and warm-start keyboard settings. See [the R6 notes](docs/BIOS-R6.DOC). |
+| Linards Ticmanis's FastCPM | Fast console dispatch, VDC rendering and banked CCP backup from the 2022 integration. The original distribution D71 supplies its boot sector, command processor, utilities and file attributes. See [the original release notes](docs/CPMFAST.md). |
+| Simeon Cran's ZPM3 | Banked and resident BDOS segments from the R6/ZPM tree. The archived ZCPR startup sequence assumes a populated M:. The FastCPM CCP starts on a bare 128 KiB system. |
+| Maciej Witkowiak's banks 2/3 driver | Dedicated N: drive, independent of the REU vector. The 8502 transfers a 256-byte page by relocating stack page 1 and using PHA/PLA. It restores the stack, mapping and interrupt state. Formatting clears the 2 KiB directory. |
+
+The BIOS sources descend from the historical checkout at `ea765e4`, including the R6 import at `c8f42f9` and FastCPM merge at `616c516`. The separate experimental branch at `650320a` tried using expansion banks for buffers. The expanded build dedicates them to N: instead. The POSIX build uses RunCPM `0d17e35` and ctools `9c0a0a2`. Copyright and attribution remain with the original authors.
+
+The 40-column driver was removed in R6. The packaged disk omits SCREEN40.COM. The boot sector sends FastCPM's verify-setting command to device 8, and the BIOS skips the VDC track/sector update on each transfer.
+
+## Verification
+
+Tests additionally need GNU objcopy and VICE x128 with C128 and drive ROMs. Set `X128` and `VICE_DATA` for a non-default installation. Tests operate on disposable copies. Failure output gives the directory containing the disks and monitor logs.
+
+```sh
+make test
+make benchmark
+make test-1581 D81=/path/to/c128-cpm.d81
+```
+
+The standard test boots with two banks and the REU disabled. The expanded test uses four banks and a 512 KiB REU. It moves an 84,736-byte file through N: and a different file of the same name through M:, copies both to B: and compares the extracted bytes. The optional 1581 test writes and reads a file on a copy of the official CP/M D81 as device 9. The reference from the sibling pico-1581 harness has SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`. Other selectable MFM geometries and physical expansion boards still need hardware or format-specific testing.
+
+See [buffer configuration and benchmark results](docs/performance.md).
