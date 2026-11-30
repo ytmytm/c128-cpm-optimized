@@ -8,7 +8,7 @@ help:
 	@echo 'make standard Build for a stock C128 with optional REU (M:)'
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
 	@echo 'make test     Exercise the images under VICE x128'
-	@echo 'make benchmark Compare the stock FastCPM D71 and the standard build'
+	@echo 'make benchmark Compare FastCPM and both profiles (KIB=1..31, default 20)'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make clean    Remove generated files'
 build/RunCPM: $(wildcard tools/runcpm/*.h) tools/runcpm/main.c
@@ -26,7 +26,8 @@ clean:
 	rm -rf build
 
 .PHONY: benchmark test-1581
-benchmark: standard
-	python3 tests/vice.py assets/cpmfast.d71 standard
+KIB ?= 20
+benchmark: all
+	python3 tests/vice.py --benchmark-kib $(KIB) assets/cpmfast.d71 standard expanded
 test-1581: standard
 	TEST_D81="$(D81)" python3 tests/vice.py 1581

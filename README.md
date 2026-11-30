@@ -11,7 +11,7 @@ An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 
 
 ## Build and boot
 
-On Linux, install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers and Python 3.9 or later. The build uses the included RunCPM sources, ctools and guest tools. It runs offline. Output includes both D71 images, a standalone `CPM+.SYS` and the guest build log under each profile directory.
+On Linux, install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers and Python 3.9 or later. From the Linux shell, Make compiles RunCPM and ctools. RunCPM executes the guest build script `bios/CZ.SUB`. RMAC/MAC assemble the BIOS, LINK builds the relocatable BIOS, GENCPM AUTO applies GENCPM.DAT, and ADDBIOS produces CPM+.SYS. The native ctools executable installs that file in a copy of the FastCPM D71. It runs offline. Output includes both D71 images, a standalone `CPM+.SYS` and the guest build log under each profile directory.
 
 ```sh
 make help
@@ -42,10 +42,11 @@ Tests additionally need GNU objcopy and VICE x128 with C128 and drive ROMs. Set 
 
 ```sh
 make test
-make benchmark
+make benchmark            # 20 KiB file, FastCPM and both profiles
+make benchmark KIB=24     # exceed the floppy data cache
 make test-1581 D81=/path/to/c128-cpm.d81
 ```
 
-The standard test boots with two banks and the REU disabled. The expanded test uses four banks and a 512 KiB REU. It moves an 84,736-byte file through N: and a different file of the same name through M:, copies both to B: and compares the extracted bytes. The optional 1581 test writes and reads a file on a copy of the official CP/M D81 as device 9. The reference from the sibling pico-1581 harness has SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`. Other selectable MFM geometries and physical expansion boards still need hardware or format-specific testing.
+The standard test boots with two banks and the REU disabled. The expanded test uses four banks and a 512 KiB REU. It moves an 84,736-byte file through N: and a different file of the same name through M:, copies both to B: and compares the extracted bytes. A second expanded run disables the REU and verifies the file through N: alone. The optional 1581 test writes and reads a file on a copy of the official CP/M D81 as device 9. The reference from the sibling pico-1581 harness has SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`. Other selectable MFM geometries and physical expansion boards still need hardware or format-specific testing.
 
 See [buffer configuration and benchmark results](docs/performance.md).

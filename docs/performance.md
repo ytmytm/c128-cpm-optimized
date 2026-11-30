@@ -1,6 +1,8 @@
 # GENCPM buffers and C128 performance
 
-The shipped configuration uses four directory buffers and sixteen data buffers for A:. B: through E: share these pools. M: and N: each use one of each when included. Directory hashing is enabled for the defined drives. GENCPM reads the counts in hexadecimal, so `NDTARECA = 10` requests sixteen. The parameter file is [bios/GENCPM.DAT](../bios/GENCPM.DAT).
+The 128 KiB build gives the floppy drives two directory buffers and twenty data buffers. B: through E: share A:'s pools. M: has one private directory buffer and one private data buffer. The 256 KiB build gives the floppy drives the same budget and shares M:'s pair between M: and N:. Both RAM disks present 256-byte records to BDOS. Their buffers occupy system memory even when the optional REU is absent. The entire 128 KiB of expansion memory stays available to N:.
+
+GENCPM reads the counts in hexadecimal. `NDTARECA = 14` requests twenty data buffers. For N:, the two zero counts and `ODIRDRVN = M`, `ODTADRVN = M` tell the generator which pool to share. The standard BIOS omits the N: drive header, so GENCPM skips those entries. Directory hashing remains enabled for the defined drives. The parameter file is [bios/GENCPM.DAT](../bios/GENCPM.DAT).
 
 ## What the counts buy
 
@@ -8,7 +10,7 @@ BDOS applications read 128-byte logical records. The D71 BIOS presents 1,024-byt
 
 The D71 has 128 directory entries of 32 bytes each. Its entire 4 KiB directory fits in four 1 KiB directory buffers. The directory hash helps locate a name. A repeated open of the same file touches a much smaller working set than a scan across many names. RAM disks also need deblocking for their 256-byte records, but a missed buffer there incurs a memory copy. Allocating a large private cache to a RAM disk consumes space that could hold floppy data. The BDOS buffer roles and GENCPM questions are described in sections 3.3 and 5.1 of the [Digital Research CP/M 3 System Guide](https://www.bitsavers.org/pdf/digitalResearch/cpm_plus/CPM_Plus_System_Guide_Jan83.pdf).
 
-## Measurements
+## Initial 12 KiB measurements
 
 VICE x128 3.8 SVN r44935, PAL default, 80-column VDC, true-drive 1571 with DOS 310654-05. The stopwatch measures emulated cycles inside a guest COM program. The first read opens a freshly staged file after boot and console output. The second reopens it and reads the same records. Each lookup opens and closes the same file. Counts include guest BDOS and BIOS overhead. The test program, input file, boot disk template and temporary disk edits were the same for the three integrated configurations.
 
@@ -17,10 +19,32 @@ VICE x128 3.8 SVN r44935, PAL default, 80-column VDC, true-drive 1571 with DOS 3
 | Archived FastCPM | 2,676,718 | 7,029,164 | 6,503,001 | 25,257,240 |
 | Integrated, 1 directory / 8 data | 2,166,129 | 6,943,571 | 6,502,406 | 25,262,531 |
 | Integrated, 6 directory / 8 data | 2,166,012 | 6,944,016 | 6,502,380 | 25,262,591 |
-| Shipped standard, 4 directory / 16 data | 2,166,312 | 6,944,213 | 1,206,219 | 25,237,631 |
+| Previous standard, 4 directory / 16 data | 2,166,312 | 6,944,213 | 1,206,219 | 25,237,631 |
 
 Increasing the directory pool from one to six changed the 64-lookup measurement by just 60 cycles. With sixteen data buffers the second 12 KiB read took about 81% fewer cycles than with eight. The first read stayed close to 6.94 million cycles. The integrated console used about 19% fewer cycles than FastCPM on this workload.
 
-The expanded build also succeeded with four directory buffers and sixteen data buffers. With four and eighteen, GENCPM reported insufficient data deblocking space for the expanded build. The N: configuration keeps the full 128 KiB in banks 2 and 3 available to the RAM-disk driver.
+## Profile tuning
 
-Run `make benchmark` to repeat the archived and shipped measurements. For a buffer experiment, edit the two A: counts, rebuild, and rerun. Disk placement and rotational phase affect first-read timings. These measurements apply to this x128 build and workload. Physical C128, 1571 and expansion-board timings remain unmeasured.
+With the current BIOS memory layout and four floppy directory buffers, the standard build generated successfully with eighteen data buffers and failed at nineteen. The expanded build reached seventeen with private M: and N: buffers. Sharing the two RAM-disk buffers allowed eighteen, and GENCPM rejected nineteen. Both final systems report a 58 KiB TPA in the generated load map.
+
+The shipped split exchanges two of those four floppy directory buffers for two more 1 KiB data records. With a twenty-record sequential file the second pass fits. Two directory records also leave room to cache one record from each of two active floppy drives.
+
+A separate stock test alternated 64 named Search First calls between identical boot disks in two 1571 drives. The 1 / 21 and 2 / 20 configurations both took 22.71 million cycles. The second directory buffer is headroom for mixed-drive workloads. On the workloads measured, both splits were competitive.
+
+The following runs added 64 empty files to the disposable boot disk to spread the directory across more records. The guest read 160 logical records twice, then opened and closed the same file 64 times and enumerated the directory eight times using BDOS Search First / Search Next. Both hardware profiles ran without an REU for the timings. The separate RAM-disk regression also exercises simultaneous M: and N: use.
+
+| Hardware | Directory / data buffers | First 20 KiB read | Second 20 KiB read | Eight directory scans |
+| --- | ---: | ---: | ---: | ---: |
+| Stock, original FastCPM D71 | upstream | 10,250,283 | 9,654,078 | 22,104,262 |
+| Stock, previous build | 4 / 16 | 10,164,318 | 9,654,644 | 17,356,759 |
+| Stock | 4 / 18 | 10,164,687 | 9,654,626 | 17,356,595 |
+| Stock, shipped | 2 / 20 | 10,164,584 | 1,689,777 | 17,355,499 |
+| Stock | 1 / 21 | 10,164,575 | 1,689,760 | 17,353,380 |
+| 256 KiB, previous build | 4 / 16 | 10,164,824 | 9,654,728 | 17,356,931 |
+| 256 KiB | 4 / 18 | 10,165,009 | 9,654,715 | 17,356,814 |
+| 256 KiB, shipped | 2 / 20 | 10,165,034 | 1,690,012 | 17,355,460 |
+| 256 KiB | 1 / 21 | 10,165,025 | 1,689,989 | 17,353,490 |
+
+On both machines the second 20 KiB pass was about 5.7 times as fast as in the previous build. First-pass times changed by less than 0.01%. At **24 KiB** both shipped profiles took **11.23 million cycles** on the second pass. The previous stock configuration also took 11.23 million. Once the forward scan outgrows the pool, the disk must supply the data again.
+
+Run `make benchmark` to reproduce the 20 KiB comparison against archival FastCPM. Use `make benchmark KIB=24` for the larger working set. Changing NDIRRECA and NDTARECA in GENCPM.DAT rebuilds both images on the next invocation. Disk placement and rotational phase affect timings. These numbers describe the tested VICE build and workload. Physical C128 timings remain unmeasured.

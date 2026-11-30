@@ -1,15 +1,16 @@
 ; Boundaries for the VICE stopwatch. Each RET has its own address.
+	maclib	workload
 	org	0100h
 begin   equ     5f01h
 shown   equ     5f02h
 cold    equ     5f03h
 warm    equ     5f04h
 lookups equ     5f05h
+scans   equ     5f06h
         lxi     h,0c9c9h
         shld    begin
         shld    cold
-        mvi     a,0c9h
-        sta     lookups
+        shld    lookups
         call    begin
 	lxi	b,1024
 chars:	push	b
@@ -34,12 +35,28 @@ lookup:	push	b
 	dcr	b
 	jnz	lookup
 	call	lookups
+	mvi	b,8
+scan:	push	b
+	lxi	d,pattern
+	mvi	c,17		; search first
+	call	5
+	inr	a
+	jz	fail		; the boot disk contains files
+next:	lxi	d,pattern
+	mvi	c,18		; search next until no match
+	call	5
+	inr	a
+	jnz	next
+	pop	b
+	dcr	b
+	jnz	scan
+	call	scans
 	jmp	0
 
 ; Open a fresh FCB on both passes so the second read measures cached I/O.
 readfile:
 	call	openfile
-	mvi	b,96
+	mvi	b,records
 record:	push	b
 	lxi	d,fcb
 	mvi	c,20
@@ -67,6 +84,8 @@ clear:	mvi	m,0
 	jz	fail
 	ret
 fail:	jmp	fail
+pattern:	db	1,'???????????'
+	ds	24
 fcb:	db	1,'TIMING  BIN'
 	ds	24
 	end
