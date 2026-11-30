@@ -23,7 +23,8 @@ def build(source, target):
             attributes[bytes(c & 127 for c in raw)] = raw
 
     files = programs.copy()
-    for filename in ('qterm.com', 'initacia.com', 'geoinit.com'):
+    for filename in ('qterm.com', 'initacia.com', 'geoinit.com', 'startzpm.com',
+                     'zinstal.zpm', 'loadseg.com', 'c128-xgr.z3t'):
         stem, ext = filename.upper().split('.')
         if (stem.ljust(8) + ext).encode() in attributes:
             files.append(filename)

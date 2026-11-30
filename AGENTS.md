@@ -8,3 +8,4 @@
 - For ACIA changes run `make test ACIA=y ACIA_ADDR=...` at each affected address. QTERM uses a relocated receive hook while BDOS AUX uses the polled BIOS driver. The guest test sends a distinct byte down each path.
 - For boot-loader changes run `make test-boot`. A successful loader banner precedes the BIOS handoff to A:. The test executes a transient from the selected unit.
 - For persistent RAM disks verify that first boot updates only the signature and directory, then cold-boot a recognized cartridge and verify a multi-bank file through a separate disk. Run `make test-georam`.
+- For REU geometry changes run `make test-reu`. VICE models an unmapped region on the 256 KiB 1764, and a file in low RAM alone cannot validate a multi-megabyte DPB. For CPU handoff changes run `make test-interrupts` and `make test-multio`.

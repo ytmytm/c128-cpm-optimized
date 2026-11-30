@@ -60,7 +60,17 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         commands = ['pip a:proof.com=a:diskinfo.com[o]'] if args.media == 'd64' else []
-        boot(work, args.image, args.unit, args.media, commands)
+        zccp = args.image.stem.endswith('-zccp')
+        monitor = None
+        if zccp:
+            monitor = 'break 1234\ng\nr\nbank cpu\nbsave "zenv" 0 d000 fbff\nquit\n'
+        boot(work, args.image, args.unit, args.media, commands, monitor=monitor)
+        if zccp:
+            memory = (work / 'zenv').read_bytes()
+            env = memory.index(b'Z3ENV') - 3
+            assert memory[env+0x2b] == 2, 'Z3ENV speed field'
+            tcap = (root / 'assets/zccp/C128-XGR.Z3T').read_bytes()
+            assert memory[env+128:env+128+len(tcap)] == tcap, 'Z3ENV terminal capabilities'
         if args.media == 'd64':
             subprocess.run([root / 'build/ctools/ctools', 'boot.d64', 'g', 'proof.com'], cwd=work, check=True)
             if (work / 'proof.com').read_bytes() != (root / 'assets/programs/DISKINFO.COM').read_bytes():

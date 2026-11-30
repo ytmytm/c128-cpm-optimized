@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := all
 BANK23 ?= n
 GEORAM ?= n
+ZCCP ?= n
 ACIA ?= n
 ACIA_ADDR ?= de00
 valid = $(and $(filter 1,$(words $(1))),$(filter $(2),$(1)))
@@ -21,7 +22,11 @@ ifneq ($(ACIA_ADDR),d700)
 $(error GeoRAM and SwiftLink overlap unless ACIA_ADDR=d700)
 endif
 endif
-suffix := $(if $(filter y,$(ACIA)),-$(ACIA_ADDR))$(if $(filter y,$(GEORAM)),-geo)
+ifeq ($(call valid,$(ZCCP),y n),)
+$(error ZCCP must be y or n)
+endif
+zsuffix := $(if $(filter y,$(ZCCP)),-zccp)
+suffix := $(if $(filter y,$(ACIA)),-$(ACIA_ADDR))$(if $(filter y,$(GEORAM)),-geo)$(zsuffix)
 standard_disk := build/standard$(suffix).d71
 expanded_disk := build/expanded$(suffix).d71
 .PHONY: image
@@ -33,7 +38,7 @@ standard: $(standard_disk) $(standard_disk:.d71=.d64) $(standard_disk:.d71=.d81)
 expanded: $(expanded_disk) $(expanded_disk:.d71=.d64) $(expanded_disk:.d71=.d81)
 help:
 	@echo 'make [all]    Build bootable D64, D71 and D81 images for both profiles'
-	@echo 'make image BANK23=y|n GEORAM=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, de00)'
+	@echo 'make image BANK23=y|n GEORAM=y|n ZCCP=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, n, de00)'
 	@echo 'make standard Build for a stock C128 with optional REU (M:)'
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
 	@echo 'make test     Exercise the images under VICE x128'
@@ -62,7 +67,7 @@ build/%.d64: build/%.d71 tools/d64.py tools/d81.py
 	python3 -B tools/d64.py $< $@
 build/%.d81: build/%.d71 assets/1581-system-track.bin tools/d81.py
 	python3 tools/d81.py $< assets/1581-system-track.bin $@
-build/%.d71: build/1571.bin tools/build.py assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM) build/RunCPM build/ctools/ctools build/ctools/cformat
+build/%.d71: build/1571.bin tools/build.py assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
 	python3 tools/build.py $*
 test: all
 	PROFILE_SUFFIX="$(suffix)" python3 tests/vice.py
@@ -84,7 +89,7 @@ test-formats: build/standard.d71
 .PHONY: test-boot test-georam benchmark-ram
 test-boot: image
 	@set -e; for format in d64 d71 d81; do for unit in 8 9 10; do python3 -B tests/bootmedia.py $(selected) $$unit $$format; done; done
-geo_disk := $(patsubst %-geo,%,$(basename $(selected)))-geo.d71
+geo_disk := $(patsubst %-geo,%,$(patsubst %-zccp,%,$(basename $(selected))))-geo$(zsuffix).d71
 test-georam: $(geo_disk)
 	@set -e; for kib in 512 1024 2048 4096; do python3 -B tests/georam.py $< $$kib; done
 benchmark-ram: build/expanded.d71

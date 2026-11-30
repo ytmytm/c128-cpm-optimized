@@ -8,8 +8,10 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 variant = sys.argv[1]
-geo = variant.endswith('-geo')
-profile, _, port = variant.removesuffix('-geo').partition('-')
+zccp = variant.endswith('-zccp')
+hardware = variant.removesuffix('-zccp')
+geo = hardware.endswith('-geo')
+profile, _, port = hardware.removesuffix('-geo').partition('-')
 if profile not in ('standard', 'expanded') or port not in ('', 'de00', 'df00', 'd700'):
     sys.exit('Unknown hardware profile')
 if geo and port in ('de00', 'df00'):
@@ -83,6 +85,22 @@ with tempfile.TemporaryDirectory() as tmp:
     (work / 'FORMAT81.COM').write_bytes(fmt)
     files = [system, work / 'FORMAT81.COM', programs / 'DISKINFO.COM']
     remove = ['cpm+.sys', 'screen40.com']
+    if zccp:
+        zfiles = root / 'assets/zccp'
+        # STARTZPM is a Z-System alias whose archived command line sets
+        # a named path, prompts for the date and populates drive M:.
+        alias = bytearray((zfiles / 'STARTZPM.COM').read_bytes())
+        start = alias.index(b'LOADSEG NAMES.NDR')
+        end = alias.index(0, start)
+        alias[start:end] = b'LOADSEG C128-XGR.Z3T;SUBMIT PROFILE'.ljust(end-start, b'\0')
+        (work / 'STARTZPM.COM').write_bytes(alias)
+        installer = bytearray((zfiles / 'ZINSTAL.ZPM').read_bytes())
+        clock = installer.index(b'*MHZ*>') + 6  # immediate loaded into the Z3ENV speed field
+        installer[clock] = 2
+        (work / 'ZINSTAL.ZPM').write_bytes(installer)
+        remove += ['ccp.com', 'conf.hlp', 'keyfig.hlp']
+        files += [zfiles / name for name in ('CCP.COM', 'LOADSEG.COM', 'C128-XGR.Z3T')]
+        files += [work / 'STARTZPM.COM', work / 'ZINSTAL.ZPM']
     if geo:
         remove.append('initdir.com')
         hexf = drive / 'GEOINIT.HEX'

@@ -42,8 +42,8 @@ def test(image, profile, work, kib=12, benchmark=False):
     (work / 'DONE.COM').write_bytes(bytes.fromhex('21 34 12 36 76 e9'))
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    addr = os.getenv('PROFILE_SUFFIX', '').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
-    reu = profile == 'expanded' and not benchmark and addr != 'df00' and not image.stem.endswith('-geo')
+    addr = os.getenv('PROFILE_SUFFIX', '').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
+    reu = profile == 'expanded' and not benchmark and addr != 'df00' and not image.stem.removesuffix('-zccp').endswith('-geo')
     test_ram_drives = full_banks and not benchmark
     serial = bool(addr) and not benchmark
     if serial:
@@ -51,7 +51,7 @@ def test(image, profile, work, kib=12, benchmark=False):
         commands += ['initacia off', 'initacia', 'qterm echo.cht',
                      'device 6551[9600]', 'device auxout:=6551', 'device auxin:=6551', 'serial']
         # Failure leaves QTERM in terminal mode. Only a matching reply executes !Q.
-        (work / 'ECHO.CHT').write_bytes(b'-Q-Q-5-1-2-0-\r\n!Q\r\n\x1a')
+        (work / 'ECHO.CHT').write_bytes(b'-Q-Q-30-1-2-0-\r\n!Q\r\n\x1a')
         (work / 'SERIAL.COM').write_bytes(bytes.fromhex(
             '1e 5a 0e 04 cd 05 00 0e 03 cd 05 00 fe 5a 20 fe '
             '21 07 5f 36 c9 cd 07 5f c3 00 00'))
