@@ -1378,8 +1378,10 @@ disp$space:
 cmdsk0:	
 	dph	0,dpb$0
 
+; GENCPM sizes the removable-drive workspace before login installs the
+; actual media DPB. PCW720 requires room for 256 directory entries.
 dpb$0:
-	dpb	1024,5,159,2048,128,0
+	dpb	1024,5,159,2048,256,0
 	db	0		; max sector number and lock flag
 	dw	0		; MFM table pointer
 
@@ -1397,7 +1399,7 @@ cmdsk1:
 	dph	0,dpb$1
 
 dpb$1:
-	dpb	1024,5,159,2048,128,0
+	dpb	1024,5,159,2048,256,0
 	db	0		; max sector number and lock flag
 	dw	0		; MFM table pointer
 
@@ -1415,7 +1417,7 @@ cmdsk2:
 	dph	0,dpb$2
 
 dpb$2:
-	dpb	1024,5,159,2048,128,0
+	dpb	1024,5,159,2048,256,0
 	db	0		; max sector number and lock flag
 	dw	0		; MFM table pointer
 
@@ -1433,7 +1435,7 @@ cmdsk3:
 	dph	0,dpb$3
 
 dpb$3:
-	dpb	1024,5,159,2048,128,0
+	dpb	1024,5,159,2048,256,0
 	db	0		; max sector number and lock flag
 	dw	0		; MFM table pointer
 
@@ -1451,7 +1453,7 @@ cmdsk4:
 	dph	0,dpb$4
 
 dpb$4:
-	dpb	1024,5,159,2048,128,0
+	dpb	1024,5,159,2048,256,0
 	db	0		; max sector number and lock flag
 	dw	0		; MFM table pointer
 
@@ -1632,12 +1634,12 @@ MFM$table:
 
 	page
 
-	db	-1
-	db	MFM			; 
-	dw	0			; 
-	dpb	512,20,40,2048,128,2	; 
-	db	8			;
-	db	'   None   '		;10
+	db	S512*2+(9*2-8)+1	; 720K PCW, 9 sectors on each head
+	db	MFM+S512+Type1+C0+S1	; head alternates each logical track
+	dw	0
+	dpb	512,9,160,2048,256,1
+	db	9
+	db	' PCW 720K '		;10
 
 	page
 

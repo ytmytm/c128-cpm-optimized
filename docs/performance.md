@@ -2,7 +2,7 @@
 
 The 128 KiB build gives the floppy drives two directory buffers and twenty data buffers. B: through E: share A:'s pools. M: has one private directory buffer and one private data buffer. The 256 KiB build gives the floppy drives the same budget and shares M:'s pair between M: and N:. Both RAM disks present 256-byte records to BDOS. Their buffers occupy system memory even when the optional REU is absent. The entire 128 KiB of expansion memory stays available to N:. In a DF00 SwiftLink build M: is absent. GENCPM gives N: its own pair on the expanded machine.
 
-GENCPM reads the counts in hexadecimal. `NDTARECA = 14` requests twenty data buffers. For N:, the two zero counts and `ODIRDRVN = M`, `ODTADRVN = M` tell the generator which pool to share. The standard BIOS omits the N: drive header, so GENCPM skips those entries. Directory hashing remains enabled for the defined drives. The parameter file is [bios/GENCPM.DAT](../bios/GENCPM.DAT).
+GENCPM reads the counts in hexadecimal. `NDTARECA = 14` requests twenty data buffers. For N:, the two zero counts and `ODIRDRVN = M`, `ODTADRVN = M` tell the generator which pool to share. The standard BIOS omits the N: drive header, so GENCPM skips those entries. The PCW720 build reserves space for 256 directory entries on each removable drive. A: and B: retain directory hashing. C: through E: use directory scans so that GENCPM can keep the twenty shared data buffers. The parameter file is [bios/GENCPM.DAT](../bios/GENCPM.DAT).
 
 ## What the counts buy
 
