@@ -1,6 +1,6 @@
 # CP/M Plus for the Commodore 128
 
-An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 disk support and an optional RAM disk in internal banks 2 and 3. All boot images use the FastCPM command processor and utilities. Use the VDC display. A: follows the IEC unit selected by the C128 KERNAL, including a manual BASIC 7.0 boot such as `BOOT U9`. If the selected unit is 9, B: addresses unit 8. The same swap applies to C: or D: for units 10 or 11.
+An 80-column C128 system with the FastCPM console shortcuts, ZPM3 BDOS, BIOS R6 disk support and an optional RAM disk in internal banks 2 and 3. The default images use the FastCPM command processor and utilities. Use the VDC display. A: follows the IEC unit selected by the C128 KERNAL, including a manual BASIC 7.0 boot such as `BOOT U9`. If the selected unit is 9, B: addresses unit 8. The same swap applies to C: or D: for units 10 or 11.
 
 | Boot disk | Target hardware | RAM drives |
 | --- | --- | --- |
@@ -57,15 +57,7 @@ The Commodore layout reserves space for its DOS structures. GP has 796 KiB for C
 
 ## Integration choices
 
-[MW0.9 research and integration notes](docs/mw09.md)
-
-| Source | What the build uses |
-| --- | --- |
-| Commodore May 1987 | Banked CP/M BIOS interfaces, disk geometry and the original MAC/RMAC, LINK, GENCPM and ADDBIOS generation chain. The earlier 1985 and localized disks in the archive are comparison material. |
-| Randy Winchester's BIOS R6 release 2 | 80-column configuration, drive table, official 1581 format and additional selectable disk formats, REU on M: and warm-start keyboard settings. See [the R6 notes](docs/BIOS-R6.DOC). |
-| Linards Ticmanis's FastCPM | Fast console dispatch, VDC rendering and banked CCP backup from the 2022 integration. The original distribution D71 supplies its boot sector, command processor, utilities and file attributes. See [the original release notes](docs/CPMFAST.md). |
-| Simeon Cran's ZPM3 | Banked and resident BDOS segments from the R6/ZPM tree. The default FastCPM CCP and the optional ZCPR startup both work on a bare 128 KiB system. |
-| Maciej Witkowiak's banks 2/3 driver | Dedicated N: drive, independent of the REU vector. The 8502 transfers a 256-byte page by relocating stack page 1 and using PHA/PLA. It restores the stack, mapping and interrupt state. Formatting clears the 2 KiB directory. |
+The [improvements and origins register](docs/improvements.md) lists the changes in the shipped system, their authors or source releases, the local integration commits and the tests that exercise them.
 
 The BIOS sources descend from the historical checkout at `ea765e4`, including the R6 import at `c8f42f9` and FastCPM merge at `616c516`. The separate experimental branch at `650320a` tried using expansion banks for buffers. The expanded build dedicates them to N: instead. The POSIX build uses RunCPM `0d17e35` and ctools `9c0a0a2`. Copyright and attribution remain with the original authors.
 

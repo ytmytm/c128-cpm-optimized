@@ -9,3 +9,4 @@
 - For boot-loader changes run `make test-boot`. A successful loader banner precedes the BIOS handoff to A:. The test executes a transient from the selected unit.
 - For persistent RAM disks verify that first boot updates only the signature and directory, then cold-boot a recognized cartridge and verify a multi-bank file through a separate disk. Run `make test-georam`.
 - For REU geometry changes run `make test-reu`. VICE models an unmapped region on the 256 KiB 1764, and a file in low RAM alone cannot validate a multi-megabyte DPB. For CPU handoff changes run `make test-interrupts` and `make test-multio`.
+- When adding or changing a shipped fix or improvement, update [the improvements register](docs/improvements.md) in the same change. Record the upstream author, release, report or project finding, the local implementation and its verification. Identify experiments and reference disks separately.
