@@ -1,6 +1,7 @@
 """Measure identical BIOS write sequences and verify physical REU contents."""
 import re
 import shutil
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
@@ -22,11 +23,12 @@ with tempfile.TemporaryDirectory() as tmp:
     obj.write_bytes(obj.read_bytes().split(b'\x1a')[0])
     subprocess.run(['objcopy', '-I', 'ihex', '-O', 'binary', obj, work / 'MULTIO.COM'], check=True)
     image = work / 'standard.d71'
-    shutil.copyfile(root / 'build/standard.d71', image)
+    shutil.copyfile(Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'build/standard.d71', image)
     subprocess.run([root / 'build/ctools/ctools', image, 'p', work / 'MULTIO.COM'], check=True)
     chip = work / 'reu.bin'
     chip.write_bytes(bytes(524288))
     monitor = ('break 9004\ncommand 1 "quit"\n'
+               'break 9005\ng\nstopwatch reset\nbreak 9006\ng\nstopwatch\n'
                'break 9001\ng\nstopwatch reset\nbreak 9002\ng\nstopwatch\nstopwatch reset\n'
                'break 9003\ng\nstopwatch\nbreak 1234\ng\nr\nquit\n')
     boot(work, image, 8, 'd71', ['multio'], ['-reu', '-reusize', '512', '-reuimage', chip,
@@ -37,5 +39,6 @@ with tempfile.TemporaryDirectory() as tmp:
     assert data[576*256:640*256] == expected
     assert data[512*256:576*256] == expected[:256] + bytes(63*256)
     times = re.findall(r'Stopwatch: *(\d+)', (work / 'monitor').read_text())
-    assert len(times) == 2
-    print('16 KiB writes via BDOS 50, 64 singles / one MULTIO run:', *times, 'cycles')
+    assert len(times) == 3
+    print('Same-bank 512-byte XMOVE/MOVE:', times[0], 'cycles')
+    print('16 KiB writes via BDOS 50, 64 singles / one MULTIO run:', *times[1:], 'cycles')

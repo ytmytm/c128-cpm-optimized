@@ -1275,6 +1275,19 @@ inter$bank$move:
 	push	h		; save old stack  ;**1
 	lhld	@buffer
 
+	lda	dest$bnk
+	push	h
+	lxi	h,source$bnk
+	cmp	m
+	pop	h
+	jrnz	inter$bank$move$1
+	call	?bank			; both addresses use the same bank
+	mov	a,b
+	ora	c
+	jrz	exit$move
+	ldir
+	jr	exit$move
+
 inter$bank$move$1:
 	mov	a,b		; get msb of count
 	ora	a

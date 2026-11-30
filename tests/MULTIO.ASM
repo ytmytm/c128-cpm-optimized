@@ -4,6 +4,52 @@
 	lxi	h,0c9c9h
 	shld	9001h
 	shld	9003h
+	shld	9005h
+	; Run all four XMOVE combinations. Bank 0 scratch is the unused
+	; boot-loader workspace at $3400. The TPA runs in bank 1.
+	lhld	1
+	lxi	d,3*(25-1)
+	dad	d
+	shld	moveop+1
+	lxi	d,3*(29-25)
+	dad	d
+	shld	xmoveop+1
+	lxi	h,3400h
+pattern: mov	a,h
+	xra	l
+	mov	m,a
+	inx	h
+	mov	a,h
+	cpi	36h
+	jnz	pattern
+	lxi	b,1			; source 1, destination 0
+	lxi	d,3400h
+	lxi	h,3400h
+	call	copy512
+	call	9005h
+	lxi	b,0
+	lxi	d,3400h
+	lxi	h,3600h
+	call	copy512
+	call	9006h
+	lxi	b,100h			; source 0, destination 1
+	lxi	d,3600h
+	lxi	h,3800h
+	call	copy512
+	lxi	b,101h
+	lxi	d,3800h
+	lxi	h,3a00h
+	call	copy512
+	lxi	h,3a00h
+verify: mov	a,h
+	sui	6
+	xra	l
+	cmp	m
+	jnz	fail
+	inx	h
+	mov	a,h
+	cpi	3ch
+	jnz	verify
 	lxi	b,16
 	mvi	a,9
 	call	bios
@@ -52,6 +98,10 @@ fill:	mov	a,h
 	mvi	a,14
 	call	bios
 	jmp	0
+copy512:
+xmoveop: call	0
+	lxi	b,512
+moveop:	jmp	0
 selM:	lxi	b,12
 	mvi	a,9
 	call	bios
