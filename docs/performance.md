@@ -1,6 +1,6 @@
 # GENCPM buffers and C128 performance
 
-The 128 KiB build gives the floppy drives two directory buffers and twenty data buffers. B: through E: share A:'s pools. M: has one private directory buffer and one private data buffer. The 256 KiB build gives the floppy drives the same budget and shares M:'s pair between M: and N:. Both RAM disks present 256-byte records to BDOS. Their buffers occupy system memory even when the optional REU is absent. The entire 128 KiB of expansion memory stays available to N:.
+The 128 KiB build gives the floppy drives two directory buffers and twenty data buffers. B: through E: share A:'s pools. M: has one private directory buffer and one private data buffer. The 256 KiB build gives the floppy drives the same budget and shares M:'s pair between M: and N:. Both RAM disks present 256-byte records to BDOS. Their buffers occupy system memory even when the optional REU is absent. The entire 128 KiB of expansion memory stays available to N:. In a DF00 SwiftLink build M: is absent. GENCPM gives N: its own pair on the expanded machine.
 
 GENCPM reads the counts in hexadecimal. `NDTARECA = 14` requests twenty data buffers. For N:, the two zero counts and `ODIRDRVN = M`, `ODTADRVN = M` tell the generator which pool to share. The standard BIOS omits the N: drive header, so GENCPM skips those entries. Directory hashing remains enabled for the defined drives. The parameter file is [bios/GENCPM.DAT](../bios/GENCPM.DAT).
 
@@ -22,6 +22,8 @@ VICE x128 3.8 SVN r44935, PAL default, 80-column VDC, true-drive 1571 with DOS 3
 | Previous standard, 4 directory / 16 data | 2,166,312 | 6,944,213 | 1,206,219 | 25,237,631 |
 
 Increasing the directory pool from one to six changed the 64-lookup measurement by just 60 cycles. With sixteen data buffers the second 12 KiB read took about 81% fewer cycles than with eight. The first read stayed close to 6.94 million cycles. The integrated console used about 19% fewer cycles than FastCPM on this workload.
+
+The current stock console takes 2,011,496 cycles for the same 1,024 printable characters. The ordinary output path now bypasses the control-character table for bytes at or above 0x20. This saves about 7% against the previous integrated console. Escape sequences still go through the active escape handler.
 
 ## Profile tuning
 
@@ -48,3 +50,16 @@ The following runs added 64 empty files to the disposable boot disk to spread th
 On both machines the second 20 KiB pass was about 5.7 times as fast as in the previous build. First-pass times changed by less than 0.01%. At **24 KiB** both shipped profiles took **11.23 million cycles** on the second pass. The previous stock configuration also took 11.23 million. Once the forward scan outgrows the pool, the disk must supply the data again.
 
 Run `make benchmark` to reproduce the 20 KiB comparison against archival FastCPM. Use `make benchmark KIB=24` for the larger working set. Changing NDIRRECA and NDTARECA in GENCPM.DAT rebuilds both images on the next invocation. Disk placement and rotational phase affect timings. These numbers describe the tested VICE build and workload. Physical C128 timings remain unmeasured.
+
+## Commodore and Gene Pizzetta 1581 formats
+
+The same stock 128 KiB build ran both tests on VICE x128 3.8 r44935, PAL, 80 columns, with a true-drive 1571 on A: and a true-drive 1581 on B:. Each formatter started with its own copy of the reference D81. The test supplies the menu keystrokes to a disposable copy of each utility. Three separate emulator boots format the disk, write a 32 KiB file with PIP and read it back. The host compares every byte of the returned file. On each GP mount the test selects and verifies the named BIOS geometry.
+
+| Layout | File capacity on empty disk | Format cycles | PIP A: → B: | PIP B: → A: after reboot |
+| --- | ---: | ---: | ---: | ---: |
+| Commodore | 790 KiB | 109,022,809 | 35,970,241 | 52,468,584 |
+| 1581 GP | 796 KiB | 101,927,538 | 37,301,831 | 52,665,382 |
+
+GP formatting took 6.5% fewer cycles and gained three 2 KiB allocation blocks. The Commodore layout took 3.6% fewer cycles for the write and 0.4% fewer for the cold read. These are end-to-end command times, including the 1571, CCP and program loading. The 32 KiB results give little reason to choose GP for transfer speed. Use GP for the extra capacity or Commodore for automatic recognition. Physical-drive timing remains unmeasured.
+
+The comparison exposed an R6 login error. The selector read the previous type byte from the drive header when it should have stored the chosen MFM type. Choosing GP could therefore install its DPB and still dispatch transfers through another geometry. The corrected store and the FORMAT81 channel inquiry are exercised by `make test-formats D81=/path/to/c128-cpm.d81`.

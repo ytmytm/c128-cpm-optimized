@@ -329,7 +329,7 @@ set$this$entry:
 	mov	a,m		; get type info. 
 	lded	DPH$pointer
 	dcx	d
-	ldax	d		; save type code
+	stax	d		; save type code
 	inx	h		; HL points to sector translation table 
 	mov	c,m		; ..zero if none
 	inx	h

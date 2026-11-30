@@ -22,6 +22,32 @@ x128 -default -80col -c128fullbanks -drive8type 1571 -drive8truedrive -8 build/e
 
 Add `-reu -reusize 512` to emulate a 512 KiB REU. At the A> prompt, use `DIR [SYS]` to list the system utilities. On the expanded image try `PIP N:DEMO.COM=A:PIP.COM[OR]`. The R option lets PIP read the system file. The system uses the R6 keyboard definitions assembled into the BIOS by ADDBIOS.
 
+## Hardware options
+
+Use `make image` to build one configuration. `BANK23=n` selects the stock machine and `BANK23=y` enables the internal N: RAM disk. `ACIA=n` is the default. With `ACIA=y`, set `ACIA_ADDR` to `de00` (the default), `df00` or `d700`. The image filename includes the active port.
+
+```sh
+make image BANK23=y ACIA=y ACIA_ADDR=d700
+x128 -default -80col -c128fullbanks -acia1 -acia1mode 1 -acia1base 0xd700 \
+    -drive8type 1571 -drive8truedrive -8 build/expanded-d700.d71
+make test ACIA=y ACIA_ADDR=d700
+```
+
+All three addresses assume a SwiftLink-compatible double-speed crystal. The BIOS provides a polled `6551` character device, initially at 9600 baud, 8N1. Assign it with `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551`. QTERM sets its own baud rate and installs its receive hook on entry. Run `QTERM` for terminal mode or pass a chat script. `INITACIA OFF` drops DTR, and `INITACIA` enables the interface again. ACIA images include the July 1990 QTERM 4.2g patch with the corrected erase-to-end-of-screen sequence. The build relocates the register accesses in QTERM and INITACIA together with the BIOS. The ACIA images omit INITDIR.COM to make room. The original utility is on `assets/cpmfast.d71`. The archived package includes a [QTERM manual](docs/QTERM.DOC) and [chat script reference](docs/QTCHAT.DOC).
+
+**Use DE00 or D700 when an REU is installed.** A cartridge at DF00 shares hardware registers with the REU. The DF00 BIOS omits M: and the emulator test disables the REU. N: is independently selectable at every port.
+
+## Formatting a 1581 disk
+
+Both formatters and DISKINFO.COM are on every system disk. With the boot disk in IEC device 8 and a writable work disk in device 9, use one of these procedures. Formatting replaces the contents of the selected disk.
+
+| Layout | CP/M procedure |
+| --- | --- |
+| Commodore | Run `FORMAT`, select drive B: and **Commodore 1581 (Double Sided)**, then confirm with `$`. If B: is already current, run `A:FORMAT`. |
+| Gene Pizzetta | Run `FORMAT81 B:` and confirm with `$`. At the BIOS format prompt, select **1581 GP** with the horizontal cursor keys and press Return. Ctrl+Return locks the selection for that drive. |
+
+The Commodore layout reserves space for its DOS structures. GP has 796 KiB for CP/M files. The BIOS distinguishes foreign MFM media at login and offers geometry choices when two formats match. The build patches FORMAT81 v1.1 to open the target drive's command channel before formatting and preserve the other drives' fast-mode flags.
+
 ## Integration choices
 
 | Source | What the build uses |
@@ -45,8 +71,11 @@ make test
 make benchmark            # 20 KiB file, FastCPM and both profiles
 make benchmark KIB=24     # exceed the floppy data cache
 make test-1581 D81=/path/to/c128-cpm.d81
+make test-formats D81=/path/to/c128-cpm.d81
 ```
 
 The standard test boots with two banks and the REU disabled. The expanded test uses four banks and a 512 KiB REU. It moves an 84,736-byte file through N: and a different file of the same name through M:, copies both to B: and compares the extracted bytes. A second expanded run disables the REU and verifies the file through N: alone. The optional 1581 test writes and reads a file on a copy of the official CP/M D81 as device 9. The reference from the sibling pico-1581 harness has SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`. Other selectable MFM geometries and physical expansion boards still need hardware or format-specific testing.
 
 See [buffer configuration and benchmark results](docs/performance.md).
+
+The VICE serial test runs INITACIA, has QTERM send and match a byte in a chat script, then uses the CP/M AUX assignments to echo a second byte. It checks both bytes on the host. The ordinary character path in the console now draws printable bytes directly, and the printer returns readiness status for IEC devices 4 and 5.

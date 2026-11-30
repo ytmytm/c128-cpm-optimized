@@ -439,30 +439,28 @@ PERR0:
 	@CMP	3,#		;+K  FILE NOT OPEN?
 	@BNE	PERR1		;+K  BRANCH IF NO
 reopen$prt:
-	@JSR	OPNPRT		;?K  OPEN PRINTER CHANNEL
-	@JMP	print$cont	;+K  if it didn't work we'll see soon.
-
-PERR1:	@LDA	255,#		;+K  NO DEVICE PRESENT
-	@STA	vic$data	;+K  FLAG BAD ATTEMPT writes to ram under ROM
-	@RTS
+	@jsr	OPNPRT
+	@bcc	print$cont
+	@bit	prt$flag
+	@bmi	prt$unready
+PERR1:	@lda	255,#		; output error
+	@sta	vic$data
+	@rts
 
 stat$cont:
-
-	@php
-	@jsr	K$clrchn	;+K
-	@plp
-
-	@bcc	prt$ready	;+K
-
-	@cmp	3,#
+	@bcc	prt$ready
+	@cmp	3,#		; no logical file: try opening the printer
 	@beq	reopen$prt
-
-	@lda	0,#		;+K
-	@skip2			;+K
+prt$unready:
+	@jsr	K$clrchn
+	@lda	0,#
+	@beq	prt$status
 prt$ready:
-	@lda	255,#		;+K
-	@sta	vic$data	;+K
-	@rts			;+K
+	@jsr	K$clrchn
+	@lda	255,#
+prt$status:
+	@sta	vic$data
+	@rts
 
 	PAGE
 

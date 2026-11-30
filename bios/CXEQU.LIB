@@ -7,7 +7,6 @@ false		equ	0
 true		equ	not false
 
 use$fast	equ	true
-use$6551	equ	false	;true
 
 use$vt100	equ	false
 use$1581	equ	true

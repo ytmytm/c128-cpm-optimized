@@ -76,25 +76,14 @@ print:
 ;
 	dseg
 ?pt$s$1:
-        lhld    prt$conv$1
-        lda     prt$buf$1
-        mvi     b,4
-        jr      prt$s$cont
+	mvi	a,4
+	jr	prt$s$cont
 ?pt$s$2:
-        lhld    prt$conv$2
-        lda     prt$buf$2
-	mvi	b,5
+	mvi	a,5
 prt$s$cont:
-        ora     a               ; if there's anything in the buffer we assume
-        rnz                     ; the printer is ready.
-
-        mvi     c,0             ; pseudo-cvt char 0 to get sec.adr. right
-        call    do$convt        ; now c contains sec.adr.
-	mov	a,b
-	sta	vic$drv		; pass device # in Vic$drv
-	mov	a,c
-	sta	vic$trk		; pass secondary adr in Vic$trk
-
+	sta	vic$drv
+	mvi	a,5		; same secondary address as output
+	sta	vic$trk
         mvi     a,vic$prst
 	jmp	?fun65
         

@@ -23,11 +23,16 @@ def test(image, profile, work, kib=12, benchmark=False):
     guest.mkdir(parents=True)
     shutil.copyfile(root / 'tools/cpm/mac.com', guest / 'MAC.COM')
     shutil.copyfile(root / 'tools/cpm/EXIT.COM', guest / 'EXIT.COM')
-    (guest / 'WORKLOAD.LIB').write_bytes(f'records equ {8 * kib}\r\n\x1a'.encode())
+    printer = 0 if benchmark else {'standard': 1, 'expanded-no-reu': 2}.get(profile, 0)
+    (guest / 'WORKLOAD.LIB').write_bytes(
+        f'records equ {8 * kib}\r\nprinter equ {printer}\r\n\x1a'.encode())
     source = (root / 'tests/BENCH.ASM').read_bytes()
     (guest / 'BENCH.ASM').write_bytes(source.replace(b'\n', b'\r\n') + b'\x1a')
     run([root / 'build/RunCPM'], cwd=work, input=b'mac bench $pz-s\nexit\n',
         stdout=subprocess.DEVNULL, timeout=15)
+    listing = (guest / 'BENCH.PRN').read_bytes()
+    if re.search(rb'(?m)^[A-Z?] +\t', listing):
+        raise ValueError('MAC reported errors in BENCH.PRN')
     hexfile = guest / 'BENCH.HEX'
     hexfile.write_bytes(hexfile.read_bytes().split(b'\x1a')[0])
     run(['objcopy', '-I', 'ihex', '-O', 'binary', guest / 'BENCH.HEX', work / 'BENCH.COM'])
@@ -36,8 +41,19 @@ def test(image, profile, work, kib=12, benchmark=False):
     (work / 'DONE.COM').write_bytes(bytes.fromhex('21 34 12 36 76 e9'))
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    reu = profile == 'expanded' and not benchmark
+    addr = os.getenv('PROFILE_SUFFIX', '').lstrip('-') if image.stem != 'cpmfast' else ''
+    reu = profile == 'expanded' and not benchmark and addr != 'df00'
     test_ram_drives = full_banks and not benchmark
+    serial = bool(addr) and not benchmark
+    if serial:
+        # Output through BDOS AUXOUT, then check the byte returned by AUXIN.
+        commands += ['initacia off', 'initacia', 'qterm echo.cht',
+                     'device 6551[9600]', 'device auxout:=6551', 'device auxin:=6551', 'serial']
+        # Failure leaves QTERM in terminal mode. Only a matching reply executes !Q.
+        (work / 'ECHO.CHT').write_bytes(b'-Q-Q-5-1-2-0-\r\n!Q\r\n\x1a')
+        (work / 'SERIAL.COM').write_bytes(bytes.fromhex(
+            '1e 5a 0e 04 cd 05 00 0e 03 cd 05 00 fe 5a 20 fe '
+            '21 07 5f 36 c9 cd 07 5f c3 00 00'))
     if test_ram_drives:
         commands += ['pip n:check.bin=a:help.hlp[or]']
         if reu:
@@ -51,9 +67,12 @@ def test(image, profile, work, kib=12, benchmark=False):
     if test_ram_drives:
         run([ctools, disk, 'g', 'help.hlp'], cwd=work, capture_output=True)
     run([ctools, disk, 'e', 'profile.sub'], capture_output=True)
-    run([ctools, disk, 'e', 'initdir.com'], capture_output=True)
+    for name in (('dir.com', 'gencom.com', 'ed.com', 'keyfig.com') if addr else ('initdir.com', 'ed.com')):
+        run([ctools, disk, 'e', name], capture_output=True)
     run([ctools, disk, 'p', *[work / f for f in ('PROFILE.SUB', 'BENCH.COM', 'TIMING.BIN', 'DONE.COM')]],
         capture_output=True)
+    if serial:
+        run([ctools, disk, 'p', work / 'SERIAL.COM', work / 'ECHO.CHT'], capture_output=True)
     if benchmark:
         # Populate several 1 KiB directory records without using data blocks.
         entries = [work / f'X{i:03}.TMP' for i in range(64)]
@@ -62,6 +81,12 @@ def test(image, profile, work, kib=12, benchmark=False):
         run([ctools, disk, 'p', *entries], capture_output=True)
     args = [os.getenv('X128', 'x128'), '-default', '-console', '-warp', '+sound', '-80col',
             '-drive8type', '1571', '-drive8truedrive', '-8', disk]
+    if printer == 1:
+        args += ['-iecdevice4', '-device4', '1', '-pr4drv', 'raw', '-pr4output', 'text',
+                 '-pr4txtdev', '0', '-prtxtdev1', 'printer.out']
+    if addr:
+        args += ['-acia1', '-acia1mode', '1', '-acia1base', '0x' + addr,
+                 '-myaciadev', '0', '-rsdev1', '|tee -a serial.bin']
     if os.getenv('VICE_DATA'):
         args += ['-directory', os.environ['VICE_DATA']]
     data = work / 'data.d71'
@@ -75,9 +100,11 @@ def test(image, profile, work, kib=12, benchmark=False):
         shutil.copyfile(d81, copy)
         args += ['-drive9type', '1581', '-drive9truedrive', '-9', copy]
     monitor = []
-    for addr in range(0x5f01, 0x5f07):
-        monitor += [f'break {addr:04x}',
+    for marker in range(0x5f01, 0x5f07):
+        monitor += [f'break {marker:04x}',
                     'g', 'delete', 'stopwatch', 'stopwatch reset']
+    if serial:
+        monitor += ['break 5f07', 'g', 'delete']
     monitor += ['break 1234', 'g', 'r', 'bank vdc', 'bsave "screen.bin" 0 0000 07cf', 'detach 8', 'quit']
     (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
     args += ['-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname', 'test.log',
@@ -91,6 +118,14 @@ def test(image, profile, work, kib=12, benchmark=False):
     if len(times) != 6 or len(re.findall(r'\.C:5f0[1-6] +C9 +RET', log, re.I)) != 6:
         raise ValueError(f'Unexpected benchmark checkpoints: {log}')
     print(profile, f'{kib} KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles):', *times[1:])
+    if printer == 1 and (work / 'printer.out').read_bytes() != b'K':
+        raise ValueError('IEC printer output mismatch')
+    if serial:
+        if not re.search(r'\.C:5f07 +C9 +RET', log, re.I):
+            raise ValueError('ACIA loopback did not return the transmitted byte')
+        if (work / 'serial.bin').read_bytes() != b'QZ':
+            raise ValueError('Expected QTERM and BDOS bytes on the SwiftLink wire')
+        print('Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.')
     if d81:
         run([ctools, disk, 'g', 'proof.bin'], cwd=work, capture_output=True)
         if (work / 'proof.bin').read_bytes() != (work / 'TIMING.BIN').read_bytes():
@@ -114,13 +149,14 @@ if __name__ == '__main__':
     parser.add_argument('profiles', nargs='*')
     options = parser.parse_args()
     for name in options.profiles or ['standard', 'expanded', 'expanded-no-reu']:
-        image = root / 'build' / (name + '.d71')
+        suffix = os.getenv('PROFILE_SUFFIX', '')
+        image = root / 'build' / (name + suffix + '.d71')
         if name == 'expanded-no-reu':
-            image = root / 'build/expanded.d71'
+            image = root / 'build' / ('expanded' + suffix + '.d71')
         if name == '1581':
             if not os.getenv('TEST_D81'):
                 sys.exit('Set D81 to a writable-format C128 CP/M system image')
-            image = root / 'build/standard.d71'
+            image = root / 'build' / ('standard' + suffix + '.d71')
         if Path(name).is_file():
             image = Path(name).resolve()
         with tempfile.TemporaryDirectory() as temp:

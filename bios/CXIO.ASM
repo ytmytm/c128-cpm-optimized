@@ -146,7 +146,8 @@ bdos	equ	5
 ;
 ;
 	public	X6551$baud
-	extrn	?int65,?in65,?ins65,?out65
+	extrn	?int65,?in65,?ins65,?out65,?ost65
+	extrn	?pt$s$1,?pt$s$2
 	extrn	@drcha,@drchb,@drchc,@drchd,@tpdrv
 
 
@@ -915,9 +916,9 @@ max$devices	equ	(($-number$drivers)/2)-1
 	dw	ret$true	; keys
 	dw	ret$true	; 80col
 	dw	ret$true	; 40col
-	dw	ret$true	; prt1	?pt$s$1101
-	dw	ret$true	; prt2
-	dw	ret$true	; 6551
+	dw	?pt$s$1		; prt1
+	dw	?pt$s$2		; prt2
+	dw	?ost65		; 6551
 	dw	out$st$RS232	; software RS232
 	dw	ret$true
 
@@ -1072,10 +1073,16 @@ ret$true:
 	db	mb$output
 	db	baud$none
 
-	db	'6551  '	; device 5, EXT CRT
-	db	mb$in$out+mb$serial+mb$softbaud+mb$xonxoff
+	if	acia
+	db	'6551  '
+	db	mb$in$out+mb$serial+mb$softbaud
 X6551$baud:
 	db	baud$9600
+	else
+	db	'NULL65',0
+X6551$baud:
+	db	baud$none
+	endif
 
 	db	'RS-232'	; device 6, software RS232 device
 	db	mb$in$out+mb$serial+mb$xonxoff+mb$softbaud

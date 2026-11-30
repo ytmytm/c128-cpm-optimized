@@ -155,14 +155,14 @@ ADM31:
 ;
 ;
 start$checking:
+	cpi	20h
+	jrnc	do$direct
 	lxi	h,control$table
 	lxi	b,cnt$tbl$lng
 	ccir
 	lxi	h,control$exec$adr
 	jrz	find$exec$adr
-
-	cpi	20h
-	rc
+	ret
 
 do$direct:
 	mov	d,a

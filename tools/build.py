@@ -7,10 +7,11 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-profile = sys.argv[1]
-if profile not in ('standard', 'expanded'):
+variant = sys.argv[1]
+profile, _, port = variant.partition('-')
+if profile not in ('standard', 'expanded') or port not in ('', 'de00', 'df00', 'd700'):
     sys.exit('Unknown hardware profile')
-output = root / 'build' / profile
+output = root / 'build' / variant
 output.mkdir(exist_ok=True)
 log = output / 'build.log'
 
@@ -28,8 +29,15 @@ with tempfile.TemporaryDirectory() as tmp:
             if src.name == 'CZ.SUB' and profile == 'standard':
                 data = data.replace(b'rmac cxram23d $$pz-s\n', b'').replace(b',cxram23d,', b',')
             data = data.replace(b'\n', b'\r\n') + b'\x1a'
+        if src.name == 'GENCPM.DAT' and port == 'df00':
+            # M: has no DPH in this configuration. N: owns its buffers.
+            data = data.replace(b'NDIRRECN = 00', b'NDIRRECN = 01')
+            data = data.replace(b'NDTARECN = 00', b'NDTARECN = 01')
         (drive / src.name).write_bytes(data)
-    (drive / 'PROFILE.LIB').write_text('bank23 equ %d\r\n\x1a' % (profile == 'expanded'))
+    (drive / 'PROFILE.LIB').write_bytes((
+        f"bank23 equ {int(profile == 'expanded')}\r\nacia equ {int(bool(port))}\r\n"
+        f"port65 equ 0{port or 'de00'}h\r\nwithreu equ {int(port != 'df00')}\r\n\x1a"
+    ).encode())
     with log.open('wb') as out:
         try:
             subprocess.run([root / 'build/RunCPM'], cwd=work, input=b'submit cz\nexit\n',
@@ -44,12 +52,51 @@ with tempfile.TemporaryDirectory() as tmp:
     image = output / 'system.d71'
     shutil.copyfile(root / 'assets/cpmfast.d71', image)
     ctools = root / 'build/ctools/ctools'
-    for name in ('cpm+.sys', 'screen40.com'):
+    programs = root / 'assets/programs'
+    # FORMAT81 v1.1 assumes the target's command channel is already open
+    # and overwrites the fast-drive mask for every other IEC device.
+    # Use the same BIOS drive inquiry as Commodore FORMAT before the transfer.
+    fmt = bytearray((programs / 'FORMAT81.COM').read_bytes())
+    if fmt[0x197:0x1a0] != bytes.fromhex('3a 0f 01 32 02 fd 32 08 fd'):
+        sys.exit('Unknown FORMAT81 drive setup')
+    fmt[0x18c:0x18f] = bytes.fromhex('cd 02 03')  # CALL probe
+    fmt[0x197:0x1a0] = bytes(9)
+    probe = bytes.fromhex(
+        '3a 0f 01 32 02 fd '  # target drive bit -> vic$drv
+        '3e 04 2e 05 cd fa 02 '  # C128 special BIOS call, disk inquiry
+        '3a 08 fd 21 02 fd a6 ca c3 02 '  # refuse the slow-drive fallback
+        '21 07 01 c9'  # displaced LD HL,format parameters
+    )
+    fmt[0x202:0x202 + len(probe)] = probe
+    fmt[0x1aa:0x1ac] = bytes.fromhex('b7 00')  # any nonzero BIOS result is an error
+    (work / 'FORMAT81.COM').write_bytes(fmt)
+    files = [system, work / 'FORMAT81.COM', programs / 'DISKINFO.COM']
+    remove = ['cpm+.sys', 'screen40.com']
+    if port:
+        remove.append('initdir.com')  # available on the original utilities disk
+        for name, offsets in (
+            ('QTERM.COM', (0x33, 0x43, 0x86, 0x1d5, 0x1ef, 0x207, 0x222, 0x23a)),
+            ('INITACIA.COM', (0x1b,)),
+        ):
+            program = bytearray((programs / name).read_bytes())
+            for pos in offsets:
+                # LD BC,$DExx followed by IN A,(C) or OUT (C),A.
+                if (program[pos] != 1 or program[pos+1] > 3 or program[pos+2] != 0xde
+                        or program[pos+3:pos+5] not in (b'\xed\x78', b'\xed\x79')):
+                    sys.exit(f'Unexpected SwiftLink operand in {name} at {pos:#x}')
+                program[pos+2] = int(port, 16) >> 8
+            (work / name).write_bytes(program)
+            files.append(work / name)
+    for name in remove:
         subprocess.run([ctools, image, 'e', name], check=True)
-    subprocess.run([ctools, image, 'p', system], check=True)
+    subprocess.run([ctools, image, 'p', *files], check=True)
     subprocess.run([ctools, image, 'c'], check=True)
-    subprocess.run([ctools, image, 'g', 'cpm+.sys'], cwd=work, check=True)
-    if (work / 'cpm+.sys').read_bytes() != system.read_bytes():
-        sys.exit('CPM+.SYS changed during disk packaging')
+    extracted = work / 'verify'
+    extracted.mkdir()
+    for file in files:
+        name = file.name.lower()
+        subprocess.run([ctools, image, 'g', name], cwd=extracted, check=True)
+        if (extracted / name).read_bytes() != file.read_bytes():
+            sys.exit(f'{name} changed during disk packaging')
     shutil.copyfile(system, output / system.name)
     image.replace(output.with_suffix('.d71'))

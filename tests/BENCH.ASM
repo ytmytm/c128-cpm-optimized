@@ -51,6 +51,25 @@ next:	lxi	d,pattern
 	dcr	b
 	jnz	scan
 	call	scans
+	if	printer
+	; LISTST is BIOS entry 15, fourteen jumps after WBOOT.
+	lhld	1
+	lxi	d,14*3
+	dad	d
+	lxi	d,status
+	push	d
+	pchl
+status:
+	if	printer = 1
+	cpi	0ffh
+	else
+	ora	a
+	endif
+	jnz	fail
+	mvi	c,5		; Write a character to LST:
+	mvi	e,'K'
+	call	5
+	endif
 	jmp	0
 
 ; Open a fresh FCB on both passes so the second read measures cached I/O.
