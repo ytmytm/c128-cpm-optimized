@@ -45,9 +45,9 @@ def trial(work, reference, gp):
         ct('e', 'help.hlp')
         ct('e', 'profile.sub')
         (work / 'PROFILE.SUB').write_bytes(('\r\n'.join(commands) + '\r\n\x1a').encode())
-        ct('p', 'PROFILE.SUB', 'BEG.COM', 'DONE.COM')
+        ct('p', 'PROFILE.SUB', 'BEG.COM', 'MID.COM', 'DONE.COM')
 
-    for number, name in ((0x71, 'BEG'), (0x73, 'DONE')):
+    for number, name in ((0x71, 'BEG'), (0x72, 'MID'), (0x73, 'DONE')):
         # Each command provides a unique Z80 breakpoint in otherwise unused TPA.
         (work / (name + '.COM')).write_bytes(bytes([0x21, number, 0x5f, 0x36, 0xc9,
                                                     0xcd, number, 0x5f, 0xc3, 0, 0]))
@@ -89,11 +89,19 @@ def trial(work, reference, gp):
         monitor += [f'break {pc:04x}', 'g', 'bank ram', '> fd63 56 00', '> fd61 65',
                     'g', 'delete', 'bank vdc', 'bsave "choice.bin" 0 0000 07cf',
                     'bank ram', '> fd65 01 04', '> fd61 67', 'bank cpu']
-    monitor += checkpoint(0x71) + checkpoint(0x73)
-    _, write = run_disk(work, monitor)
+    monitor += checkpoint(0x71)
+    _, write = run_disk(work, monitor + checkpoint(0x73))
     # A fresh instance resets both the CP/M buffers and the 1581's track cache.
-    stage(['b:', 'a:beg', 'a:pip a:proof.bin=b:sample.bin[o]', 'a:done'])
-    _, read = run_disk(work, monitor)
+    stage(['b:', 'a:beg', 'a:pip a:proof.bin=b:sample.bin[o]', 'a:mid', 'a:diskinfo', 'a:done'])
+    # Stop the PIP timer before DISKINFO, then check the report on the mounted drive.
+    read_monitor = monitor + checkpoint(0x72) + checkpoint(0x73)
+    _, read, _ = run_disk(work, read_monitor + ['bank vdc', 'bsave "info.bin" 0 0000 077f'])
+    screen = (work / 'info.bin').read_bytes()
+    tracks = 80 if gp else 159
+    if (not re.search(rb'Drive assignment +B:', screen)
+            or not re.search(rb'No\. of data tracks +' + str(tracks).encode() + rb' ', screen)
+            or b'Permanent media?' not in screen):
+        raise ValueError(f'Incomplete or incorrect DISKINFO report for {tracks} tracks')
     if gp and b'1581 GP' not in (work / 'choice.bin').read_bytes():
         raise ValueError('The selected BIOS geometry was not 1581 GP')
     ct('g', 'proof.bin')

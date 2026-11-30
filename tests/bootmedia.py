@@ -85,6 +85,7 @@ if __name__ == '__main__':
             assert memory[env+128:env+128+len(tcap)] == tcap, 'Z3ENV terminal capabilities'
         if args.media == 'd64':
             subprocess.run([root / 'build/ctools/ctools', 'boot.d64', 'g', 'proof.com'], cwd=work, check=True)
-            if (work / 'proof.com').read_bytes() != (root / 'assets/programs/DISKINFO.COM').read_bytes():
+            subprocess.run([root / 'build/ctools/ctools', args.image.resolve(), 'g', 'diskinfo.com'], cwd=work, check=True)
+            if (work / 'proof.com').read_bytes() != (work / 'diskinfo.com').read_bytes():
                 raise ValueError('D64 file written by PIP failed readback')
     print(f'{args.media} unit {args.unit} booted and executed PROFILE.SUB')

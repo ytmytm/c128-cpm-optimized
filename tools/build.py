@@ -95,7 +95,14 @@ with tempfile.TemporaryDirectory() as tmp:
     fmt[0x202:0x202 + len(probe)] = probe
     fmt[0x1aa:0x1ac] = bytes.fromhex('b7 00')  # any nonzero BIOS result is an error
     (work / 'FORMAT81.COM').write_bytes(fmt)
-    files = [system, work / 'FORMAT81.COM', programs / 'DISKINFO.COM']
+    # DISKINFO divides a 24-bit record count by records per track using
+    # repeated subtraction. Count a partial final track and stop on borrow.
+    info = bytearray((programs / 'DISKINFO.COM').read_bytes())
+    if info[0x625:0x62b] != bytes.fromhex('20 f5 7c b5 20 f1'):
+        sys.exit('Unknown DISKINFO track-count loop')
+    info[0x625:0x628] = bytes.fromhex('38 04 b4')  # JR C,done / OR H (A = high byte)
+    (work / 'DISKINFO.COM').write_bytes(info)
+    files = [system, work / 'FORMAT81.COM', work / 'DISKINFO.COM']
     remove = ['cpm+.sys', 'screen40.com']
     if zccp:
         zfiles = root / 'assets/zccp'

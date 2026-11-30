@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory() as tmp:
     chip.write_bytes(bytes(1024 * kib))
     extra = ['-reu', '-reusize', str(kib), '-reuimage', chip, '-reuimagerw']
     image = root / 'build/standard.d71'
+    subprocess.run([root / 'build/ctools/ctools', image, 'g', 'diskinfo.com'], cwd=work, check=True)
+    program = (work / 'diskinfo.com').read_bytes()
     boot(work, image, 8, 'd71', ['pip m:proof.com=a:diskinfo.com[o]'], extra)
     saved = chip.read_bytes()
     label = b' ERTWINE VON' if scale in (0, 2) else b' C128REU   ' + bytes([48 + scale])
@@ -21,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert saved[33:44] == b'PROOF   COM', (kib, saved[32:64])
     boot(work, image, 8, 'd71', ['pip a:proof.com=m:proof.com[o]'], extra)
     subprocess.run([root / 'build/ctools/ctools', work / 'boot.d71', 'g', 'proof.com'], cwd=work, check=True)
-    assert (work / 'proof.com').read_bytes() == (root / 'assets/programs/DISKINFO.COM').read_bytes()
+    assert (work / 'proof.com').read_bytes() == program
     assert chip.read_bytes() == saved
     # Fill all complete extents below the last one. The next small file
     # must use a block near the physical end of the expansion.
@@ -43,6 +45,5 @@ with tempfile.TemporaryDirectory() as tmp:
         block += per_extent
     chip.write_bytes(full)
     boot(work, image, 8, 'd71', ['pip m:last.com=a:diskinfo.com[o]'], extra)
-    program = (root / 'assets/programs/DISKINFO.COM').read_bytes()
     assert chip.read_bytes()[block*block_size:block*block_size+len(program)] == program
     print(kib, 'KiB geometry and cross-boot file readback passed')
