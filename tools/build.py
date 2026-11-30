@@ -11,7 +11,12 @@ variant = sys.argv[1]
 zccp = variant.endswith('-zccp')
 hardware = variant.removesuffix('-zccp')
 geo = hardware.endswith('-geo')
-profile, _, port = hardware.removesuffix('-geo').partition('-')
+parts = hardware.removesuffix('-geo').split('-')
+profile = parts.pop(0)
+tpa60 = parts[:1] == ['tpa60']
+if tpa60:
+    parts.pop(0)
+port = '-'.join(parts)
 if profile not in ('standard', 'expanded') or port not in ('', 'de00', 'df00', 'd700'):
     sys.exit('Unknown hardware profile')
 if geo and port in ('de00', 'df00'):
@@ -39,8 +44,9 @@ with tempfile.TemporaryDirectory() as tmp:
             data = data.replace(b'\n', b'\r\n') + b'\x1a'
         if src.name == 'GENCPM.DAT' and not geo and port != 'df00':
             data = data.replace(b'HASHDRVM = Y', b'HASHDRVM = N')
-        if src.name == 'GENCPM.DAT' and geo:
-            data = data.replace(b'NDTARECA = 14', b'NDTARECA = 13')
+        if src.name == 'GENCPM.DAT' and (tpa60 or geo):
+            buffers = 20 - 2 * tpa60 - geo
+            data = data.replace(b'NDTARECA = 14', f'NDTARECA = {buffers:02X}'.encode())
         if src.name == 'GENCPM.DAT' and port == 'df00':
             # M: has no DPH in this configuration. N: owns its buffers.
             data = data.replace(b'NDIRRECN = 00', b'NDIRRECN = 01')
@@ -48,6 +54,7 @@ with tempfile.TemporaryDirectory() as tmp:
         (drive / src.name).write_bytes(data)
     (drive / 'PROFILE.LIB').write_bytes((
         f"bank23 equ {int(profile == 'expanded')}\r\nacia equ {int(bool(port))}\r\n"
+        f"tpa60 equ {int(tpa60)}\r\n"
         f"georam equ {int(geo)}\r\n"
         f"port65 equ 0{port or 'de00'}h\r\nwithreu equ {int(port != 'df00')}\r\n\x1a"
     ).encode())
@@ -74,6 +81,8 @@ with tempfile.TemporaryDirectory() as tmp:
         if not -128 <= offset <= 127:
             sys.exit(f'8502 branch at ${pc.decode()} to {label.decode()} exceeds range ({offset})')
     system = drive / 'CPM+.SYS'
+    if tpa60 and b' 60K TPA' not in system.read_bytes()[128:256]:
+        sys.exit('GENCPM did not produce the requested 60K TPA')
     image = output / 'system.d71'
     shutil.copyfile(root / 'assets/cpmfast.d71', image)
     ctools = root / 'build/ctools/ctools'

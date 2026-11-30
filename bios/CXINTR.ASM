@@ -9,6 +9,7 @@
 
 	maclib	z80
 
+	maclib	profile
 	maclib	cxequ
 
 	public	?sysint
@@ -47,6 +48,22 @@ buf$end	equ	low(RxD$buffer+RxD$buf$size)
 	push	b			;11
 	push	h			;11
 ;
+	if	tpa60
+	lda	force$map
+	push	psw
+	sta	bank$0
+	call	bankedIRQ
+	pop	psw
+	sta	force$map
+	pop	h
+	pop	b
+	pop	psw
+ld$sp:	lxi	sp,0
+	ei
+	ret
+	dseg
+bankedIRQ:
+	endif
 	lxi	b,CIA$1+int$ctrl	;10
 	inp	a			;12  clear CIA$1 interrupts
 ;
@@ -84,6 +101,9 @@ key$state:
 	db	21h			; lxi h,(mvi m,1)
 skip$keyboard:
 	mvi	m,1			;
+	if	tpa60
+exit$int: ret
+	else
 exit$int:
 	pop	h
 	pop	b
@@ -92,7 +112,7 @@ ld$sp:
         lxi     sp,0                    ; modified above
 	ei
 	ret
-
+	endif
 
 RxD$count:
 	db	0		; number of bits left to receive

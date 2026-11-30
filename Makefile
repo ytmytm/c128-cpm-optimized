@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := all
 BANK23 ?= n
 GEORAM ?= n
+TPA60 ?= n
 ZCCP ?= n
 ACIA ?= n
 ACIA_ADDR ?= de00
@@ -25,8 +26,11 @@ endif
 ifeq ($(call valid,$(ZCCP),y n),)
 $(error ZCCP must be y or n)
 endif
+ifeq ($(call valid,$(TPA60),y n),)
+$(error TPA60 must be y or n)
+endif
 zsuffix := $(if $(filter y,$(ZCCP)),-zccp)
-suffix := $(if $(filter y,$(ACIA)),-$(ACIA_ADDR))$(if $(filter y,$(GEORAM)),-geo)$(zsuffix)
+suffix := $(if $(filter y,$(TPA60)),-tpa60)$(if $(filter y,$(ACIA)),-$(ACIA_ADDR))$(if $(filter y,$(GEORAM)),-geo)$(zsuffix)
 standard_disk := build/standard$(suffix).d71
 expanded_disk := build/expanded$(suffix).d71
 .PHONY: image
@@ -39,6 +43,7 @@ expanded: $(expanded_disk) $(expanded_disk:.d71=.d64) $(expanded_disk:.d71=.d81)
 help:
 	@echo 'make [all]    Build bootable D64, D71 and D81 images for both profiles'
 	@echo 'make image BANK23=y|n GEORAM=y|n ZCCP=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, n, de00)'
+	@echo 'TPA60=y       Bank BIOS routines for a 60K GENCPM TPA (default n)'
 	@echo 'make standard Build for a stock C128 with optional REU (M:)'
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
 	@echo 'make test     Exercise the images under VICE x128'
@@ -104,8 +109,8 @@ test-reu: build/standard.d71
 	@set -e; for kib in 128 256 512 1024 2048 4096 8192 16384; do python3 -B tests/reu.py $$kib; done
 
 .PHONY: test-interrupts
-test-interrupts: build/standard.d71
-	python3 -B tests/interrupts.py
+test-interrupts: $(selected)
+	python3 -B tests/interrupts.py $<
 
 .PHONY: benchmark-mw
 benchmark-mw: build/standard.d71

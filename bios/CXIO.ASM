@@ -753,6 +753,9 @@ code$error:
 ;
 	CSEG
 ?rlccp:
+	if	tpa60
+	sta	bank$0
+	endif
 ;
 ;******************************************************************
 	mvi	a,01			; sets feel, put here to set it
@@ -761,6 +764,9 @@ code$error:
 	sta	repeat
 	mvi	a,delay$amt		; set at 24
 	sta	delay
+	if	tpa60
+	sta	bank$1
+	endif
 ;
 	mvi	a,baud$75		; Default baud rate reset
 	sta	RS232$baud		; on reload of CCP
@@ -893,6 +899,9 @@ max$devices	equ	(($-number$drivers)/2)-1
 ;
 ;
 ;
+	if	tpa60
+	dseg			; reached through the bank-0 character dispatcher
+	endif
 ?ci:				; character input
 	call	vector$io	; jump with table adr on stack
 	dw	key$board$in	; keys
@@ -952,6 +961,7 @@ max$devices	equ	(($-number$drivers)/2)-1
 ;
 ;	This entry does not care about values of DE
 ;
+	cseg
 vector$io:
 	mvi	a,max$devices	; check for device # to high
 	mov	e,b		; get devive # in E
@@ -1289,58 +1299,227 @@ inter$bank$move:
 	jr	exit$move
 
 inter$bank$move$1:
-	mov	a,b		; get msb of count
-	ora	a
-	jrz	count$less$than$256
+	sta	bank$0
+	call	cross$move
+	jr	exit$move
 
-	push	b		; save the count  ;**2
-	push	d		; save the dest   ;**3
-	lxi	d,@buffer	; make buffer the dest
-	lxi	b,256		; move 256 bytes
+	; The banked caller uses this common helper for the bank-1 half
+	; of a staged transfer. Return to bank 0 before fetching its next opcode.
+stage$copy:
+	sta	bank$1
+	ldir
+	sta	bank$0
+	ret
+
+	; HL addresses bank 0, DE addresses bank 1, BC is the chunk size.
+	; The caller has interrupts disabled and runs on the common stack.
+window$copy:
+	push	b
+	sta	io$1
+	lxi	b,page$1$h
+	xra	a
+	outp	a
+	dcr	c
+	outp	h
+	sta	bank$1
+	mvi	h,1
 	lda	source$bnk
-	call	?bank
-	ldir			; move source to buffer
+	ora	a
+	jrz	window$read
+	xchg
+window$read:
+	pop	b
+	push	b
+	ldir
+	ora	a
+	jrz	window$restore
+	xchg
+window$restore:
+	sta	io$1
+	lxi	b,page$1$h
+	mvi	a,1
+	outp	a
+	dcr	c
+	outp	a
+	sta	bank$0
+	pop	b
+	ret
 
-	pop	d		; recover dest    ;**2
-	push	h		; save updated source ;**3
-	lxi	h,@buffer	; make the buffer the source
-	lxi	b,256		; move 256 bytes
-	lda	dest$bnk
-	call	?bank
-	ldir			; move buffer to dest
- 
-	pop	h		; recover updated source ;**2
-	pop	b		; recover count          ;**1
-	dcr	b		; subtract 256 from count
-	jr	inter$bank$move$1
+; Snapshot the two page translations while I/O is visible. The caller
+; restores its copy pointers before proceeding.
+window$maps:
+	sta	io$0
+	lxi	b,page$0$l
+	inp	l
+	inr	c
+	inp	h
+	inr	c
+	inp	e
+	inr	c
+	inp	d
+	sta	bank$0
+	ret
 
-	page
-;
-;
-;
-count$less$than$256:
-	ora	c		; BC=0  [A (0) or'ed with C]
- 	jrz	exit$move
+	dseg
+cross$move:
+	ldai				; IFF2 appears in P/V
+	jpe	staged$move
+	mov	a,b
+	ora	a
+	jnz	window$check
+	mov	a,c
+	cpi	128			; one CP/M record
+	jc	staged$move
+window$check:
+	; An IRQ accepted during LD A,I can clear P/V. Recheck with a
+	; zero word below SP: an interrupt pushes a nonzero return PC here.
+	push	h
+	lxi	h,0
+	push	h
+	pop	h
+	ldai
+	jpe	window$busy
+	lxi	h,-2
+	dad	sp
+	mov	a,m
+	inx	h
+	ora	m
+	pop	h
+	jnz	staged$move
+	call	window$range
+	jc	staged$move
+	xchg
+	call	window$range
+	xchg
+	jc	staged$move
+	push	b
+	push	d
+	push	h
+	call	window$maps
+	mov	a,h
+	ani	0fh
+	dcr	a			; page 0 must be bank 1, page 0
+	ora	l
+	mov	h,a
+	mov	a,d
+	ani	0fh
+	dcr	a			; page 1 must be bank 1, page 1
+	dcr	e
+	ora	e
+	ora	h
+	pop	h
+	pop	d
+	pop	b
+	jnz	staged$move
+	lda	source$bnk
+	ora	a
+	jz	window$loop
+	xchg				; HL walks bank 0 for either direction
+window$loop:
+	push	b			; remaining
+	xra	a
+	sub	l			; bytes to next page, zero denotes 256
+	mov	c,a
+	mvi	b,0
+	jnz	window$count
+	inr	b
+window$count:
+	xthl				; HL = remaining, stack = physical address
+	mov	a,h
+	cmp	b
+	jc	window$tail
+	jnz	window$subtract
+	mov	a,l
+	cmp	c
+	jnc	window$subtract
+window$tail:
+	mov	b,h
+	mov	c,l
+window$subtract:
+	ora	a
+	dsbc	b
+	xthl				; HL = physical address, stack = remaining
+	push	h
+	call	window$copy
+	pop	h
+	dad	b
+	pop	b
+	mov	a,b
+	ora	c
+	jnz	window$loop
+	lda	source$bnk
+	ora	a
+	rz
+	xchg
+	ret
 
-	push	d		; save count for 2nd half  ;**2
-	push	b		; save dest adr            ;**3
+window$busy:
+	pop	h
+	jmp	staged$move
+
+	; Restrict both operands to ordinary banked RAM, away from ROM,
+	; relocated low pages, color memory, top common RAM and the MMU.
+window$range:
+	mov	a,h
+	cpi	14h
+	rc
+	push	h
+	dad	b
+	mov	a,h
+	pop	h
+	rc
+	cpi	0e0h
+	cmc
+	ret
+
+	; The bank-0 half of a CP/M record can run here with IRQs enabled.
+	; LDI leaves P/V set until BC reaches zero. Use LDIR for odd tails.
+stage$half:
+	ora	a
+	jnz	stage$copy
+	mov	a,c
+	ani	0fh
+	jnz	stage$plain
+stage$burst:
+	rept	16
+	ldi
+	endm
+	jpe	stage$burst
+	ret
+stage$plain:
+	ldir
+	ret
+
+staged$move:
+	mov	a,b
+	ora	a
+	jz	stage$tail
+	push	b
+	lxi	b,256
+	call	stage$count
+	pop	b
+	dcr	b
+	jmp	staged$move
+stage$tail:
+	mov	a,c
+	ora	a
+	rz
+stage$count:
+	push	d
+	push	b
 	lxi	d,@buffer
 	lda	source$bnk
-	call	?bank
-	ldir			; move source to buffer
-
-	pop	b		; recover count		  ;**2
-	pop	d		; recover dest		  ;**1
-	push	h		; save updated dest	  ;**2
+	call	stage$half
+	pop	b
+	pop	d
+	push	h
 	lxi	h,@buffer
 	lda	dest$bnk
-	call	?bank
-	ldir			; move buffer to dest
-	pop	h	 				   ;**1
+	call	stage$half
+	pop	h
+	ret
 
-;
-;
-;
+	cseg
 exit$move:
 	xchg
 	mvi	a,-1

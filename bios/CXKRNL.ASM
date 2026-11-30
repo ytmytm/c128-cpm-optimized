@@ -3,6 +3,7 @@
 ; version 1.0	5 Sept 84
 
 
+	maclib	profile
 	maclib	cxequ			; C128 equates lib
 
 	maclib	modebaud		; define mode bits
@@ -250,7 +251,49 @@ getdrv:
 ; CONOUT
 ;	Console Output.  Send character in <C>
 ;			to all selected devices
-conout:	
+	if	tpa60
+charentry macro entry,handler
+entry:	lxi	h,handler
+	jmp	charbank
+	endm
+
+	charentry conout,bconout
+	charentry auxout,bauxout
+	charentry list,blist
+	charentry conost,bconost
+	charentry listst,blistst
+	charentry auxost,bauxost
+	charentry const,bconst
+	charentry auxist,bauxist
+	charentry conin,bconin
+	charentry auxin,bauxin
+charbank:
+	sspd	charsp+1
+	lxi	sp,charsend
+	lda	force$map
+	push	psw
+	sta	bank$0
+	call	ipchl
+	mov	c,a
+	pop	psw
+	sta	force$map
+charsp:	lxi	sp,0
+	mov	a,c
+	ora	a
+	ret
+	ds	48			; common stack across the bank switch
+charsend:
+	dseg
+	endif
+
+charbody macro entry,handler
+	if	tpa60
+handler:
+	else
+entry:
+	endif
+	endm
+	charbody conout,bconout
 	lhld	@covec		; fetch console output bit vector
         mvi     a,40h
         cmp     h
@@ -273,7 +316,7 @@ sp$o:
 ; AUXOUT
 ;	Auxiliary Output. Send character in <C>
 ;			to all selected devices
-auxout:
+	charbody auxout,bauxout
 	lhld	@aovec		; fetch aux output bit vector
                                 ; no detour, xon-xoff too complex
 out$scan:
@@ -303,7 +346,7 @@ not$out$device:
 ; LIST
 ;	List Output.  Send character in <C>
 ;			to all selected devices.
-list:
+	charbody list,blist
 	lhld	@lovec		; fetch list output bit vector
         mvi     a,10h
         cmp     h
@@ -321,7 +364,7 @@ list:
 ;	Console Output Status.  Return true if
 ;		all selected console output devices
 ;		are ready.
-conost:
+	charbody conost,bconost
 	lhld	@covec		; get console output bit vector
         mvi     a,0ffh-40h-20h
         ana     h
@@ -336,7 +379,7 @@ conost:
 ;	List Output Status.  Return true if
 ;		all selected list output devices
 ;		are ready.
-listst:
+	charbody listst,blistst
 	lhld	@lovec		; get list output bit vector
         mvi     a,10h
         cmp     h
@@ -350,7 +393,7 @@ listst:
 ;	Auxiliary Output Status.  Return true if
 ;		all selected auxiliary output devices
 ;		are ready.
-auxost:
+	charbody auxost,bauxost
 	lhld	@aovec		; get aux output bit vector
                                 ; no detour, too complicated (xon-xoff)
 ost$scan:
@@ -436,7 +479,7 @@ ci1:				; get input, saving <BC> & <HL>
 ;	Console Input Status.  Return true if
 ;		any selected console input device
 ;		has an available character.
-const:
+	charbody const,bconst
 	lhld	@civec		; get console input bit vector
         mvi     a,80h
         cmp     h
@@ -467,7 +510,7 @@ sp$no:
 ;	Auxiliary Input Status.  Return true if
 ;		any selected auxiliary input device
 ;		has an available character.
-auxist:
+	charbody auxist,bauxist
 	lhld	@aivec		; get aux input bit vector
         mvi     a,2h
         cmp     h
@@ -496,7 +539,7 @@ cis$next:
 ; CONIN
 ;	Console Input.  Return character from first
 ;		ready console input device.
-conin:
+	charbody conin,bconin
 	lhld	@civec
         mvi     a,80h
         cmp     h
@@ -508,7 +551,7 @@ conin:
 ; AUXIN
 ;	Auxiliary Input.  Return character from first
 ;		ready auxiliary input device.
-auxin:
+	charbody auxin,bauxin
 	lhld	@aivec
         mvi     a,2h
         cmp     h
@@ -618,6 +661,7 @@ table10:
 ;
 ; BNKSEL
 ;	Bank Select.  Select CPU bank for further execution.
+	cseg
 bnksel:
 	sta	@cbnk 			; remember current bank
 	jmp	?bank			; and go exit through users

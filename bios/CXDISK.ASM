@@ -24,6 +24,7 @@
 
 ; C-128 system equates
 
+	maclib	profile
 	maclib	cxequ
 
 	page
@@ -1365,7 +1366,11 @@ disp$space:
 ;
 ; Extended Disk Parameter Headers (XDPHs)
 ;
-	CSEG			; place tables in common
+	if	tpa60
+	DSEG			; floppy headers in bank 0
+	else
+	CSEG
+	endif
 ;
 ;	1st disk drive on the system
 ;

@@ -7,6 +7,7 @@
 
 	maclib	z80
 
+	maclib	profile
 	maclib	cxequ
 
 	public	RM23dsk
@@ -17,7 +18,11 @@
 ;
 	page
 ;
-	CSEG		; place code in common memory
+	if	tpa60
+	dseg		; header and DPB share the bank of the floppy headers
+	else
+	cseg
+	endif
 
 ;
 ; Extended Disk Parameter Headers (XPDHs)

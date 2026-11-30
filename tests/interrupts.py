@@ -1,5 +1,6 @@
 """Check the RAM interrupt vectors and the Z80 IFF state after a port read."""
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -7,8 +8,8 @@ from bootmedia import boot, fun65_address, root
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
-    image = root / 'build/standard.d71'
-    fun65 = fun65_address('standard')
+    image = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'build/standard.d71'
+    fun65 = fun65_address(image.stem)
     subprocess.run(['acme', f'-Dfun65={fun65}', '-o', 'guest.bin',
                     root / 'tests/interrupts.asm'], cwd=work, check=True)
     fail = 0x4800 + (work / 'guest.bin').stat().st_size - 1

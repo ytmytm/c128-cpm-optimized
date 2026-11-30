@@ -25,6 +25,9 @@ def test(image, profile, work, kib=12, benchmark=False):
     shutil.copyfile(root / 'tools/cpm/mac.com', guest / 'MAC.COM')
     shutil.copyfile(root / 'tools/cpm/EXIT.COM', guest / 'EXIT.COM')
     printer = 0 if benchmark else {'standard': 1, 'expanded-no-reu': 2}.get(profile, 0)
+    tpa_page = 0
+    if 'tpa60' in image.stem.split('-'):
+        tpa_page = 0xec if image.stem.endswith('-zccp') else 0xf0
     (guest / 'WORKLOAD.LIB').write_bytes(
         f'records equ {8 * kib}\r\nprinter equ {printer}\r\n\x1a'.encode())
     source = (root / 'tests/BENCH.ASM').read_bytes()
@@ -39,10 +42,16 @@ def test(image, profile, work, kib=12, benchmark=False):
     run(['objcopy', '-I', 'ihex', '-O', 'binary', guest / 'BENCH.HEX', work / 'BENCH.COM'])
     (work / 'TIMING.BIN').write_bytes(bytes(range(256)) * (4 * kib))
     # Install HALT at $1234 and jump there after the final CCP command.
-    (work / 'DONE.COM').write_bytes(bytes.fromhex('21 34 12 36 76 e9'))
+    done = bytes.fromhex('21 34 12 36 76 e9')
+    if tpa_page:
+        # Inspect the last transient, after SUBMIT releases its workspace.
+        # DE holds the BDOS vector. B and C hold the last TPA byte before and after inversion.
+        done = (bytes.fromhex('2a 06 00 eb 21') + (tpa_page * 256 - 1).to_bytes(2, 'little')
+                + bytes.fromhex('46 78 2f 77 4e 70') + done)
+    (work / 'DONE.COM').write_bytes(done)
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    addr = os.getenv('PROFILE_SUFFIX', '').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
+    addr = os.getenv('PROFILE_SUFFIX', '').removeprefix('-tpa60').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
     reu = profile == 'expanded' and not benchmark and addr != 'df00' and not image.stem.removesuffix('-zccp').endswith('-geo')
     test_ram_drives = full_banks and not benchmark
     serial = bool(addr) and not benchmark
@@ -131,6 +140,13 @@ def test(image, profile, work, kib=12, benchmark=False):
         raise ValueError('Z80 accepted an interrupt while the CCP copy exposed bank 1')
     if not re.search(r'\.C:1234 +76 +HALT', log, re.I):
         raise ValueError('Guest did not finish')
+    if tpa_page:
+        regs = re.search(r'(?im)^\.;1234 +[0-9a-f]{4} +([0-9a-f]{2})([0-9a-f]{2}) +([0-9a-f]{4})', log)
+        if not regs:
+            raise ValueError('Missing TPA probe registers')
+        original, readback, vector = (int(value, 16) for value in regs.groups())
+        if original ^ readback != 0xff or vector != tpa_page * 256 + 6:
+            raise ValueError(f'TPA probe returned BC={original:02x}{readback:02x} DE={vector:04x}')
     times = re.findall(r'Stopwatch: *(\d+)', log, re.I)
     if len(times) != 6 or len(re.findall(r'\.C:5f0[1-6] +C9 +RET', log, re.I)) != 6:
         raise ValueError(f'Unexpected benchmark checkpoints: {log}')
