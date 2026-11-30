@@ -21,7 +21,7 @@ x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
 x128 -default -80col -c128fullbanks -drive8type 1571 -drive8truedrive -8 build/expanded.d71
 ```
 
-Add `-reu -reusize 512` to emulate a 512 KiB REU. At the A> prompt, use `DIR [SYS]` to list the system utilities. On the expanded image try `PIP N:DEMO.COM=A:PIP.COM[OR]`. The R option lets PIP read the system file. The system uses the R6 keyboard definitions assembled into the BIOS by ADDBIOS.
+M: detects REU capacities from 128 KiB to 16 MiB. Run `make test-reu` to check all eight sizes. Add `-reu -reusize 512` to emulate a 512 KiB REU. At the A> prompt, use `DIR [SYS]` to list the system utilities. On the expanded image try `PIP N:DEMO.COM=A:PIP.COM[OR]`. The R option lets PIP read the system file. The system uses the R6 keyboard definitions assembled into the BIOS by ADDBIOS.
 
 The D64 and D71 boot stub selects the IEC device in both SETLFS calls of the relocated C128 ROM loader. The D81 selects it in both disk-resident loader stages. Its reserved 5 KiB on cylinder 40 comes from the Commodore May 1987 system disk (uncompressed SHA-256 `5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819`). [Commodore D81](https://www.zimmers.net/anonftp/pub/cbm/demodisks/c128/cpm.622-5002336.d81.gz)
 

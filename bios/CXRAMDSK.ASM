@@ -57,7 +57,7 @@ RMdsk:		;	dph	0,dpb$RM$512
 	db	0,0,0,0,0,0,0,0,0	; BDOS SCRATCH AREA
      	db	0			; MEDIA FLAG
 DPB$ptr:
-	dw	dpb$RM$512		; DISK PARAMETER BLOCK
+	dw	rmdpb		; populated for the installed volume at boot
 	dw	00000h			; CHECKSUM VECTOR ALLOCATED BY
 	dw	0FFFEh			; ALLOC VECTOR ALLOCATED BY GENCPM
 	dw	0FFFEh			; DIRBCB
@@ -70,27 +70,18 @@ DPB$ptr:
                 ; DPB FOR RAM disk
                 ;
 
-dpb$RM$128:	;	dpb	256,1,512,1024,64,0
-	DW	0002		; 128 BYTE RECORDS PER TRACK
-	DB	03,07		; BLOCK SHIFT AND MASK
-	DB	00		; EXTENT MASK
-	DW	007Fh		; MAXIMUM BLOCK NUMBER
-	DW	003Fh		; MAXIMUM DIRECTORY ENTRY NUMBER
-	DB	0C0h,00h	; ALLOC VECTOR FOR DIRECTORY
-	DW	8000h		; CHECKSUM SIZE
-	DW	0		; OFFSET FOR SYSTEM TRACKS
-	DB	1,1		; PHYSICAL SECTOR SIZE SHIFT
+; RMAC uses 16-bit expressions. Supply DSM explicitly for large media.
+ramdpb macro shift,exm,dsm,drm,dirbits
+	dw	2
+	db	shift,(1 shl shift)-1,exm
+	dw	dsm,drm
+	db	dirbits,0
+	dw	8000h,0
+	db	1,1
+	endm
 
-dpb$RM$512:	;	dpb	256,1,2048,2048,128,0
-	DW	0002		; 128 BYTE RECORDS PER TRACK
-	DB	04,0Fh		; BLOCK SHIFT AND MASK
-	DB	01		; EXTENT MASK
-	DW	00FFh		; MAXIMUM BLOCK NUMBER
-	DW	007Fh		; MAXIMUM DIRECTORY ENTRY NUMBER
-	DB	0C0h,00h	; ALLOC VECTOR FOR DIRECTORY
-	DW	8000h		; CHECKSUM SIZE
-	DW	0		; OFFSET FOR SYSTEM TRACKS
-	DB	1,1		; PHYSICAL SECTOR SIZE SHIFT
+rmdpb:	; GENCPM reserves vectors for the largest geometry.
+	ramdpb	7,7,1023,255,80h
 
 	page
 ;
@@ -221,18 +212,46 @@ test$device$present:
 
 	call	RM$read			; read track 0 to DMA buffer
 	lxi	h,@buffer		; ..(buffer not changed if
-	lxi	d,dir$label		; ..device is not present)
-	lxi	b,12			; test if KEY has been installed
-test$next$key:
-	ldax	d
+	lxi	d,dir$label
+	call	matchlabel
+	jrnz	checkext
+	mov	a,m
+	cpi	'N'
+	jrz	legacy
+checkext:
+	lxi	h,@buffer
+	lxi	d,extlabel
+	call	matchlabel
+	jrnz	no$match
+	lda	@buffer+11		; the last character records the geometry
+	sui	'0'
+	cpi	8
+	jnc	offline
+	push	psw
+	call	measure
+	mov	b,a
+	pop	psw
+	cmp	b
+	jz	setsize
+	jc	setsize
+	jmp	offline
+legacy:	lxi	b,RM$status
+	inp	a
+	ani	10h
+	mvi	a,0			; historical 128 KiB or 512 KiB layout
+	jz	setsize
+	mvi	a,2
+	jmp	setsize
+matchlabel:
+	mvi	b,11
+matchlp: ldax	d
+	cmp	m
+	rnz
+	inx	h
 	inx	d
-	cci
-	jrnz	no$match		; KEY missing, test device present
-	jpe	test$next$key
-	jr	set$size		; KEY is in RAM DISK, go set size
+	djnz	matchlp
+	ret
 
-	page
-;
 ;	test if device is present, remove vector if not
 ;
 no$match:
@@ -247,7 +266,7 @@ test$for$ram$dsk:
 ;
 ;	device is missing, remove vector
 ;
-	mov	h,l			; remove vector to RAM disk
+	offline: lxi	h,0		; remove vector to RAM disk
 ;**********************************************
 	shld	@dtbl+(drive$name-'A')*2	; .. (drive D:)
 ;*****************************************************
@@ -256,32 +275,141 @@ test$for$ram$dsk:
 ;	initialize directory buffer
 ;
 device$is$present:
-	call	init$buffer		; fill buffer with E5`s
+	call	measure
+	push	psw
+	call	setsize
+	call	init$buffer
 	lxi	h,dir$label
 	lxi	d,@buffer
 	lxi	b,32
-	ldir				; install directory label in 1st record
+	ldir
+	pop	psw
+	; Keep the original label on the two historical capacities.
+	ora	a
+	jrz	formatdir
+	cpi	2
+	jrz	formatdir
+	adi	'0'
+	sta	@buffer+11
+	lxi	h,extlabel
+	lxi	d,@buffer
+	lxi	b,11
+	ldir
+formatdir:
 	lxi	h,0
-	shld	@trk			; set track=0
-
-clear$dir:
-	call	RM$write		; erase director sectors
-	call	init$buffer		; fill buffer with E5`s
-	lda	@trk
+	shld	@trk
+	lda	rmdpb+7			; DRM low, 32-byte entries
 	inr	a
-	sta	@trk
-	cpi	16			; 16 for 512K Ram disk
-	jrnz	clear$dir
+	rrc
+	rrc
+	rrc
+	ani	31
+	jnz	dirpages
+	mvi	a,32			; 256 entries
+dirpages: push	psw
+	call	RM$write
+	call	init$buffer
+	lhld	@trk
+	inx	h
+	shld	@trk
+	pop	psw
+	dcr	a
+	jnz	dirpages
+	ret
 
-set$size:
-	lxi	h,dpb$RM$128
-	lxi	b,RM$status
-	inp	a
-	ani	10h			; mask of size bit (0=128K)
-	jrz	set$128K
-	lxi	h,dpb$RM$512
-set$128K:
-	shld	dpb$ptr	
+; On entry @dma=@buffer, @dbnk=0. Only byte zero of sector zero is
+; changed during the alias test; restore it even for a mirrored bank.
+measure:
+	lxi	h,0
+	shld	@trk
+	call	RM$read
+	lda	@buffer
+	push	psw
+	mvi	b,2			; units of 64 KiB, start at 128 KiB
+	mvi	c,0			; log2(capacity / 128 KiB)
+sizescan:
+	mvi	e,55h
+	call	mirror
+	jrnz	larger
+	mvi	e,0aah
+	call	mirror
+	jrz	gotcap
+larger: ; A 1764 exposes an unmapped hole above its 256 KiB.
+	; Check that the candidate bank can actually retain a changed byte.
+	push	b
+	call	RM$read
+	lda	@buffer
+	push	psw
+	cma
+	sta	@buffer
+	call	RM$write
+	call	RM$read
+	lda	@buffer
+	mov	e,a
+	pop	psw
+	cmp	e
+	sta	@buffer
+	push	psw
+	call	RM$write
+	pop	psw
+	pop	b
+	jrz	gotcap
+	inr	c
+	mov	a,b
+	add	a
+	mov	b,a
+	jnz	sizescan
+gotcap:	lxi	h,0
+	shld	@trk
+	push	b
+	call	RM$read
+	pop	b
+	pop	psw
+	sta	@buffer
+	push	b
+	call	RM$write
+	pop	b
+	mov	a,c
+	ret
+mirror:	push	b
+	push	d
+	lxi	h,0
+	shld	@trk
+	call	RM$read
+	pop	d
+	mov	a,e
+	sta	@buffer
+	push	d
+	call	RM$write
+	pop	d
+	pop	b
+	push	b
+	push	d
+	mov	h,b
+	mvi	l,0
+	shld	@trk
+	call	RM$read
+	pop	d
+	pop	b
+	lda	@buffer
+	cmp	e
+	ret
+
+; Each DPB is 17 bytes. Keep the selected DPB visible in common RAM.
+setsize: mov	l,a
+	mvi	h,0
+	mov	e,l
+	mov	d,h
+	dad	h
+	dad	h
+	dad	h
+	dad	h
+	dad	d
+	lxi	d,geoms
+	dad	d
+	lxi	d,rmdpb
+	lxi	b,17
+	ldir
 RM$login:
 	ret
 
@@ -306,3 +434,14 @@ dir$label:	;123456789012  3 4 5 6
 	dw	date$hex,0
 	dw	date$hex,0
 
+
+extlabel: db	' C128REU   '
+geoms:
+	ramdpb	3,0,127,63,0c0h
+	ramdpb	3,0,255,63,0c0h
+	ramdpb	4,1,255,127,0c0h
+	ramdpb	5,3,255,255,0c0h
+	ramdpb	6,7,255,255,80h
+	ramdpb	7,15,255,255,80h
+	ramdpb	7,7,511,255,80h
+	ramdpb	7,7,1023,255,80h

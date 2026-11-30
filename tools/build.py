@@ -35,6 +35,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 data = data.replace(b'cxramdsk', b'cxgeo')
                 data = b'mac geoinit $$pz-s\n' + data
             data = data.replace(b'\n', b'\r\n') + b'\x1a'
+        if src.name == 'GENCPM.DAT' and not geo and port != 'df00':
+            data = data.replace(b'HASHDRVM = Y', b'HASHDRVM = N')
         if src.name == 'GENCPM.DAT' and geo:
             data = data.replace(b'NDTARECA = 14', b'NDTARECA = 13')
         if src.name == 'GENCPM.DAT' and port == 'df00':
