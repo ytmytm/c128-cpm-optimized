@@ -3,17 +3,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from bootmedia import boot, root
+from bootmedia import boot, fun65_address, root
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
     image = root / 'build/standard.d71'
-    system = (root / 'build/standard/CPM+.SYS').read_bytes()
-    # The call following the REU register setup resolves the banked ?fun65.
-    signature = bytes.fromhex('2e00630ced690ced617acd')
-    assert system.count(signature) == 1
-    pos = system.index(signature) + len(signature)
-    fun65 = int.from_bytes(system[pos:pos+2], 'little')
+    fun65 = fun65_address('standard')
     subprocess.run(['acme', f'-Dfun65={fun65}', '-o', 'guest.bin',
                     root / 'tests/interrupts.asm'], cwd=work, check=True)
     fail = 0x4800 + (work / 'guest.bin').stat().st_size - 1

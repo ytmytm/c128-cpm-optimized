@@ -4,14 +4,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from bootmedia import boot, root
+from bootmedia import boot, fun65_address, root
 
 image = root / 'build/expanded.d71'
-system = (root / 'build/expanded/CPM+.SYS').read_bytes()
-pattern = bytes.fromhex('2e00630ced690ced617acd')
-assert system.count(pattern) == 1
-pos = system.index(pattern) + len(pattern)
-fun65 = int.from_bytes(system[pos:pos+2], 'little')
+fun65 = fun65_address('expanded')
 
 for device, name in enumerate(('REU', 'banks 2/3', 'GeoRAM')):
     for native in (0, 1):

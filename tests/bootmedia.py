@@ -12,6 +12,18 @@ sys.path.insert(0, str(root / 'tools'))
 from d81 import pack
 
 
+def fun65_address(profile):
+    system = (root / 'build' / profile / 'CPM+.SYS').read_bytes()
+    # The loader stores 128-byte records in descending address order. A signature or
+    # the following CALL operand can straddle two records in the linked BIOS.
+    records = [system[i:i+128] for i in range(0, len(system), 128)]
+    memory = b''.join(reversed(records))
+    signature = bytes.fromhex('2e00630ced690ced617acd')
+    assert memory.count(signature) == 1
+    operand = memory.index(signature) + len(signature)
+    return int.from_bytes(memory[operand:operand+2], 'little')
+
+
 def boot(work, image, unit, media, commands, extra=(), monitor=None):
     if media == 'd64':
         image = image.with_suffix('.d64')
