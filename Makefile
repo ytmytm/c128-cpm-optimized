@@ -45,6 +45,7 @@ help:
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
 	@echo 'make test-reu  Verify eight REU geometries and high-address file writes'
 	@echo 'make test-multio Verify drive selection and time single and grouped REU writes'
+	@echo 'make benchmark-mw MW_DIR=path Run the standalone BMARK and IOMARK programs'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
 	@echo 'make clean    Remove generated files'
 build/RunCPM: $(wildcard tools/runcpm/*.h) tools/runcpm/main.c
@@ -100,3 +101,8 @@ test-reu: build/standard.d71
 .PHONY: test-interrupts
 test-interrupts: build/standard.d71
 	python3 -B tests/interrupts.py
+
+.PHONY: benchmark-mw
+benchmark-mw: build/standard.d71
+	@test -f "$(MW_DIR)/BMARK.COM" || { echo 'Set MW_DIR to the directory containing BMARK.COM and IOMARK.COM'; exit 1; }
+	python3 -B tests/mwbench.py "$(MW_DIR)"
