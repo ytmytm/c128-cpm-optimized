@@ -754,16 +754,25 @@ code$error:
         lxi     d,0100h
 	lxi	h,ccp$buffer
 trans$ccp:
-        sta     io$1
-        lxi     b,ram$reg
-        mvi     a,common$4K
-        outp    a
-	lxi	b,0c80h
-        ldir
-        lxi     b,ram$reg
-        mvi     a,common$8K
-        outp    a
+	; Both boot paths enter the CCP with IRQs enabled. Restore the
+	; normal mapping between short bursts so the serial ISR can run.
+	mvi	b,0c80h/16
+ccp$chunk:
+	push	b
+	di
+	sta	io$1
+	lxi	b,ram$reg
+	mvi	a,common$4K
+	outp	a
+	lxi	b,16
+	ldir
+	lxi	b,ram$reg
+	mvi	a,common$8K
+	outp	a
 	sta	bank$1
+	ei
+	pop	b
+	djnz	ccp$chunk
         ret
 
 

@@ -60,6 +60,10 @@ The Commodore layout reserves space for its DOS structures. GP has 796 KiB for C
 
 The BIOS sources descend from the historical checkout at `ea765e4`, including the R6 import at `c8f42f9` and FastCPM merge at `616c516`. The separate experimental branch at `650320a` tried using expansion banks for buffers. The expanded build dedicates them to N: instead. The POSIX build uses RunCPM `0d17e35` and ctools `9c0a0a2`. Copyright and attribution remain with the original authors.
 
+The historical checkout includes Carsten Elton Sørensen's build repository at `bf6a9c4`. Its master branch combines the Ticmanis FastCPM changes with Kerberos SRAM support. Our boot template is byte-identical to its `releases/cpmfast.d71` (Git blob `af54c209b027492a35d25260a9abcd27428b911d`). Our build regenerates the BIOS and uses the integrated R6 and internal RAM drivers. [Upstream repository at the verified revision](https://github.com/csoren/c128cpm/tree/bf6a9c4498afe5ef50dce6ee124b65a02b75c117)
+
+Both the initial backup of the command processor and its warm reload briefly reduce the common area from 8 KiB to 4 KiB. The BIOS copies 16 bytes at a time with maskable interrupts disabled, then restores the normal mapping and enables interrupts between chunks. In VICE the previous build entered the IM2 vector at $FDFD with $D506 equal to $09 during a warm reload (HL = $E033, DE = $0133). The emulator test now stops on that condition. [Original bug report](https://web.archive.org/web/20260223225000/https://c-128.freeforums.net/thread/915/0000-bios-bugs-finally-solved)
+
 The 40-column driver was removed in R6. The packaged disk omits SCREEN40.COM. The boot sector sends FastCPM's verify-setting command to device 8, and the BIOS skips the VDC track/sector update on each transfer.
 
 ## Verification
@@ -79,3 +83,9 @@ The standard test boots with two banks and the REU disabled. The expanded test u
 See [buffer configuration and benchmark results](docs/performance.md).
 
 The VICE serial test runs INITACIA, has QTERM send and match a byte in a chat script, then uses the CP/M AUX assignments to echo a second byte. It checks both bytes on the host. The ordinary character path in the console now draws printable bytes directly, and the printer returns readiness status for IEC devices 4 and 5.
+
+### Additional 1581 reference disk
+
+XmikeX's 2018 ZPM3 BootDisk V6.2b provides an independent ZPM3/ZCCP system for an 80-column C128, a 1581 and a 16 MiB REU. Its archive includes instructions for patching the REU size. The original boots to interactive date entry in VICE with unit 8 set to a true-drive 1581 and `-reu -reusize 16384`. [Release and download](https://csdb.dk/release/?id=171699)
+
+Run `make test-1581 D81=/path/to/zpm3.16mREU.d81` to test our BIOS against its disk. The test recognizes the original image by SHA-256, reads its FORMAT81.COM, and compares the bytes with our archived copy. Its directory is full, so the test frees space on the temporary D81 before the 12 KiB write/read check. This interoperability test boots our stock system from A: and mounts the reference on B:.

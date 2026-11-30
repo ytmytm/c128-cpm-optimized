@@ -1,5 +1,6 @@
 """Run unmodified BIOS code with a guest workload on disposable disks."""
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -60,6 +61,12 @@ def test(image, profile, work, kib=12, benchmark=False):
             commands += ['pip m:check.bin=a:timing.bin[o]', 'pip b:small.bin=m:check.bin[o]']
         commands += ['pip b:large.bin=n:check.bin[or]']
     d81 = os.getenv('TEST_D81') if profile == '1581' else None
+    csdb_zpm = d81 and hashlib.sha256(Path(d81).read_bytes()).hexdigest() == (
+        'e2655a19c3acbbed7855edaf9d439b8c1686c231d10a45e8608c40564bf50235')
+    if csdb_zpm:
+        # This packed release needs directory slots and data blocks on
+        # the scratch copy before PIP creates its temporary file.
+        commands += ['pip a:fromzpm.com=b:format81.com[or]', 'erase b:qterm.com']
     if d81:
         commands += ['pip b:c128test.bin=a:timing.bin[o]', 'pip a:proof.bin=b:c128test.bin[o]']
     commands.append('done')
@@ -99,12 +106,16 @@ def test(image, profile, work, kib=12, benchmark=False):
         copy = work / 'data.d81'
         shutil.copyfile(d81, copy)
         args += ['-drive9type', '1581', '-drive9truedrive', '-9', copy]
-    monitor = []
-    for marker in range(0x5f01, 0x5f07):
+    # The common IM2 vector must never run with only the top 4 KiB shared.
+    # Keep this breakpoint across both the initial CCP save and warm reloads.
+    check_irq = not benchmark
+    monitor = ['break fdfd if @io:$d506 == $09', 'command 1 "quit"'] if check_irq else []
+    first = 2 if check_irq else 1
+    for number, marker in enumerate(range(0x5f01, 0x5f07), first):
         monitor += [f'break {marker:04x}',
-                    'g', 'delete', 'stopwatch', 'stopwatch reset']
+                    'g', f'delete {number}' if check_irq else 'delete', 'stopwatch', 'stopwatch reset']
     if serial:
-        monitor += ['break 5f07', 'g', 'delete']
+        monitor += ['break 5f07', 'g', f'delete {first + 6}']
     monitor += ['break 1234', 'g', 'r', 'bank vdc', 'bsave "screen.bin" 0 0000 07cf', 'detach 8', 'quit']
     (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
     args += ['-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname', 'test.log',
@@ -112,6 +123,8 @@ def test(image, profile, work, kib=12, benchmark=False):
     with (work / 'vice.log').open('wb') as log:
         run(args, cwd=work, stdout=log, stderr=subprocess.STDOUT, timeout=180)
     log = (work / 'test.log').read_text(errors='replace')
+    if re.search(r'Stop on +exec fdfd', log, re.I):
+        raise ValueError('Z80 accepted an interrupt while the CCP copy exposed bank 1')
     if not re.search(r'\.C:1234 +76 +HALT', log, re.I):
         raise ValueError('Guest did not finish')
     times = re.findall(r'Stopwatch: *(\d+)', log, re.I)
@@ -130,6 +143,10 @@ def test(image, profile, work, kib=12, benchmark=False):
         run([ctools, disk, 'g', 'proof.bin'], cwd=work, capture_output=True)
         if (work / 'proof.bin').read_bytes() != (work / 'TIMING.BIN').read_bytes():
             raise ValueError('1581 data mismatch')
+        if csdb_zpm:
+            run([ctools, disk, 'g', 'fromzpm.com'], cwd=work, capture_output=True)
+            if (work / 'fromzpm.com').read_bytes() != (root / 'assets/programs/FORMAT81.COM').read_bytes():
+                raise ValueError('Archived FORMAT81 differs after reading the CSDb D81')
         print('1581 wrote and read back 12 KiB.')
     if test_ram_drives:
         copies = [('large.bin', work / 'help.hlp')]
