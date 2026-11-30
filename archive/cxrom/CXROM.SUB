@@ -1,0 +1,3 @@
+pip cxrom.asm=cxrom1.asm,cxromint.asm,cxrom80.asm,cxrom02.asm,cxromk.asm[v
+mac cxrom $$pz-s
+
