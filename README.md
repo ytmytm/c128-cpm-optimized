@@ -55,6 +55,8 @@ The Commodore layout reserves space for its DOS structures. GP has 796 KiB for C
 
 ## Integration choices
 
+[MW0.9 research and integration notes](docs/mw09.md)
+
 | Source | What the build uses |
 | --- | --- |
 | Commodore May 1987 | Banked CP/M BIOS interfaces, disk geometry and the original MAC/RMAC, LINK, GENCPM and ADDBIOS generation chain. The earlier 1985 and localized disks in the archive are comparison material. |

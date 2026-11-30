@@ -643,7 +643,12 @@ xofflist:
 ;		address of disk parameter header
 ;		in <HL>
 seldsk:
+	xra	a
+	sta	@cnt			; cancel a pending multisector run
+	lxi	h,0
 	mov	a,c
+	cpi	16
+	rnc				; invalid drive, return a null DPH
 	sta	@adrv			; save drive select code
 	mov	l,c
 	mvi	h,0
@@ -804,6 +809,7 @@ ipchl:
 ;	Set multiple sector count. Saves passed count in
 ;		@CNT
 multio:
+	mov	a,c
 	sta	@cnt
 	ret
 
