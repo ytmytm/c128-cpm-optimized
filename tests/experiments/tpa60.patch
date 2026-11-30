@@ -1,0 +1,206 @@
+--- a/bios/CXINTR.ASM
++++ b/bios/CXINTR.ASM
+@@ -47,6 +47,20 @@
+ 	push	b			;11
+ 	push	h			;11
+ ;
++	lda	force$map
++	push	psw
++	sta	bank$0
++	call	bankedIRQ
++	pop	psw
++	sta	force$map
++	pop	h
++	pop	b
++	pop	psw
++ld$sp:	lxi	sp,0
++	ei
++	ret
++	dseg
++bankedIRQ:
+ 	lxi	b,CIA$1+int$ctrl	;10
+ 	inp	a			;12  clear CIA$1 interrupts
+ ;
+@@ -84,15 +98,7 @@
+ 	db	21h			; lxi h,(mvi m,1)
+ skip$keyboard:
+ 	mvi	m,1			;
+-exit$int:
+-	pop	h
+-	pop	b
+-	pop	psw
+-ld$sp:
+-        lxi     sp,0                    ; modified above
+-	ei
+-	ret
+-
++exit$int: ret
+ 
+ RxD$count:
+ 	db	0		; number of bits left to receive
+--- a/bios/CXKRNL.ASM
++++ b/bios/CXKRNL.ASM
+@@ -250,7 +250,44 @@
+ ; CONOUT
+ ;	Console Output.  Send character in <C>
+ ;			to all selected devices
+-conout:	
++conout:	lxi	h,bconout
++	jmp	charbank
++auxout:	lxi	h,bauxout
++	jmp	charbank
++list:	lxi	h,blist
++	jmp	charbank
++conost:	lxi	h,bconost
++	jmp	charbank
++listst:	lxi	h,blistst
++	jmp	charbank
++auxost:	lxi	h,bauxost
++	jmp	charbank
++const:	lxi	h,bconst
++	jmp	charbank
++auxist:	lxi	h,bauxist
++	jmp	charbank
++conin:	lxi	h,bconin
++	jmp	charbank
++auxin:	lxi	h,bauxin
++	jmp	charbank
++charbank:
++	sspd	charsp+1
++	lxi	sp,charsend
++	lda	force$map
++	push	psw
++	sta	bank$0
++	call	ipchl
++	mov	c,a
++	pop	psw
++	sta	force$map
++charsp:	lxi	sp,0
++	mov	a,c
++	ora	a
++	ret
++	ds	32
++charsend:
++	dseg
++bconout:	
+ 	lhld	@covec		; fetch console output bit vector
+         mvi     a,40h
+         cmp     h
+@@ -273,7 +310,7 @@
+ ; AUXOUT
+ ;	Auxiliary Output. Send character in <C>
+ ;			to all selected devices
+-auxout:
++bauxout:
+ 	lhld	@aovec		; fetch aux output bit vector
+                                 ; no detour, xon-xoff too complex
+ out$scan:
+@@ -303,7 +340,7 @@
+ ; LIST
+ ;	List Output.  Send character in <C>
+ ;			to all selected devices.
+-list:
++blist:
+ 	lhld	@lovec		; fetch list output bit vector
+         mvi     a,10h
+         cmp     h
+@@ -321,7 +358,7 @@
+ ;	Console Output Status.  Return true if
+ ;		all selected console output devices
+ ;		are ready.
+-conost:
++bconost:
+ 	lhld	@covec		; get console output bit vector
+         mvi     a,0ffh-40h-20h
+         ana     h
+@@ -336,7 +373,7 @@
+ ;	List Output Status.  Return true if
+ ;		all selected list output devices
+ ;		are ready.
+-listst:
++blistst:
+ 	lhld	@lovec		; get list output bit vector
+         mvi     a,10h
+         cmp     h
+@@ -350,7 +387,7 @@
+ ;	Auxiliary Output Status.  Return true if
+ ;		all selected auxiliary output devices
+ ;		are ready.
+-auxost:
++bauxost:
+ 	lhld	@aovec		; get aux output bit vector
+                                 ; no detour, too complicated (xon-xoff)
+ ost$scan:
+@@ -436,7 +473,7 @@
+ ;	Console Input Status.  Return true if
+ ;		any selected console input device
+ ;		has an available character.
+-const:
++bconst:
+ 	lhld	@civec		; get console input bit vector
+         mvi     a,80h
+         cmp     h
+@@ -467,7 +504,7 @@
+ ;	Auxiliary Input Status.  Return true if
+ ;		any selected auxiliary input device
+ ;		has an available character.
+-auxist:
++bauxist:
+ 	lhld	@aivec		; get aux input bit vector
+         mvi     a,2h
+         cmp     h
+@@ -496,7 +533,7 @@
+ ; CONIN
+ ;	Console Input.  Return character from first
+ ;		ready console input device.
+-conin:
++bconin:
+ 	lhld	@civec
+         mvi     a,80h
+         cmp     h
+@@ -508,7 +545,7 @@
+ ; AUXIN
+ ;	Auxiliary Input.  Return character from first
+ ;		ready auxiliary input device.
+-auxin:
++bauxin:
+ 	lhld	@aivec
+         mvi     a,2h
+         cmp     h
+@@ -618,6 +655,7 @@
+ ;
+ ; BNKSEL
+ ;	Bank Select.  Select CPU bank for further execution.
++	cseg
+ bnksel:
+ 	sta	@cbnk 			; remember current bank
+ 	jmp	?bank			; and go exit through users
+--- a/bios/CXIO.ASM
++++ b/bios/CXIO.ASM
+@@ -738,6 +738,7 @@
+ ;
+ 	CSEG
+ ?rlccp:
++	sta	bank$0
+ ;
+ ;******************************************************************
+ 	mvi	a,01			; sets feel, put here to set it
+@@ -746,6 +747,7 @@
+ 	sta	repeat
+ 	mvi	a,delay$amt		; set at 24
+ 	sta	delay
++	sta	bank$1
+ ;
+ 	mvi	a,baud$75		; Default baud rate reset
+ 	sta	RS232$baud		; on reload of CCP
+--- a/bios/CXDISK.ASM
++++ b/bios/CXDISK.ASM
+@@ -1365,7 +1365,7 @@
+ ;
+ ; Extended Disk Parameter Headers (XDPHs)
+ ;
+-	CSEG			; place tables in common
++	DSEG			; place tables in common
+ ;
+ ;	1st disk drive on the system
+ ;
