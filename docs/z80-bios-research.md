@@ -2,14 +2,20 @@
 
 Research branch: `research/z80-bios-optimizations`. Baseline: `ef04972`.
 This audit examines the current integrated BIOS, rather than the original
-Commodore BIOS. The production assembly sources remain unchanged. The two
-[experimental patches](../tests/experiments/z80-bios/) are independent proposals,
+Commodore BIOS. The production assembly sources remain unchanged. The
+[experimental patches from this first pass](../tests/experiments/z80-bios/) are independent proposals,
 not released fixes. All proposals below are findings of this project; instruction
 semantics and nominal timings come from Zilog's manual.
 
+The first pass below focused on local instruction changes. It is not an
+exhaustive optimization audit. The [whole-path follow-up](bios-path-research.md)
+finds larger gains by changing state placement, removing redundant staging and
+retuning GeoRAM's cache allocation: about 7.6% for the console, 11.4% for a BDOS
+GeoRAM read, and 4.9 times faster repeated floppy reads at the 20 KiB cache boundary.
+
 ## Recommendation
 
-Prioritize the interruptible staged MOVE path, then evaluate the smaller burst
+Within the local instruction candidates, prioritize the interruptible staged MOVE path, then evaluate the smaller burst
 write change. Most BIOS code already uses Z80 instructions. A wholesale rewrite
 from the apparent 8080 syntax would duplicate existing work.
 

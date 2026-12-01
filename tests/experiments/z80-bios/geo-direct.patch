@@ -1,0 +1,100 @@
+--- a/bios/CXGEO.ASM
++++ b/bios/CXGEO.ASM
+@@ -187,19 +187,66 @@
+ keyend:
+ bigkey:	db	'C128CPM-GEOEXT',1
+ 
+-write:	lhld	@dma
++write:
++	call	dma0
++	jnz	writebuffer
++	shld	vic$count
++	mvi	a,19
++	call	transfer
++	xra	a
++	ret
++writebuffer:
++	lhld	@dma
+ 	mvi	a,1
+ 	call	?dkmov+3
++	lxi	h,@buffer
++	shld	vic$count
+ 	mvi	a,19
+ 	call	transfer
+ 	xra	a
+ 	ret
+-read:	mvi	a,18
++read:
++	call	dma0
++	jnz	readbuffer
++	shld	vic$count
++	mvi	a,18
++	call	transfer
++	xra	a
++	ret
++readbuffer:
++	lxi	h,@buffer
++	shld	vic$count
++	mvi	a,18
+ 	call	transfer
+ 	lhld	@dma
+ 	xra	a
+ 	call	?dkmov+3
+ 	xra	a
++	ret
++; Return Z only for a bank-zero buffer safely visible to the 8502 with I/O on.
++; Other mappings retain the established staging path.
++dma0:
++	lda	@dbnk
++	ora	a
++	rnz
++	lhld	@dma
++	mov	a,h
++	cpi	2
++	jc	staged
++	cpi	0cfh
++	jc	direct
++	cpi	0e0h
++	jc	staged
++	cpi	0feh
++	jc	direct
++	jnz	staged
++	mov	a,l
++	ora	a
++	rnz
++direct:	xra	a
++	ret
++staged:	mvi	a,1
++	ora	a
+ 	ret
+ transfer:
+ 	lhld	@trk
+--- a/bios/FAST8502.ASM
++++ b/bios/FAST8502.ASM
+@@ -622,16 +622,26 @@
+ 
+ 	if	georam
+ georead:
++	@lda	vic$count
++	@sta	geordst+1
++	@lda	vic$data
++	@sta	geordst+2
+ 	@jsr	geopage
+ geordlp:
+ 	@lda	0de00h,x
++geordst:
+ 	@sta	@buffer,x
+ 	@inx
+ 	@bne	geordlp
+ 	@rts
+ geowrite:
++	@lda	vic$count
++	@sta	geowrsrc+1
++	@lda	vic$data
++	@sta	geowrsrc+2
+ 	@jsr	geopage
+ geowrlp:
++geowrsrc:
+ 	@lda	@buffer,x
+ 	@sta	0de00h,x
+ 	@inx

@@ -49,6 +49,8 @@ The tables describe the BIOS and boot images built by this repository. Commit ID
 
 ## Comparison material
 
+The [whole-path BIOS audit](bios-path-research.md) follows the initial instruction audit with independent experiments in common keyboard state, direct GeoRAM DMA and GeoRAM's floppy-buffer budget. Its measured gains and PIP call/CPU-handoff trace are local research; the three patches remain unapplied and have not been tested together.
+
 The [N: wildcard-copy reset investigation](bank23-reset-investigation.md) records the owner's physical-machine report, the disk-full expectation and emulator checks. It is an open issue, not a shipped fix. `make test-bank23-full` exercises the last RAM pages and verifies completed files through physical-memory inspection and PIP readback.
 
 The [further Z80 BIOS optimization audit](z80-bios-research.md) records local research against `ef04972`, including separate OUTI and bank-1 LDI prototypes. These are experimental patches, not changes to the shipped BIOS. It separates nominal instruction savings from measured workload results and lists the required compatibility checks.

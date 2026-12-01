@@ -1,0 +1,69 @@
+--- a/bios/CXKRNL.ASM
++++ b/bios/CXKRNL.ASM
+@@ -484,6 +484,25 @@
+         mvi     a,80h
+         cmp     h
+         jrnz    ist$scan        ; keyboard only ? detour for time saving
++        mov     a,l
++        ora     a
++        jrnz    const$full
++        lda     key$buf
++        ora     a
++        jrnz    const$ready
++        lhld    msgptr
++        mov     a,h
++        ora     l
++        jrnz    const$full
++        lhld    key$get$ptr
++        mov     a,m
++        inr     a
++        rz                      ; common state proves no pending keyboard input
++        jr      const$full
++const$ready:
++        ori     0ffh
++        ret
++const$full:
+         lxi     h,?kbstat
+         shld    call$no+1
+ 
+--- a/bios/CXEQU.LIB
++++ b/bios/CXEQU.LIB
+@@ -191,6 +191,8 @@
+ space	RxD$buf$get,1
+ space	RxD$buffer,RxD$buf$size
+ space	tick$vol,1
++space	key$buf,1
++space	msgptr,2
+ 
+ INT$vector	equ	0FDFDh		;; contains a JMP int$handler
+ 					; (in common)
+@@ -236,7 +238,7 @@
+ ;===> CXIO parameters
+ ;	int$count not used by releases past 10 Oct 85
+ space	int$count,1		; one added every 1/60th sec
+-space	key$buf,1
++space	legacy$key$buf,1
+ ;
+ ;===> CXKEYS parameters
+ space	key$down$tbl,11*2	; not used any more (int code)
+@@ -244,7 +246,7 @@
+ ; control$keys	equ	key$down$tbl+11*2 ; byte, not used any more (int code)
+ 
+ space	commodore$mode,1
+-space	msgptr,2
++space	legacy$msgptr,2
+ space	offset,1
+ space	cur$pos,1
+ space	string$index,1
+--- a/bios/CXKEY.ASM
++++ b/bios/CXKEY.ASM
+@@ -57,6 +57,9 @@
+ 	inr	c
+ 	xra	a
+ 	sta	commodore$mode		; clear commodore shift mode
++	sta	key$buf
++	lxi	h,0
++	shld	msgptr
+ 	outp	a
+ 
+ 

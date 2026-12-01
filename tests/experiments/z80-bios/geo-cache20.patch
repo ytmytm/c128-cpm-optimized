@@ -1,0 +1,11 @@
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -45,7 +45,7 @@
+         if src.name == 'GENCPM.DAT' and not geo and port != 'df00':
+             data = data.replace(b'HASHDRVM = Y', b'HASHDRVM = N')
+         if src.name == 'GENCPM.DAT' and (tpa60 or geo):
+-            buffers = 20 - 2 * tpa60 - geo
++            buffers = 20 - 2 * tpa60
+             data = data.replace(b'NDTARECA = 14', f'NDTARECA = {buffers:02X}'.encode())
+         if src.name == 'GENCPM.DAT' and port == 'df00':
+             # M: has no DPH in this configuration. N: owns its buffers.

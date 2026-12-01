@@ -48,6 +48,8 @@ help:
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
 	@echo 'make test     Exercise the images under VICE x128'
 	@echo 'make benchmark Compare FastCPM and both profiles (KIB=1..31, default 20)'
+	@echo 'make benchmark-bios-paths PATH_MODE=const|idle|0|1|app  Research BIOS paths (0/1/app require GEORAM=y)'
+	@echo 'make trace-bios-paths Count BIOS calls and CPU handoffs during PIP through N: and M:'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
 	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8, 9 and 10'
@@ -93,6 +95,13 @@ clean:
 KIB ?= 20
 benchmark: all
 	PROFILE_SUFFIX="$(suffix)" python3 tests/vice.py --benchmark-kib $(KIB) assets/cpmfast.d71 standard expanded
+
+.PHONY: benchmark-bios-paths trace-bios-paths
+PATH_MODE ?= const
+benchmark-bios-paths: $(selected)
+	python3 -B tests/experiments/z80-bios/paths.py $< $(PATH_MODE)
+trace-bios-paths: build/expanded.d71
+	python3 -B tests/experiments/z80-bios/trace.py
 test-1581: standard
 	PROFILE_SUFFIX="$(suffix)" TEST_D81="$(D81)" python3 tests/vice.py 1581
 
