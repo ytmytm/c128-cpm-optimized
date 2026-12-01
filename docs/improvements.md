@@ -56,4 +56,4 @@ The [archived CXROM source](../archive/cxrom/README.md) and [runtime ROM benchma
 
 The physical startup investigation now includes a private-ROM and The Servant regression target, with explicit CPU-port defaults, randomized RAM and menu/BASIC boot paths. The test loads local private data into temporary storage. [Setup and scope](z80-rom.md#private-rom-and-the-servant-regression-setup)
 
-Startup checks also exercise the private ROM and Servant boot handler in Kernal64 and Z64K. The physical report now brackets the failure after 8502 CLALL and before the first post-switch Z80 console marker. A temporary 1 MHz exit build is available for comparison. [Investigation and emulator scope](z80-rom.md#return-from-the-first-8502-initialization)
+Startup checks also exercise the private ROM and Servant boot handler in Kernal64 and Z64K. The physical trace bracketed the failure after 8502 CLALL and before the first post-switch Z80 console marker. The successful 1 MHz return fix is now included in the production BIOS. [Investigation and emulator scope](z80-rom.md#return-from-the-first-8502-initialization)

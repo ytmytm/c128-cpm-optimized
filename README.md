@@ -87,6 +87,12 @@ Both `private-roms/` and generated `build/` outputs are ignored by Git. `make cl
 
 The patched ROM has been tested successfully with stock CP/M on a physical C128. A startup hang/reset on a 256 KiB SRAM C128 was traced to the first 8502-to-Z80 return. Setting $D030 to zero immediately before switching back resolved the hardware test for both standard D64 and D71. The fix is included in both BIOS profiles. The owner subsequently confirmed that the current expanded-d700 images work on the same physical C128. The 8502 still selects its command-specific speed on entry, and the accelerated XMOVE remains enabled. [Hardware report and resolution](docs/z80-rom.md#hardware-confirmed-cpu-return-fix)
 
+### Remaining hardware validation
+
+The owner has confirmed startup of the current images on IEC 8. Physical boot from another unit remains pending. The emulator suite covers units 8, 9 and 10. The next comparison is the same image on unit 10 using Servant's C=+0 or BASIC BOOT U10.
+
+Further physical reports can validate file transfers through M:/N:, GeoRAM persistence across power cycles, QTERM/AUX transfers and formatting/remounting both 1581 layouts. These workloads have emulator coverage. The proposed VDC display-origin scrolling remains a documented future experiment. It is outside the first-release implementation.
+
 ## Verification and credits
 
 `make test` boots the two profiles in VICE x128 and exercises the console, printer and disk drivers. `make test-boot` checks the media and IEC units. Use `make test-reu`, `make test-georam` and `make test ACIA=y ACIA_ADDR=d700` for expansion hardware. For the private dual-bank ROM and The Servant 4.85 startup paths, run `make test-servant`. It checks menu and BASIC boots on units 8 and 10 with randomized RAM and ACIA at $D700. The first run downloads the public Servant ROM and needs curl. [Private ROM and Servant setup](docs/z80-rom.md#private-rom-and-the-servant-regression-setup)
