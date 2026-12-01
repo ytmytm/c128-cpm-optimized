@@ -75,6 +75,14 @@ x128 -default -80col -kernal build/kernal-318020-05-vdc.bin \
 
 The patch accelerates printable output, character insertion, line deletion and scrolling, and repairs incomplete VDC fills. The screen keeps its standard character and attribute addresses. In Z64K, batching the upward copies reduced cycles for a complete bottom-row line feed by 31–33% compared with the preceding display patch. [Annotated ROM and boot trace](docs/z80-rom.md) · [VDC measurements](docs/z80-rom.md#batched-planar-scroll-and-delete-line)
 
+### EPROM images for hardware tests
+
+Run `make rom-images` to build `build/C128D-U35-318020-05-CPM-VDC-16K.bin` and `build/C128DCR-U32-318023-02-CPM-VDC-32K.bin`. The 32 KiB U32 layout concatenates C64 BASIC, C64 KERNAL and the patched 16 KiB C128 ROM. Set `ROMDIR` for the C64 input ROM directory and `C128_KERNAL` for the C128 input. Pasmo is required, with `PASMO` available as an override.
+
+For the owner's private dual-bank EPROM, place the original `C128-kernal-mine-64k.BIN` in `private-roms/` and run `make rom-images-64`. This also builds `build/C128DCR-CPM-VDC-64K.bin`. `PRIVATE_ROM64` overrides the input path. Its two 16 KiB C128 regions start at $4000 and $C000. The packer replaces only their Z80 windows at $5000–$5FFF and $D000–$DFFF. The other bytes retain the owner's custom firmware. The layout and input checksum checks follow the sibling `diagnostic-rom-full` project.
+
+Both `private-roms/` and generated `build/` outputs are ignored by Git. `make clean` removes generated images and retains the private reference.
+
 ## Verification and credits
 
 `make test` boots the two profiles in VICE x128 and exercises the console, printer and disk drivers. `make test-boot` checks the media and IEC units. Use `make test-reu`, `make test-georam` and `make test ACIA=y ACIA_ADDR=d700` for expansion hardware. The VDC suite uses `make test-z64k-vdc Z64K_JAR=/path/to/Z64K.jar`. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM tests](docs/z80-rom.md)
