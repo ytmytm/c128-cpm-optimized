@@ -83,6 +83,10 @@ For the owner's private dual-bank EPROM, place the original `C128-kernal-mine-64
 
 Both `private-roms/` and generated `build/` outputs are ignored by Git. `make clean` removes generated images and retains the private reference.
 
+## Hardware test status
+
+The patched ROM has been tested successfully with stock CP/M on a physical C128. The integrated disk BIOS currently has an unresolved hardware startup failure reported with Ultimate firmware 3.11 on IEC 10, SD2IEC on 8, internal banks 2/3 and a SwiftLink-compatible ACIA at $D700. Standard and expanded images can hang or reset after the banner, with REU enabled or disabled. Emulator boot tests pass. [Hardware report and working R6 comparison](docs/z80-rom.md#hardware-confirmation-and-disk-bios-startup-investigation)
+
 ## Verification and credits
 
 `make test` boots the two profiles in VICE x128 and exercises the console, printer and disk drivers. `make test-boot` checks the media and IEC units. Use `make test-reu`, `make test-georam` and `make test ACIA=y ACIA_ADDR=d700` for expansion hardware. The VDC suite uses `make test-z64k-vdc Z64K_JAR=/path/to/Z64K.jar`. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM tests](docs/z80-rom.md)
