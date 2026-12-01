@@ -91,6 +91,8 @@ The patched ROM has been tested successfully with stock CP/M on a physical C128.
 
 `make test` boots the two profiles in VICE x128 and exercises the console, printer and disk drivers. `make test-boot` checks the media and IEC units. Use `make test-reu`, `make test-georam` and `make test ACIA=y ACIA_ADDR=d700` for expansion hardware. For the private dual-bank ROM and The Servant 4.85 startup paths, run `make test-servant`. It checks menu and BASIC boots on units 8 and 10 with randomized RAM and ACIA at $D700. The first run downloads the public Servant ROM and needs curl. [Private ROM and Servant setup](docs/z80-rom.md#private-rom-and-the-servant-regression-setup)
 
+For an independent CPU-handoff check, use `make test-startup-kernal64 KERNAL64_LIB=/path/to/kernal64/lib` or `make test-startup-z64k Z64K_JAR=/path/to/Z64K.jar`. These use the local private C128 ROM and Servant menu boot. [Emulator setup and scope](docs/z80-rom.md#alternative-emulator-startup-checks)
+
 The VDC suite uses `make test-z64k-vdc Z64K_JAR=/path/to/Z64K.jar`. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM tests](docs/z80-rom.md)
 
 This project builds on Commodore's May 1987 system and Maciej Witkowiak's earlier R6/FastCPM integration. The FastCPM disk template matches the one preserved by Carsten Elton Sørensen. The improvements register credits individual drivers, utilities, reports and local fixes and records how each was verified. [Historical build repository](https://github.com/csoren/c128cpm/tree/bf6a9c4498afe5ef50dce6ee124b65a02b75c117) · [Origins and verification](docs/improvements.md)

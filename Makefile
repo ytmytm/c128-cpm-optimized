@@ -51,6 +51,8 @@ help:
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
 	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8, 9 and 10'
+	@echo 'make test-startup-kernal64 KERNAL64_LIB=path  Check startup in Kernal64 with the private ROM and Servant'
+	@echo 'make test-startup-z64k Z64K_JAR=path  Check startup in Z64K with the private ROM and Servant'
 	@echo 'make test-servant Test both private ROM halves with Servant 4.85, menu/BASIC boot on 8/10'
 	@echo 'make test-georam Check automatic format and persistence across cold starts'
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
@@ -168,3 +170,11 @@ build/servant.bin:
 	@mkdir -p build
 	curl -fL https://raw.githubusercontent.com/ytmytm/c128-theservant-sd2iec/b2dabdba8923b5b92277089dd20a71ed806589ca/servant.bin -o $@
 	@echo '3b503af367d81f28494c68432e7eb40a533998e2b8c326f04bbecac0847495ac  $@' | sha256sum -c -
+
+KERNAL64_LIB ?= build/kernal64/kernal64/lib
+.PHONY: test-startup-kernal64 test-startup-z64k
+test-startup-kernal64: all $(SERVANT_ROM)
+	python3 -B tests/alt_startup.py kernal64 "$(KERNAL64_LIB)" --rom "$(PRIVATE_ROM64)" --servant "$(SERVANT_ROM)"
+
+test-startup-z64k: all $(SERVANT_ROM)
+	python3 -B tests/alt_startup.py z64k "$(Z64K_JAR)" --rom "$(PRIVATE_ROM64)" --servant "$(SERVANT_ROM)"
