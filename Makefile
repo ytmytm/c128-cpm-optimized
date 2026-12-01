@@ -51,6 +51,7 @@ help:
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
 	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8, 9 and 10'
+	@echo 'make test-servant Test both private ROM halves with Servant 4.85, menu/BASIC boot on 8/10'
 	@echo 'make test-georam Check automatic format and persistence across cold starts'
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
 	@echo 'make test-reu  Verify eight REU geometries and high-address file writes'
@@ -156,3 +157,14 @@ rom-images: rom-vdc
 
 rom-images-64: rom-images
 	python3 tools/pack_vdc_rom.py 64 "$(ROM16)" "$(PRIVATE_ROM64)" "$(ROM64)"
+
+SERVANT_ROM ?= build/servant.bin
+.PHONY: test-servant
+test-servant: all $(SERVANT_ROM)
+	python3 -B tests/servant.py "$(PRIVATE_ROM64)" "$(SERVANT_ROM)"
+	python3 -B tests/servant.py "$(PRIVATE_ROM64)" "$(SERVANT_ROM)" --bank 1
+
+build/servant.bin:
+	@mkdir -p build
+	curl -fL https://raw.githubusercontent.com/ytmytm/c128-theservant-sd2iec/b2dabdba8923b5b92277089dd20a71ed806589ca/servant.bin -o $@
+	@echo '3b503af367d81f28494c68432e7eb40a533998e2b8c326f04bbecac0847495ac  $@' | sha256sum -c -

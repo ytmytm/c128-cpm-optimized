@@ -52,3 +52,5 @@ The Z64K row-interleaving experiment verifies rendered text and attributes and m
 
 
 The [archived CXROM source](../archive/cxrom/README.md) and [runtime ROM benchmark](z80-rom.md#runtime-optimization-audit) document the Commodore firmware used by the disk BIOS. XmikeX's ZPM3 disk serves as an independent 1581 interoperability test. Wehrens's standalone BMARK and IOMARK provide console and disk workloads. [XmikeX test](../README.md#additional-1581-reference-disk) · [MW benchmark results](mw09.md#independent-application-benchmarks)
+
+The physical startup investigation now includes a private-ROM and The Servant regression target, with explicit CPU-port defaults, randomized RAM and menu/BASIC boot paths. The test loads local private data into temporary storage. [Setup and scope](z80-rom.md#private-rom-and-the-servant-regression-setup)

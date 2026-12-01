@@ -55,7 +55,7 @@ def boot(work, image, unit, media, commands, extra=(), monitor=None):
         args += ['-directory', os.environ['VICE_DATA']]
     if image.stem.startswith('expanded'):
         args.append('-c128fullbanks')
-    if unit != 8:
+    if unit != 8 and '-keybuf' not in extra:
         args += ['-keybuf', f'boot u{unit}\n']
     with (work / 'vice.log').open('w') as log:
         subprocess.run(args, cwd=work, stdout=log, stderr=log, timeout=180, check=True)
