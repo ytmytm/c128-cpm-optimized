@@ -1,0 +1,15 @@
+--- a/bios/CXDISK.ASM
++++ b/bios/CXDISK.ASM
+@@ -1189,10 +1189,8 @@
+ 
+ 	mov	a,c			; 
+ 	sta	cur$clk			; make this the current clk value
+-	lxi	b,0dc0ch		; D1SDR
+-	mov	a,m
+-	outp	a			; send character to drive
+-	inx	h			; advance pointer
++	lxi	b,0dd0ch		; OUTI decrements B before addressing D1SDR
++	outi				; send byte to DC0C and advance HL
+ 	dcx	d			; dec the char count
+ 
+ 	inr	c			; D1ICR

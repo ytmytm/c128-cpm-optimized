@@ -25,6 +25,8 @@ with tempfile.TemporaryDirectory() as tmp:
     original = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'build/standard.d71'
     image = work / original.name
     shutil.copyfile(original, image)
+    # Expanded images need space for the guest before boot() removes ED.COM.
+    subprocess.run([root / 'build/ctools/ctools', image, 'e', 'help.hlp'], check=True)
     subprocess.run([root / 'build/ctools/ctools', image, 'p', work / 'MULTIO.COM'], check=True)
     chip = work / 'reu.bin'
     chip.write_bytes(bytes(524288))

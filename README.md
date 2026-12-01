@@ -99,7 +99,7 @@ Further physical reports can validate file transfers through M:/N:, GeoRAM persi
 
 For an independent CPU-handoff check, use `make test-startup-kernal64 KERNAL64_LIB=/path/to/kernal64/lib` or `make test-startup-z64k Z64K_JAR=/path/to/Z64K.jar`. These use the local private C128 ROM and Servant menu boot. [Emulator setup and scope](docs/z80-rom.md#alternative-emulator-startup-checks)
 
-The VDC suite uses `make test-z64k-vdc Z64K_JAR=/path/to/Z64K.jar`. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM tests](docs/z80-rom.md)
+The VDC suite uses `make test-z64k-vdc Z64K_JAR=/path/to/Z64K.jar`. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM tests](docs/z80-rom.md) · [Further Z80 BIOS optimization research](docs/z80-bios-research.md)
 
 This project builds on Commodore's May 1987 system and Maciej Witkowiak's earlier R6/FastCPM integration. The FastCPM disk template matches the one preserved by Carsten Elton Sørensen. The improvements register credits individual drivers, utilities, reports and local fixes and records how each was verified. [Historical build repository](https://github.com/csoren/c128cpm/tree/bf6a9c4498afe5ef50dce6ee124b65a02b75c117) · [Origins and verification](docs/improvements.md)
 ### Additional 1581 reference disk

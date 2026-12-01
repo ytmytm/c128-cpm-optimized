@@ -1,0 +1,37 @@
+--- a/bios/CXIO.ASM
++++ b/bios/CXIO.ASM
+@@ -1294,20 +1294,31 @@
+ 	call	?bank			; both addresses use the same bank
+ 	mov	a,b
+ 	ora	c
+-	jrz	exit$move
++	jz	exit$move
+ 	ldir
+-	jr	exit$move
++	jmp	exit$move
+ 
+ inter$bank$move$1:
+ 	sta	bank$0
+ 	call	cross$move
+-	jr	exit$move
++	jmp	exit$move
+ 
+ 	; The banked caller uses this common helper for the bank-1 half
+ 	; of a staged transfer. Return to bank 0 before fetching its next opcode.
+ stage$copy:
+ 	sta	bank$1
++	mov	a,c
++	ani	0fh
++	jnz	stage$copy$plain
++stage$copy$burst:
++	rept	16
++	ldi
++	endm
++	jpe	stage$copy$burst
++	jmp	stage$copy$done
++stage$copy$plain:
+ 	ldir
++stage$copy$done:
+ 	sta	bank$0
+ 	ret
+ 
