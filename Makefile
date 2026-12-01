@@ -58,6 +58,7 @@ help:
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
 	@echo 'make test-reu  Verify eight REU geometries and high-address file writes'
 	@echo 'make test-multio Verify drive selection and time single and grouped REU writes'
+	@echo 'make test-bank23-full Fill N: from D71, verify disk-full and physical RAM/readback (REU off)'
 	@echo 'make benchmark-mw MW_DIR=path Run the standalone BMARK and IOMARK programs'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
 	@echo 'make rom-vdc       Build the optional 80-column U35 (PASMO and C128_KERNAL override defaults)'
@@ -112,6 +113,10 @@ benchmark-ram: build/expanded.d71
 .PHONY: test-multio
 test-multio: build/standard.d71
 	python3 -B tests/multio.py
+
+.PHONY: test-bank23-full
+test-bank23-full: $(expanded_disk)
+	python3 -B tests/bank23_full.py $(expanded_disk)
 
 .PHONY: test-reu
 test-reu: build/standard.d71

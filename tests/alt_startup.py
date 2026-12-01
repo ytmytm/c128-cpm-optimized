@@ -15,10 +15,13 @@ parser.add_argument('emulator', choices=('kernal64', 'z64k'))
 parser.add_argument('runtime', type=Path, help='Kernal64 lib directory or Z64K JAR')
 parser.add_argument('--rom', type=Path, default=root / 'private-roms/C128-kernal-mine-64k.BIN')
 parser.add_argument('--servant', type=Path, default=root / 'build/servant.bin')
-parser.add_argument('--profile', choices=('standard', 'expanded'), default='standard')
+parser.add_argument('--profile', choices=('standard', 'expanded', 'expanded-d700'), default='standard')
+parser.add_argument('--fill-n', action='store_true', help='run PIP N:=A:*.*[R] before the completion marker')
 parser.add_argument('--media', choices=('d71', 'd81'), default='d81')
 parser.add_argument('--bank', type=int, choices=(0, 1), default=0)
 args = parser.parse_args()
+if args.fill_n and not args.profile.startswith('expanded'):
+    parser.error('--fill-n requires an expanded profile')
 rom = args.rom.read_bytes()
 if len(rom) != 65536:
     parser.error('expected a local 64 KiB ROM')
@@ -45,7 +48,8 @@ with tempfile.TemporaryDirectory() as temp:
     disk.write_bytes((root / 'build' / f'{args.profile}.d71').read_bytes())
     # DI, write "CPM!" in bank-1 TPA, HALT. The host checks all four bytes.
     (work / 'DONE.COM').write_bytes(bytes.fromhex('f321605f364323365023364d2336217618fd'))
-    (work / 'PROFILE.SUB').write_bytes(bytes([100, 111, 110, 101, 13, 10, 26]))
+    commands = ['pip n:=a:*.*[r]'] if args.fill_n else []
+    (work / 'PROFILE.SUB').write_bytes(('\r\n'.join(commands + ['done']) + '\r\n\x1a').encode())
     tool = root / 'build/ctools/ctools'
     for name in ('profile.sub', 'ed.com'):
         subprocess.run([tool, disk, 'e', name], check=True, capture_output=True)
@@ -74,4 +78,5 @@ with tempfile.TemporaryDirectory() as temp:
         command = java + ['-cp', runtime, source / 'Z64Boot.java',
                           work / 'kernal.bin', work / 'servant.bin', disk, drive]
     subprocess.run(command, cwd=work, check=True, timeout=120)
-print(f'{args.emulator}: {args.profile}, private ROM half {args.bank}, Servant menu boot passed')
+print(f'{args.emulator}: {args.profile}, private ROM half {args.bank}, Servant menu boot passed'
+      + ('; N: fill returned to CCP' if args.fill_n else ''))
