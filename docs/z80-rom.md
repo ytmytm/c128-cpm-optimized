@@ -205,3 +205,8 @@ The inter-bank XMOVE comparison disabled exactly five bytes at the fast-path ent
 
 
 Maciej clarified that the working R6 image boots from SD2IEC on IEC 8, while the failing integrated images were booted from the Ultimate on IEC 10. The R6 loader requires unit 8. These runs differ in both BIOS version and boot device. A same-device comparison with the integrated standard D71 on SD2IEC unit 8 is still required before attributing the failure to the common BIOS startup code or the Ultimate/unit-10 path.
+
+
+Maciej also confirmed the physical C128 uses SRAM with random power-on contents and that the integrated standard D64 and D71 fail from SD2IEC at unit 8 too. The boot device is therefore insufficient to explain the failure. A standard D71 boot with VICE per-byte random initial RAM and an emulated ACIA at $D700 completed PROFILE.SUB. This does not reproduce the physical SRAM failure.
+
+Temporary startup-trace images are in build/boot-trace. They retain the normal XMOVE and insert console markers after the banner (A), before/after 8502 initialization (B/C), after general initialization (D), before/after each disk initialization (E/F), before loading CCP (G), and after loading/backing up CCP (H). The standard trace D71 completed startup with randomized RAM and ACIA at $D700 in VICE. Its exact source patch accompanies the generated images. Normal source and images were restored after building it. The diagnostic inserts output and changes code placement, so its physical result must be distinguished from the uninstrumented build.
