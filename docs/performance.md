@@ -77,3 +77,8 @@ The comparison exposed an R6 login error. The selector read the previous type by
 These counts are emulator system cycles, rounded to the nearest cycle per pair. The Z80 internal-bank test maps page 1 while bank 1 is selected and uses LDIR. The GeoRAM comparison uses fixed-buffer indexed 8502 loads and stores versus Z80 IN/OUT with an incrementing port address. Both select a page for each sector. The production GeoRAM driver also derives the two selector bytes from the BIOS track and stages BDOS buffers as needed.
 
 VICE completed a Z80-triggered REU transfer. The REU programming documentation requires 8502 control and 1 MHz for a DMA request. The shipped driver clears $D030 before REU register setup and again on the 8502 before issuing the command. Physical C128 timings have not been measured. [REU operation description](https://manuals.plus/m/f2dc4b4673c215a0de92a9cd082b163905e2f5f92c4971dae3eef70ac39a13e0.pdf)
+
+
+## CPU return at 1 MHz
+
+The physical SRAM C128 startup fix clears $D030 immediately before switching from the 8502 back to the Z80. Ordinary 8502 command entry still selects 2 MHz. In the 20 KiB standard-profile workload on PAL x128 3.8 r44935, 80-column VDC and true-drive 1571, the preceding BIOS took 2,011,293 cycles for 1,024 console characters and 1,687,573 for the repeated read. With the exit fix these were 2,011,342 and 1,687,533 cycles. Both differences are below 0.01%. The cold reads took 10,122,579 and 10,122,545 cycles. The benchmark gives no measurable throughput penalty at this resolution. Hardware timing remains to be measured.

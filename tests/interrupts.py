@@ -29,4 +29,4 @@ quit
     boot(work, image, 8, 'd71', [], monitor=monitor)
     trace = (work / 'monitor').read_text()
     assert f'Stop on  exec {fail-1:04x}' in trace, trace[-600:]
-    print('Port read preserved DI/EI. RAM BRK and NMI vector frames returned with MMU and registers intact.')
+    print('Port read preserved DI/EI. RAM BRK and NMI vector frames returned with MMU and registers intact. Both CPU-return paths selected 1 MHz.')

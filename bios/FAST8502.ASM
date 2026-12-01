@@ -125,6 +125,8 @@ bios$exit:
 	@stx	force$map	;?K
 	@ldx	82h,#		;-K
 	@stx	CIA1+int$ctrl	;-K  turn on CIA timer B interrupts
+	@ldx	0,#
+	@stx	vic$speed	; return to Z80 at 1 MHz (verified on SRAM C128)
 	@jmp	enable$z80+6	;-K
 
 	PAGE

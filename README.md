@@ -85,7 +85,7 @@ Both `private-roms/` and generated `build/` outputs are ignored by Git. `make cl
 
 ## Hardware test status
 
-The patched ROM has been tested successfully with stock CP/M on a physical C128. The integrated disk BIOS currently has an unresolved hardware startup failure reported with Ultimate firmware 3.11 on IEC 10, SD2IEC on 8, internal banks 2/3 and a SwiftLink-compatible ACIA at $D700. Standard and expanded images can hang or reset after the banner, with REU enabled or disabled. Emulator boot tests pass. [Hardware report and working R6 comparison](docs/z80-rom.md#hardware-confirmation-and-disk-bios-startup-investigation)
+The patched ROM has been tested successfully with stock CP/M on a physical C128. A startup hang/reset on a 256 KiB SRAM C128 was traced to the first 8502-to-Z80 return. Setting $D030 to zero immediately before switching back resolved the hardware test for both standard D64 and D71. The fix is included in both BIOS profiles. The 8502 still selects its command-specific speed on entry, and the accelerated XMOVE remains enabled. [Hardware report and resolution](docs/z80-rom.md#hardware-confirmed-cpu-return-fix)
 
 ## Verification and credits
 
