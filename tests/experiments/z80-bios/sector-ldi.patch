@@ -1,0 +1,15 @@
+--- a/bios/CXDISK.ASM
++++ b/bios/CXDISK.ASM
+@@ -1272,7 +1272,11 @@
+ dsk$read:
+ 	lda	@dbnk		; get the disk bank
+ 	call	?bank
+-	ldir			; do the data move
++dk$burst:
++	rept	16
++	ldi
++	endm
++	jpe	dk$burst
+ 	sta	bank$0		; current bank will ALWAYS be 0
+ 	ret
+ 

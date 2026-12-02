@@ -292,7 +292,176 @@ bus time is included.
   delay the next received byte. Keep the busy checks and the hardware-required
   1 MHz CPU return in the baseline. [Wait loops](../bios/CXIO.ASM) · [Serial IRQ states](../bios/CXINTR.ASM)
 
+## Sequential evaluation series
+
+`make research-series` runs each selected prototype independently, with two
+20 KiB workload measurements and functional checks on standard and expanded
+builds. Raw output and generated allocation logs go to
+`build/research-series/`. Select a subset with `EXPERIMENTS="baseline gcr"`.
+The runner restores source bytes in a finally block and rebuilds the default
+and GeoRAM images. Run it without another process building or editing BIOS
+sources. Measurements use the original ROM. FastCPM remains a secondary
+baseline in this harness. Headline comparisons against the official Commodore
+CP/M disk remain pending.
+
+The GCR guest checks all 1,360 generated track/sector pairs on the emitted
+BIOS against four stock-ROM translations per block. It stops before the
+driver consumes the list. This covers the shared setup used by 1541 and 1571.
+
+The GCR prototype reuses endpoint translations for single-track groups and
+falls back to the original four translations for split groups. The fallback
+therefore pays for two extra translations on each split. Over a full D71
+sweep this version saves 464 ROM calls, before accounting for its new dispatch
+and derivation code. Whole-workload results determine whether that tradeoff
+is worthwhile.
+
+The directory prototype fills the E5 buffer once after writing the label and
+reuses it for subsequent writes. The printer prototype removes two indirect
+calls to an empty routine. It leaves the existing byte-output protocol in
+place and saves thirteen assembled code bytes. The ACIA prototype guards the complete AUX input vector before using the
+existing bank/stack wrapper to call the 6551 status handler. Mixed vectors
+retain the generic scan. The fixed-sector prototype
+unrolls `?dkmov` into sixteen LDI instructions per loop. These experiments
+also require allocation checks because a code-size change can cross a page
+boundary and reduce buffer space.
+
+### Repeated measurements
+
+The first five variants completed two benchmark passes each on VICE 3.8
+SVN r44935, PAL, 80 columns, true-drive 1571, original ROM and 58K TPA.
+Standard and expanded functional tests passed for every variant. The repeated
+measurements reproduce the earlier console, staged MOVE and GeoRAM findings.
+The GeoRAM prototype also passed cold-boot persistence at 512, 1,024, 2,048
+and 4,096 KiB. These patches remain independent experiments.
+
+| Experiment | Observation | Evaluation |
+| --- | --- | --- |
+| Common CONST state | Standard BDOS console 2,011,342 to 1,858,303 cycles; expanded 2,012,073 to 1,858,568 | Strong candidate, subject to the keyboard workspace compatibility checks above |
+| Bank-1 staged LDI | Standard 64 interruptible 128-byte transfers 217,230 to 212,124 cycles; repeated 20 KiB A: read 1,687,533 to 1,675,445 | Small repeatable gain; the DI window path stays essentially unchanged |
+| Direct GeoRAM | Standard BDOS first/repeated read 1,902,415 / 1,903,853 cycles; public bank-0 pairs 539,259; bank-1 fallback 939,700 | Strong candidate for bank-0 buffers; fallback eligibility has a small cost |
+| GeoRAM twenty-buffer allocation | Standard repeated 20 KiB A: read 1,691,130; expanded 1,691,170 cycles | Useful at the tested cache-capacity boundary; check other sizes before setting allocation policy |
+| GCR endpoints | First standard A: read 10,122,545 to 10,122,682; repeated read 1,687,533 to 1,687,557 cycles | Whole-file timing gives no demonstrated gain in this trial; setup needs its separate timer |
+| Reuse E5 directory page | Reset through PROFILE.SUB/DONE with fresh 512 KiB REU, standard 34,336,696 to 34,336,700; expanded 35,124,814 to 35,124,738 cycles | Boot-time benefit is hidden at this resolution; the prototype adds code |
+| Shorter printer dispatch | Removes two calls and one indirect jump, saving 13 banked code bytes; the standard and expanded benchmark counts match baseline | Meets the code-size criterion; ready/absent/output regression passes |
+| Fixed-sector LDI | Adds 33 common bytes; standard and expanded benchmark counts match baseline | Keep experimental; the ordinary workload largely bypasses this staging copy |
+| ACIA-only AUXIST | Standard 4,096 empty public polls 2,215,956 to 892,948 cycles | About 59.7% fewer cycles in this poll workload; QTERM uses its own receive hook |
+
+
+The GCR setup-only timer, including a 340-iteration calling loop, measures
+574,810 baseline and 414,230 prototype cycles in both profiles. The 160,580-cycle
+saving is about 27.9%. The prototype adds 90 banked code bytes. Its verified
+sweep including reference translations and comparison takes 1,188,698 versus
+1,028,118 cycles. It retains the existing allocation and 58K TPA. Translation
+cost falls, while the timed A: file workload remains rotationally constrained.
+
+GCR passed both profiles' functional tests, all nine D64/D71/D81 and unit
+8/9/10 boot combinations, and the N: disk-full/readback regression. The
+emitted setup produced all 1,360 expected track/sector pairs in both profiles.
+The directory prototype passed all eight REU geometries, including cross-boot
+file readback, and the full N: test. Reset-to-command timing includes disk
+rotation and cannot isolate the cycles removed from directory initialization.
+
+### Startup placement, 1541 staging and terminal entry
+
+Repacking a disposable D71 with CPM+.SYS, CCP.COM, PROFILE.SUB and SUBMIT.COM
+first preserves all 33 files byte-for-byte and restores their filename
+attributes. Two runs of each image produce these reset-to-DONE timings with
+fresh 512 KiB REU attached.
+
+| Profile | Existing order | Startup files first | Fewer cycles |
+| --- | ---: | ---: | ---: |
+| Standard | 34,336,696 | 31,919,825 | 7.04% |
+| Expanded | 35,124,814 | 32,727,868 | 6.82% |
+
+This is the harness profile ending in DONE. Its SUBMIT processing, command
+loading and physical file positions contribute to the result. Check the full
+release profile, ZCCP and another boot unit before adopting a packing policy.
+Reproduce with `make benchmark-boot-placement` and
+`make benchmark-boot-placement BANK23=y`.
+
+The 1541 experiment copies FE00 to a KERNAL-visible 256-byte buffer once,
+then calls CHROUT without changing the map per byte. The baseline PIP copy
+of DISKINFO.COM to PROOF.COM and return to DONE takes 100,199,191 cycles in
+each of two runs. An initial buffer appended to the 8502 image gives
+100,199,068 in both runs, with verified output. That 123-cycle difference
+is about 0.00012%. In the expanded build this buffer extends into the old
+VIC screen reservation. Moving it to $3000 passes the ordinary 1571-based
+suite but the D64 write hangs until the 180-second host timeout. The memory
+ownership/mapping cause remains unresolved. Sources and default images were
+restored. Reject this prototype for integration. It adds a copy and scratch
+RAM without a demonstrated useful whole-command gain.
+
+`slow-stage.patch` retains that failed $3000 experiment for investigation.
+It is excluded from the default series; `EXPERIMENTS=slow` selects it
+explicitly and reproduces the failure. The runner restores sources on failure.
+`make benchmark-1541-write` checks the same disposable write workload against
+the currently built D64. A prompt from the 1571 test alone missed this failure.
+
+The ADM31 prototype adds a private default entry using a literal parameter-area
+address and preserves the public ADM31 entry for callers supplying `parm$base`.
+The default entry saves six nominal Z80 T-states before processing each
+character and costs six banked bytes. Standard BDOS output drops from
+2,011,342 to 2,007,119 cycles; expanded drops from 2,012,073 to 2,007,852.
+Both benchmark runs agree and both profiles pass the functional suite. The
+roughly 0.21% gain is small but the code cost is also small. Mixed terminal
+sequences and custom emulation handlers still need dedicated compatibility
+coverage before integration.
+
+The corrected keyboard-only IRQ prototype keeps the dormant UART code and
+its self-modified state symbols, and jumps around it. It adds five common
+bytes. The first attempt deleted the call sites and left undefined operands
+in dormant routines. Those measurements were discarded. RMAC reported
+address-prefixed U diagnostics which the old build filter missed. The build
+now rejects them. Corrected measurements are as follows.
+
+| Workload | Baseline | UART bypass |
+| --- | ---: | ---: |
+| Standard 65,536 arithmetic iterations under DI | 786,452 | 786,452 |
+| Same loop under EI | 843,390 | 826,103 |
+| Expanded arithmetic loop under EI | 843,699 | 826,271 |
+| Standard 1,024 BDOS console characters | 2,011,342 | 1,968,888 |
+| Expanded console characters | 2,012,073 | 1,968,992 |
+
+Both repeated benchmarks and profile regressions pass. The D700 QTERM/BDOS
+AUX loopback and IRQ/NMI/CPU-return regression also pass. The roughly 2.1%
+console improvement makes an explicit keyboard/ACIA configuration worth
+considering. Integration must disable the advertised software RS-232 device
+as well as its IRQ work. The research patch does not implement that complete
+configuration. Software-serial traffic remains a separate required workload
+for any compatible idle shortcut.
+
+### Work still requiring a driver prototype
+
+The series above evaluates concrete small changes and boot-file packing.
+The following larger designs still lack matched end-to-end prototype timings.
+Keep their status open when choosing the next implementation.
+
+- **N:/GeoRAM MULTIO and larger records.** Associate announced groups with
+  drive and DMA bank, then measure cancellation, interrupt latency and buffer
+  costs. A longer 8502 stay also delays servicing unsolicited serial input.
+- **Native Z80 N: transfers.** Existing N: sectors store bytes in reverse
+  physical order because the 8502 uses PHA/PLA. A native forward LDIR kernel
+  changes that representation. Include reversal or a volume migration scheme
+  in the full-path comparison. The bare RAM kernel test leaves that work out.
+- **Cached disk dispatch/geometry.** The current public drive table can be
+  modified by utilities. Resolve invalidation before caching pointers or
+  geometry; the trace's entry counts alone give no cycle saving.
+- **Floppy read-ahead and REU-assisted MOVE.** Both require explicit memory
+  ownership and comparison against the cache space they consume. The cache
+  cliff measured above makes that tradeoff material.
+- **Active software serial.** Measure maximum interrupt delay and received
+  byte integrity with I/O. The keyboard-only experiment provides an opt-in
+  bound and does not establish a safe compatible idle fast path.
+
 ## Reproduction
+
+The series supports `baseline`, `baseline-geo`, `const`, `ldi`, `geo-direct`,
+`geo-cache20`, `sector-ldi`, `gcr`, `directory`, `printer`, `adm31`,
+`baseline-acia`, `acia`, `uart-off` and the explicitly selected failed
+`slow` experiment. Patches are applied one at a time. The `uart-off`
+experiment disables software serial operation while retaining keyboard IRQ
+work. Evaluate it as a possible keyboard/ACIA configuration.
+
 
 Run against the unmodified baseline, then apply one named patch and repeat.
 Reverse it and rebuild before testing another experiment. All guest media and

@@ -12,14 +12,17 @@ from bootmedia import boot
 
 image = Path(sys.argv[1]).resolve()
 mode = sys.argv[2] if len(sys.argv) > 2 else 'const'
-assert mode in ('const', '0', '1', 'app', 'idle')
+assert mode in ('const', '0', '1', 'app', 'idle', 'acia')
+acia = mode == 'acia'
+if acia and not {'de00', 'df00', 'd700'}.intersection(image.stem.split('-')):
+    raise SystemExit('ACIA path mode requires an ACIA=y build')
 geo = mode in ('0', '1', 'app')
 app = mode == 'app'
 idle = mode == 'idle'
 dmabank = int(mode) if mode in ('0', '1') else 0
 if geo and 'geo' not in image.stem.split('-'):
     raise SystemExit('GeoRAM path modes require a GEORAM=y build')
-names = {'const': 'const-paths.asm', 'idle': 'idle.asm',
+names = {'acia': 'acia-paths.asm', 'const': 'const-paths.asm', 'idle': 'idle.asm',
          'app': 'geo-app.asm', '0': 'geo-paths.asm', '1': 'geo-paths.asm'}
 source = Path(__file__).with_name(names[mode])
 system = (root / 'build' / image.stem / 'CPM+.SYS').read_bytes()
@@ -43,7 +46,7 @@ with tempfile.TemporaryDirectory() as temp:
         (drive / name).write_bytes(file.read_bytes().replace(b'\n', b'\r\n') + b'\x1a')
     (drive / 'METHOD.LIB').write_bytes((
         f'constadr equ 0{const:x}h\r\ncivec equ 0{civec:x}h\r\n'
-        f'dmabank equ {dmabank}\r\n\x1a').encode())
+        f'dmabank equ {dmabank}\r\nauxistadr equ 0{entry+18*3:x}h\r\n\x1a').encode())
     subprocess.run([root / 'build/RunCPM'], cwd=work, input=b'mac biopath $pz-s\nexit\n',
                    stdout=subprocess.DEVNULL, check=True, timeout=15)
     listing = (drive / 'BIOPATH.PRN').read_bytes()
@@ -72,6 +75,11 @@ bank cpu
         subprocess.run([root / 'build/ctools/ctools', staged, 'p', data], check=True, capture_output=True)
         image = staged
         commands = ['pip m:timing.bin=a:timing.bin[o]']
+    if acia:
+        commands = ['initacia', 'device auxin:=6551']
+        address = next(part for part in image.stem.split('-') if part in ('de00', 'df00', 'd700'))
+        extra = ['-acia1', '-acia1mode', '1', '-acia1base', '0x'+address,
+                 '-myaciadev', '0', '-rsdev1', '|cat']
     if geo:
         chip = work / 'chip.bin'
         chip.write_bytes(bytes(524288))
@@ -99,6 +107,9 @@ bank cpu
         assert chip.read_bytes()[24*256:25*256] == bytes(i ^ 0xa5 for i in range(256))
         print(image.stem, f'64 public BIOS GeoRAM write/read pairs, DMA bank {dmabank}:',
               cycles, 'cycles; wipe/readback and physical cartridge bytes verified')
+    elif acia:
+        print(image.stem, '4096 empty public AUXIST calls:', cycles,
+              'cycles; DI and bank restoration verified')
     else:
         initial = (work / 'initial.bin').read_bytes()
         print('Initial input vector:', initial[civec-0xee00:civec-0xee00+2].hex(' '))

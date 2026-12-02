@@ -1,0 +1,69 @@
+--- a/bios/CXDISK.ASM
++++ b/bios/CXDISK.ASM
+@@ -858,6 +858,58 @@
+ 	lhld	@trk			; 1 K sector pointer 
+ 	dad	h
+ 	dad	h			; make 256 byte pointer
++	; Translate endpoints once, derive the intermediate skewed sectors
++	; only when the physical track is unchanged.
++	shld	@trk
++	RCALL	FR$trk$sect
++	lhld	vic$trk
++	shld	sect$buffer
++	lhld	@trk
++	lxi	d,3
++	dad	d
++	shld	@trk
++	RCALL	FR$trk$sect
++	lda	sect$buffer
++	mov	b,a
++	lda	vic$trk
++	cmp	b
++	jrnz	gcr$split
++	; Physical tracks 36..70 repeat the first side's zones.
++	cpi	36
++	jrc	gcr$zone
++	sui	35
++gcr$zone:
++	mvi	c,21
++	cpi	18
++	jrc	gcr$derive
++	mvi	c,19
++	cpi	25
++	jrc	gcr$derive
++	mvi	c,18
++	cpi	31
++	jrc	gcr$derive
++	mvi	c,17
++gcr$derive:
++	lxi	h,sect$buffer+1
++	mov	a,m
++	mvi	d,3
++gcr$middle:
++	adi	5
++	cmp	c
++	jrc	gcr$store
++	sub	c
++gcr$store:
++	inx	h
++	mov	m,b
++	inx	h
++	mov	m,a
++	dcr	d
++	jrnz	gcr$middle
++	jmp	gcr$list
++gcr$split:
++	lhld	@trk
++	lxi	d,-3
++	dad	d
+ ;
+ ;	build a list of tracks and sectors
+ ;
+@@ -880,6 +932,7 @@
+ ;
+ ;	check list of trk-sectors for number of sectors on this trk
+ ; 
++gcr$list:
+ 	lxi	h,sect$buffer
+ 	shld	sect$buf$ptr
+ 	lda	vic$drv

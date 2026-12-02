@@ -1,0 +1,42 @@
+--- a/bios/CXEM.ASM
++++ b/bios/CXEM.ASM
+@@ -7,7 +7,7 @@
+ 
+ lines	equ	24
+ 
+-	public	?out80,ADM31
++	public	?out80,ADM31,ADM31$fast
+ 
+ ;  Changes to this module were to remove all 40 column code.  Original
+ ;  Copyright is still maintained by Commodore
+@@ -141,6 +141,10 @@
+ ;
+ ADM31:
+ 	lhld	parm$base		; 1st parm is exec adr (2 bytes)
++	jmp	ADM31$state
++ADM31$fast:
++	lxi	h,parm$area$80	; default output establishes this parameter area
++ADM31$state:
+ 	mov	a,m
+ 	inx	h
+ 	mov	h,m
+--- a/bios/CX80.ASM
++++ b/bios/CX80.ASM
+@@ -14,7 +14,7 @@
+ 	public	?int80
+ 	public	?stat,?save,?recov
+ 
+-	extrn	ADM31
++	extrn	ADM31$fast
+ 
+ 	page
+ ;
+@@ -45,7 +45,7 @@
+ ;
+ 	DSEG
+ ?int80:
+-	lxi	h,ADM31
++	lxi	h,ADM31$fast
+ 	shld	emulation$adr
+ 	lhld	key$tbl			; logical color assignments at end of
+ 	lxi	d,11*4*8		; ..key$table, (key$tbl size=11*4*8)

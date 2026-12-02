@@ -1,0 +1,32 @@
+--- a/bios/CXPRINTE.ASM
++++ b/bios/CXPRINTE.ASM
+@@ -32,8 +32,6 @@
+ ;
+ 	dseg
+ ?pt$o$2:
+-	lxi 	h,print
+-	call	do$convt		; C must be unchanged A=desired code
+ 	lxi	h,prt$buf$2
+ 	mov	a,c			; char to print
+ 	mvi	b,5			; device number of printer
+@@ -41,12 +39,7 @@
+ ;
+ 	jr	prt$cont
+ 
+-do$convt:
+-	pchl				; HL,DE and B may be used
+-;
+ ?pt$o$1:
+-	lxi   	h,print
+-	call	do$convt
+ 	lxi	h,prt$buf$1
+ 	mov	a,c			; char to print
+ 	mvi	b,4			;device number of printer
+@@ -66,7 +59,6 @@
+ 	mvi	a,vic$prt
+ 	jmp	?fun65
+ ;
+-print:
+ ?pt$i$1101:
+ 	ret
+ 

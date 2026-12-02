@@ -1,0 +1,31 @@
+--- a/bios/CXKRNL.ASM
++++ b/bios/CXKRNL.ASM
+@@ -54,6 +54,9 @@
+ 	extrn	?ci,?co,?cist,?cost	; each take device in <B>
+         extrn   ?out80,?kbin,?kbstat    ; shortcut
+         extrn   ?pt$o$1,?pt$s$1,?in$RS232
++	if	acia
++	extrn	?ins65
++	endif
+         extrn   ?in$st$RS232
+ 	extrn	?cinit			; (re)initialize device in <C>
+ 	extrn	@ctbl			; physical character device table
+@@ -512,6 +515,18 @@
+ ;		has an available character.
+ 	charbody auxist,bauxist
+ 	lhld	@aivec		; get aux input bit vector
++	if	acia
++	mov	a,h
++	cpi	4
++	jrnz	auxist$other
++	mov	a,l
++	ora	a
++	jrnz	ist$scan
++	lxi	h,?ins65
++	shld	call$no+1
++	jmp	shrt$no
++auxist$other:
++	endif
+         mvi     a,2h
+         cmp     h
+         jrnz    ist$scan        ; RS232 only ? detour for time saving

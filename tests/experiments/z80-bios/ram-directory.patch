@@ -1,0 +1,53 @@
+--- a/bios/CXRAM23D.ASM
++++ b/bios/CXRAM23D.ASM
+@@ -152,14 +152,17 @@
+ 	lxi	h,0
+ 	shld	@trk			; set track=0
+ 
++	call	RM23$write		; write the labeled first page
++	call	init$buffer		; remaining pages reuse this E5 buffer
+ clear$dir:
+-	call	RM23$write		; erase director sectors
+-	call	init$buffer		; fill buffer with E5`s
++
+ 	lda	@trk
+ 	inr	a
+ 	sta	@trk
+ 	cpi	8			; 64 directory entries at 32 bytes each
+-	jrnz	clear$dir
++	rz
++	call	RM23$write
++	jr	clear$dir
+ 
+ RM23$login:
+ 	ret
+--- a/bios/CXRAMDSK.ASM
++++ b/bios/CXRAMDSK.ASM
+@@ -304,17 +304,24 @@
+ 	rrc
+ 	rrc
+ 	ani	31
+-	jnz	dirpages
++	jnz	dirfirst
+ 	mvi	a,32			; 256 entries
++dirfirst: push	psw
++	call	RM$write		; labeled first page
++	call	init$buffer		; reuse E5 page for the remaining directory
++	pop	psw
++	dcr	a
++	rz
++	lxi	h,1
++	shld	@trk
+ dirpages: push	psw
+ 	call	RM$write
+-	call	init$buffer
+ 	lhld	@trk
+ 	inx	h
+ 	shld	@trk
+ 	pop	psw
+ 	dcr	a
+-	jnz	dirpages
++	jnz	dirfirst
+ 	ret
+ 
+ ; On entry @dma=@buffer, @dbnk=0. Only byte zero of sector zero is

@@ -1,0 +1,50 @@
+--- a/bios/FAST8502.ASM
++++ b/bios/FAST8502.ASM
+@@ -290,15 +290,20 @@
+ 
+ 	@JSR	K$clrchn	;+K
+ 	@JSR	CKOTDT		;+K
+-	@LDX	0,#		;+K
+-;
++	@sei
++	@ldy	3fh,#
++	@sty	force$map
++	@ldx	0,#
++slow$copy:
++	@lda	@buffer,x
++	@sta	slow$buffer,x
++	@inx
++	@bne	slow$copy
++	@ldy	0,#
++	@sty	force$map
++	@ldx	0,#
+ WRITE1:
+-        @sei 			;+K  disable interrupts
+-	@ldy	3fh,#		;+K  enable all RAM in bank 0
+-	@sty	force$map	;+K
+-	@LDA	@BUFFER,X	;-K
+-	@ldy	0,#		;-K  re-enable kernal
+-	@sty	force$map	;-K
++	@lda	slow$buffer,x
+ 	@JSR	K$chrout	;+K  write buffer character
+ 	@INX			;+K
+ 	@BNE	WRITE1		;+K  write all 256 bytes of buffer
+@@ -1107,3 +1112,6 @@
+ query$cmd:	equ	10001010b
+ query$cmd$lng	equ	4		; U0+cmd+(track offset)
+ 
++
++; Scratch bytes below $4000 remain visible with the KERNAL selected.
++slow$buffer	equ	3000h
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -72,6 +72,9 @@
+     listing = (drive / 'FAST8502.PRN').read_bytes()
+     symbols = {name: int(value, 16) for value, name in re.findall(
+         rb'([0-9A-F]{4}) ([A-Z0-9_?@]+)', (drive / 'FAST8502.SYM').read_bytes())}
++    if b'SLOWBUFFER' in symbols:
++        assert symbols[b'SLOWBUFFER'] + 256 <= 0x4000
++        print('Slow IEC buffer:', hex(symbols[b'SLOWBUFFER']))
+     branches = re.findall(rb'(?m)^ ([0-9A-F]{4})[ \t]+(?:[\w$]+:[ \t]*)?'
+                           rb'@B(?:CC|CS|EQ|MI|NE|PL|VC|VS)[ \t]+([\w$]+)', listing)
+     if not branches:

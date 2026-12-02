@@ -48,7 +48,10 @@ help:
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
 	@echo 'make test     Exercise the images under VICE x128'
 	@echo 'make benchmark Compare FastCPM and both profiles (KIB=1..31, default 20)'
-	@echo 'make benchmark-bios-paths PATH_MODE=const|idle|0|1|app  Research BIOS paths (0/1/app require GEORAM=y)'
+	@echo 'make benchmark-bios-paths PATH_MODE=const|idle|0|1|app|acia  Research BIOS paths (0/1/app require GEORAM=y)'
+	@echo 'make benchmark-boot-placement BANK23=y|n  Compare startup file placement on scratch D71s'
+	@echo 'make benchmark-1541-write BANK23=y|n  Time and verify a scratch D64 PIP copy'
+	@echo 'make research-series EXPERIMENTS="baseline const ldi gcr directory printer"  Test independent prototypes with raw logs'
 	@echo 'make trace-bios-paths Count BIOS calls and CPU handoffs during PIP through N: and M:'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
@@ -156,3 +159,13 @@ test-startup-kernal64: all $(SERVANT_ROM)
 
 test-startup-z64k: all $(SERVANT_ROM)
 	python3 -B tests/alt_startup.py z64k "$(Z64K_JAR)" --rom "$(PRIVATE_ROM64)" --servant "$(SERVANT_ROM)"
+
+.PHONY: research-series
+research-series:
+	python3 -B tests/experiments/z80-bios/series.py $(EXPERIMENTS)
+
+.PHONY: benchmark-boot-placement benchmark-1541-write
+benchmark-boot-placement: $(selected)
+	python3 -B tests/experiments/z80-bios/boot-placement.py $<
+benchmark-1541-write: $(selected:.d71=.d64)
+	python3 -B tests/experiments/z80-bios/slow.py $<
