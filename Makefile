@@ -51,6 +51,7 @@ help:
 	@echo 'make benchmark-bios-paths PATH_MODE=const|idle|0|1|app|acia  Research BIOS paths (0/1/app require GEORAM=y)'
 	@echo 'make benchmark-boot-placement BANK23=y|n  Compare startup file placement on scratch D71s'
 	@echo 'make benchmark-1541-write BANK23=y|n  Time and verify a scratch D64 PIP copy'
+	@echo 'make test-keyfig BANK23=y|n  Check CONF and KEYFIG current-table import/export'
 	@echo 'make research-series EXPERIMENTS="baseline const ldi gcr directory printer"  Test independent prototypes with raw logs'
 	@echo 'make trace-bios-paths Count BIOS calls and CPU handoffs during PIP through N: and M:'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
@@ -169,3 +170,7 @@ benchmark-boot-placement: $(selected)
 	python3 -B tests/experiments/z80-bios/boot-placement.py $<
 benchmark-1541-write: $(selected:.d71=.d64)
 	python3 -B tests/experiments/z80-bios/slow.py $<
+
+.PHONY: test-keyfig
+test-keyfig: $(selected)
+	python3 -B tests/experiments/z80-bios/keyfig.py $<

@@ -453,6 +453,72 @@ Keep their status open when choosing the next implementation.
   byte integrity with I/O. The keyboard-only experiment provides an opt-in
   bound and does not establish a safe compatible idle fast path.
 
+## Runtime priorities after compatibility review
+
+Boot-file packing and RAM-directory initialization are parked. Further work
+prioritizes runtime operations. ACIA changes require both the polled BDOS
+path and the independent QTERM receive hook. The AUXIST prototype has already
+passed those loopbacks at DE00, DF00 and D700.
+
+### CONST with the bundled configuration utilities
+
+KEYFIG.COM SHA256 is
+`faf9570986a3b859d04661b528ca3c7caef8069484215d3784849ae478a1633d`.
+Its current-definition routines at 1459 and 1479 use the FD0B table pointer
+and the BIOS user function to transfer 1,024 bytes between banks. Its 242B
+workspace references address the transient's bank 1. They do not address the
+bank-0 keyboard state being relocated by CONST.
+
+The compatibility guest executes those original KEYFIG routines, imports the
+current table, edits one definition, installs it, reads it back and verifies
+it, then restores and compares all 1,024 bytes. CONF FEEL=1, REPEAT=3 and
+BAUD=75 execute before the guest. The baseline and both CONST profiles pass.
+The ordinary profile regression and console benchmark are repeated with CONST.
+The tested paths need no utility binary patch. Interactive editing and the
+KEYFIG save-to-CPM+.SYS path remain required checks before integration.
+Reproduce with `make test-keyfig` and `make test-keyfig BANK23=y` on the
+selected source variant.
+
+### RAM-disk representation and record sizes
+
+Native Z80 N: transfers may use a forward byte order when every read and write
+path uses that same order, including initialization and boundary fallbacks.
+Existing reversed PHA/PLA sectors must be recognized or the N: signature must
+change so an old volume is reinitialized. A warm boot in the new BIOS must
+preserve its own newly formatted volume. A partial driver conversion would
+mix incompatible representations.
+
+A physical record controls BIOS transfer and BDOS deblocking. The allocation
+block controls disk-space rounding for a file. N: currently has 1 KiB allocation
+blocks. A 128-byte file consumes a 1 KiB block with either a 256-byte or a 1 KiB
+physical record. Larger physical records can increase buffer RAM and partial
+write work while leaving the allocation block and disk capacity unchanged.
+Keep allocation size fixed in any experiment. Prioritize GeoRAM MULTIO and
+native Z80 paths before that experiment, and measure complete BDOS operations.
+
+### REU scratch ownership
+
+A REU-assisted interbank MOVE prototype must reserve exactly 64 KiB exclusively
+for copying, and enable that route only after detecting at least 512 KiB.
+Use the final 64 KiB of the detected capacity. M: must exclude those bytes in
+its generated runtime geometry and persistence/signature policy. At the
+current allocation sizes, the candidate DSM values are as follows.
+
+| Physical REU | Allocation block | M: DSM with 64 KiB reserved |
+| --- | ---: | ---: |
+| 512 KiB | 2 KiB | 223 |
+| 1 MiB | 4 KiB | 239 |
+| 2 MiB | 8 KiB | 247 |
+| 4 MiB | 16 KiB | 251 |
+| 8 MiB | 16 KiB | 507 |
+| 16 MiB | 16 KiB | 1019 |
+
+128/256 KiB REUs retain their existing layouts and software MOVE. Verify M:
+near its new upper limit, preserve it across repeated MOVE operations and
+measure the full dispatch/8502-at-1-MHz/DMA path before selecting a threshold.
+These geometry values describe a design constraint; this scratch reservation
+has not yet been implemented.
+
 ## Reproduction
 
 The series supports `baseline`, `baseline-geo`, `const`, `ldi`, `geo-direct`,
