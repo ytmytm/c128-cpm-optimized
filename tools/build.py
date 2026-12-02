@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
         except subprocess.TimeoutExpired:
             sys.exit(f'CP/M build timed out. See {log}')
     trace = log.read_bytes()
-    if (re.search(rb'(?im)^[A-Z?] +\t|UNDEFINED SYMBOL|^ERROR:', trace)
+    if (re.search(rb'(?im)^[A-Z?](?: +\t|[0-9A-F]{4}[ \t])|UNDEFINED SYMBOL|^ERROR:', trace)
             or b'SYSTEM GENERATION DONE' not in trace or b'Closing CPM+.SYS file' not in trace):
         sys.exit(f'CP/M build failed. See {log}')
     # The 6502 macros emit a byte displacement even for an unreachable label.
