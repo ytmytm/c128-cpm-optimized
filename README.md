@@ -67,6 +67,8 @@ On an empty disk the Commodore layout offers 790 KiB. GP formats 6.5% sooner in 
 
 Modified ROMs, original CXROM sources, EPROM packaging and ROM-specific tests are maintained in [c128-z80-rom-optimized](https://github.com/ytmytm/c128-z80-rom-optimized). This repository builds and distributes CP/M disk images only; the original C128 ROM remains supported. The companion builds regional 16/32 KiB ROMs and keeps private 64 KiB inputs and outputs out of its public release.
 
+The companion ROM is a recommended optional upgrade for faster 80-column terminal operations. Its gains are independent of the disk BIOS improvements. CP/M performance comparisons use the original ROM; release verification also checks that the CP/M disks still work with the companion ROM. ROM performance measurements belong to that project.
+
 ## Hardware test status
 
 The patched ROM has been tested successfully with stock CP/M on a physical C128. A startup hang/reset on a 256 KiB SRAM C128 was traced to the first 8502-to-Z80 return. Setting $D030 to zero immediately before switching back resolved the hardware test for both standard D64 and D71. The fix is included in both BIOS profiles. The owner subsequently confirmed that the current expanded-d700 images work on the same physical C128. The 8502 still selects its command-specific speed on entry, and the accelerated XMOVE remains enabled. [Hardware report and resolution](docs/cpu-startup.md#hardware-confirmed-cpu-return-fix)
