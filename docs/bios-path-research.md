@@ -172,6 +172,138 @@ are now below three demonstrated opportunities in the relevant configurations.
 The next step should integrate and validate selected experiments one at a time,
 not turn the entire list into simultaneous changes.
 
+## Second source review at `4a46a3d`
+
+Start with GCR translation for floppy workloads and the shared M:/N: buffer
+pool for RAM-to-RAM copies. Both affect ordinary commands and can be tested
+independently. For printer users the F0 screen dump has the clearest bounded
+batching opportunity. The counts below come from source and image geometry.
+Elapsed-cycle gains for these proposals are still open.
+
+### Translate fewer GCR sectors per 1 KiB request
+
+For native C128 GCR, `set$up$GCR` calls the stock ROM's `FR$trk$sect` four
+times, writes four track/sector pairs, then scans the list. On a fast drive
+the first burst only needs its starting pair and the number of sectors on
+that track. Keep the four-sector command size. Translate the first and last
+sector first. When their physical tracks match, issue the existing four-sector
+burst directly. Physical **track** numbers increase monotonically across the
+logical range, even though **sector** numbers follow a skew table. On a split,
+resolve the middle sectors and use the existing split logic. Keep the full
+list on the slow path, which consumes every pair. [GCR setup and consumers](../bios/CXDISK.ASM)
+
+Grouping the native geometry into aligned sets of four gives 143 single-track
+and 27 split requests on D64, or 286 and 54 on D71. These counts can be
+reproduced by enumerating the 680 logical sectors per side through
+`translate_c128_ss/ds` and counting distinct tracks in each group. A full
+D71 sweep on a burst-capable drive could therefore avoid **572 of 1,360 ROM
+translations** if split groups reuse their endpoint results. That is a call
+budget. The actual elapsed time depends on IEC and drive rotation. Compare
+the complete sequence of (track, starting sector, count, DMA offset) for all
+340 requests against the current driver, then time cold reads and writes with
+several rotational starting phases. Include the reserved sectors, zone changes,
+both sides and 1541 fallback. This change belongs in the disk caller and can
+use the original ROM throughout. [Host geometry oracle](../tools/ctools/bios.cc)
+
+### Give a source and destination RAM disk independent deblocking buffers
+
+In the default expanded build M: and N: share **one** 256-byte data buffer
+and one directory buffer. During a copy a source read and a destination
+write can evict each other's partially consumed or dirty record. This would
+increase actual READ/WRITE requests even if each transfer kernel were already
+optimal. PIP's chunk size and BDOS MULTIO can reduce the overlap, so the mixed
+trace above cannot establish how often this happens. [GENCPM allocation and prior buffer tests](performance.md)
+
+Count physical reads and writes by drive while copying M: to N: and back.
+Pair PIP with a guest alternating one 128-byte source read and one destination
+write. Compare the current pool, one extra shared data buffer and a private
+data buffer per disk. Hold directory buffers fixed and record any floppy
+buffers surrendered, generated TPA, cold/repeated A: timings and verified
+destination bytes. This isolates eviction from the previously proposed larger
+sectors and handoff batching. Check REU and GeoRAM separately.
+
+### Batch F0 screen dumps where the producer owns the complete message
+
+F0 reads 2,000 VDC cells. Each converted byte passes through `printer`,
+`?pt$o$1/2` and `?fun65`; each CR and LF takes the same route. A complete dump
+therefore makes **2,052 printer handoffs** in the current code. There are 25
+line endings and a further CR/LF by fall-through after the last row. The 8502
+`PRINT` command already accepts a pointer and a byte count and loops over
+`K$chrout` before clearing the channel. Gather one row and its terminator in
+bank 0, send it in one command, and measure 25 row submissions carrying the
+same byte stream. Check buffer ownership across interrupts and disk use.
+Ordinary LIST writes can retain immediate delivery and LISTST can still query
+the device. [F0 producer](../bios/CXKEY.ASM) · [Printer driver](../bios/CXPRINTE.ASM) · [8502 consumer](../bios/FAST8502.ASM)
+
+Capture all bytes for printers 4 and 5, including converted spaces and the
+last blank line. Switch from printer 4 to 5 in the same session: the current
+code patches `prt$ad` for 4, while the branch for 5 skips that store. Establish
+routing independently of timing. The existing guest checks ready/absent and
+a single output byte. Also test a disconnected printer and keyboard/serial
+latency during a row. If 82 bytes monopolize the 8502 too long, compare smaller
+chunks. Use Z64K for the VDC-side functional check. [Current printer regression](../tests/BENCH.ASM)
+
+### Keep the 1541-compatible IEC write path out of the byte-wise MMU loop
+
+On `wr$slow`, the Z80 stages each 256-byte sector in FE00. In `FAST8502.WRITE1`
+the 8502 then selects all RAM to fetch **each byte**, restores the KERNAL
+mapping and calls CHROUT. That makes 512 mapping stores per sector. Prototype
+a bank-0 staging area readable under both mappings, or copy a small chunk into
+proven free KERNAL-visible RAM before output. Account for the extra copy,
+workspace ownership and the common-memory budget. The read path stores through
+the mapping and has a different cost. [Slow-drive entry](../bios/CXDISK.ASM) · [KERNAL byte loop](../bios/FAST8502.ASM)
+
+Time a 32 KiB verified write on a true 1541, with separate markers around
+WRITE1 and the full PIP command. Keep the IEC commands, status/error handling,
+retries and CPU return unchanged. Test a write-protected disk and repeat on
+SD2IEC hardware if available. A faster host loop may save little once serial
+bus time is included.
+
+### Reduce boot work independently of steady-state I/O
+
+- **Fresh RAM directories.** Both N: and REU M: build a labeled first page,
+  then call `init$buffer` after every directory write, including the last.
+  Each fill executes a 255-byte LDIR. Prepare the all-E5 page once after the
+  label write and reuse it for the remaining pages, after verifying the write
+  path preserves its input. N: has eight directory pages, so seven fills
+  after writes can be removed. Count boot cycles on fresh and recognized
+  media separately. Compare the physical directory and sentinel data outside
+  it. GeoRAM has a separate persistence-aware formatter. [N: initializer](../bios/CXRAM23D.ASM) · [REU initializer](../bios/CXRAMDSK.ASM)
+- **Boot-file placement.** In the current standard D71 directory, CPM+.SYS
+  occupies allocation blocks 2–14, CCP.COM 15–16 and PROFILE.SUB 164. The
+  standard D64 instead places PROFILE.SUB at block 32 immediately after CCP.
+  Packing the D71 startup files together could reduce head travel before the
+  first prompt. Trace actual physical reads and seeks during boot first,
+  including SUBMIT and the programs invoked by the profile. Compare two D71s
+  with identical file contents, attributes and loader, on the same unit and
+  drive model. Measure loader-to-CCP and CCP-to-profile-completion separately.
+  Repeat with ZCCP and boot units 8 and 10. A warm boot already restores a RAM
+  copy of the CCP and is a separate workload. [Image build](../tools/build.py) · [D64 packing order](../tools/d64.py) · [CCP restore](../bios/CXIO.ASM)
+
+### Bound the benefit before changing terminal or interrupt code
+
+- **Active ADM31 output.** Each `?out$80` sets the 80-column parameter base
+  and offset, masks the input, then jumps through the configurable emulator
+  vector. ADM31 immediately reloads that base to find its continuation.
+  Measure a specialized ADM31 entry that carries the known base in HL,
+  retaining the vector path and workspace contract for custom handlers.
+  Count cycles from public CONOUT to the ROM entry and through BDOS, for
+  printable text and mixed cursor/attribute sequences split across calls.
+  Compare screen, cursor and attributes on the stock ROM. ADM31 already
+  bypasses the control table for printable text. The large VT100 scanner is
+  disabled in the shipped build, and the per-sector status display starts
+  disabled. Neither explains the default text or disk workload.
+  [Terminal dispatch](../bios/CXEM.ASM) · [Build flags](../bios/CXEQU.LIB) · [Status initialization](../bios/CXIO.ASM)
+- **Serial contention during disk and printer calls.** The previous idle-loop
+  result measures IRQ overhead without traffic. Both `fun$di$wait` and
+  `di$int$1` also spin while software serial is sending or receiving. Time
+  entry-to-handoff, busy iterations, maximum interval between serviced IRQs
+  and received-byte integrity during a file transfer, with the software UART
+  idle and active at the same baud rate. Measure the same interval for any
+  proposed RAM or printer batch size. A larger batch can shorten a copy yet
+  delay the next received byte. Keep the busy checks and the hardware-required
+  1 MHz CPU return in the baseline. [Wait loops](../bios/CXIO.ASM) · [Serial IRQ states](../bios/CXINTR.ASM)
+
 ## Reproduction
 
 Run against the unmodified baseline, then apply one named patch and repeat.
