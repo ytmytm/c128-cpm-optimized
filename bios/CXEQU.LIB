@@ -191,6 +191,10 @@ space	RxD$buf$put,1
 space	RxD$buf$get,1
 space	RxD$buffer,RxD$buf$size
 space	tick$vol,1
+space	const$spare,3		; optional common keyboard status
+; Fixed common code slot for the SwiftLink QTERM IRQ hook.
+; tools/build.py asserts FDBA and the bound below INT$vector.
+space	qterm$irq,64
 
 INT$vector	equ	0FDFDh		;; contains a JMP int$handler
 					; (in common)

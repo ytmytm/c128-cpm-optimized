@@ -1,6 +1,7 @@
 """Boot a generated system with only the selected physical drive attached."""
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -18,10 +19,11 @@ def fun65_address(profile):
     # the following CALL operand can straddle two records in the linked BIOS.
     records = [system[i:i+128] for i in range(0, len(system), 128)]
     memory = b''.join(reversed(records))
-    signature = bytes.fromhex('2e00630ced690ced617acd')
-    assert memory.count(signature) == 1
-    operand = memory.index(signature) + len(signature)
-    return int.from_bytes(memory[operand:operand+2], 'little')
+    # Every floppy dispatch ends by jumping past ?fun65's STA vic$cmd.
+    # This is present in REU and GeoRAM builds, unlike the REU DMA call site.
+    dispatch, = re.finditer(rb'\x32..\x3a..\xe6\x01\xc4..\xc3(..)', memory, re.S)
+    return int.from_bytes(dispatch.group(1), 'little') - 3
+
 
 
 def boot(work, image, unit, media, commands, extra=(), monitor=None):

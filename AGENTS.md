@@ -16,3 +16,5 @@
 - ROM patches, CXROM sources, EPROM packaging and ROM/VDC tests live in the separate c128-z80-rom-optimized project. Keep this repository focused on disk images and test them with the original ROM. Repeat functional checks with the companion ROM for compatibility, without adding a patched-ROM performance matrix. ROM-specific changes and their Z64K checks belong in the companion.
 
 - Check RMAC diagnostics in their address-prefixed form as well as plain error text. An undefined operand can appear as `U01A5 320000` and still reach GENCPM. The UART research prototype exposed this gap in the build filter. Reject such output before testing the generated image.
+
+- QTERM's receive hook must execute in common RAM, and its ring must be accessed in bank 1. SUBMIT can lower both allocations below E000 as BIOS size grows. Keep the dedicated ACIA hook slot and run `make test-qterm-irq ACIA=y ACIA_ADDR=...` alongside the ordinary QTERM/BDOS loopback at each changed address. A standalone QTERM launch with a higher TPA can hide this defect.

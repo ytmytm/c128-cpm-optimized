@@ -52,6 +52,9 @@ with tempfile.TemporaryDirectory() as tmp:
             data = data.replace(b'NDIRRECN = 00', b'NDIRRECN = 01')
             data = data.replace(b'NDTARECN = 00', b'NDTARECN = 01')
         (drive / src.name).write_bytes(data)
+    if port:
+        submit = drive / 'CZ.SUB'
+        submit.write_bytes(b'mac qtermirq $$pz-s\r\n' + submit.read_bytes())
     (drive / 'PROFILE.LIB').write_bytes((
         f"bank23 equ {int(profile == 'expanded')}\r\nacia equ {int(bool(port))}\r\n"
         f"tpa60 equ {int(tpa60)}\r\n"
@@ -152,6 +155,30 @@ with tempfile.TemporaryDirectory() as tmp:
                         or program[pos+3:pos+5] not in (b'\xed\x78', b'\xed\x79')):
                     sys.exit(f'Unexpected SwiftLink operand in {name} at {pos:#x}')
                 program[pos+2] = int(port, 16) >> 8
+            if name == 'QTERM.COM':
+                hexf = drive / 'QTERMIRQ.HEX'
+                hexf.write_bytes(hexf.read_bytes().split(b'\x1a')[0])
+                subprocess.run(['objcopy', '-I', 'ihex', '-O', 'binary', hexf,
+                                work / 'irq.bin'], check=True)
+                assembled = (work / 'irq.bin').read_bytes()
+                slot = int.from_bytes(assembled[:2], 'little')
+                hook = assembled[2:]
+                assert slot == 0xfdba and slot+64 <= 0xfdfd
+                assert len(hook) <= 64
+                assert program[0x300:0x300+len(hook)] == bytes(len(hook))
+                assert program[0x1bb:0x1bf] == bytes.fromhex('11 01 01 19')
+                program[0x1bb:0x1bf] = b'\x21'+slot.to_bytes(2, 'little')+b'\x00'
+                assert hook.count(b'\x21\x00\x00') == 1 and hook[-3:] == b'\xc3\x00\x00'
+                for pos, original, replacement in (
+                    (0x199, 0xfed3, (-261) & 0xffff),
+                    (0x1ac, 0x02f9, 0x400 + hook.index(b'\x21\x00\x00') + 1),
+                    (0x1b5, 0x0311, 0x400 + len(hook) - 2),
+                    (0x1c2, 0x02eb, 0x400),
+                    (0x1c5, 0x0028, len(hook)),
+                ):
+                    assert int.from_bytes(program[pos:pos+2], 'little') == original
+                    program[pos:pos+2] = replacement.to_bytes(2, 'little')
+                program[0x300:0x300+len(hook)] = hook
             (work / name).write_bytes(program)
             files.append(work / name)
     for name in remove:

@@ -61,6 +61,7 @@ help:
 	@echo 'make test-startup-z64k Z64K_JAR=path  Check startup in Z64K with the private ROM and Servant'
 	@echo 'make test-servant Test both private ROM halves with Servant 4.85, menu/BASIC boot on 8/10'
 	@echo 'make test-georam Check automatic format and persistence across cold starts'
+	@echo 'make test-qterm-irq ACIA=y ACIA_ADDR=de00|df00|d700  Verify QTERM receive banking'
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
 	@echo 'make test-reu  Verify eight REU geometries and high-address file writes'
 	@echo 'make test-multio Verify drive selection and time single and grouped REU writes'
@@ -174,3 +175,7 @@ benchmark-1541-write: $(selected:.d71=.d64)
 .PHONY: test-keyfig
 test-keyfig: $(selected)
 	python3 -B tests/experiments/z80-bios/keyfig.py $<
+
+.PHONY: test-qterm-irq
+test-qterm-irq: $(selected)
+	python3 -B tests/qterm_irq.py $<

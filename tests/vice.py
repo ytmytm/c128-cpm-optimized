@@ -52,7 +52,8 @@ def test(image, profile, work, kib=12, benchmark=False):
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
     addr = os.getenv('PROFILE_SUFFIX', '').removeprefix('-tpa60').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
-    reu = profile == 'expanded' and not benchmark and addr != 'df00' and not image.stem.removesuffix('-zccp').endswith('-geo')
+    geo_active = not benchmark and image.stem.removesuffix('-zccp').endswith('-geo')
+    reu = profile == 'expanded' and not benchmark and addr != 'df00' and not geo_active
     test_ram_drives = full_banks and not benchmark
     serial = bool(addr) and not benchmark
     if serial:
@@ -60,13 +61,19 @@ def test(image, profile, work, kib=12, benchmark=False):
         commands += ['initacia off', 'initacia', 'qterm echo.cht',
                      'device 6551[9600]', 'device auxout:=6551', 'device auxin:=6551', 'serial']
         # Failure leaves QTERM in terminal mode. Only a matching reply executes !Q.
-        (work / 'ECHO.CHT').write_bytes(b'-Q-Q-30-1-2-0-\r\n!Q\r\n\x1a')
-        (work / 'SERIAL.COM').write_bytes(bytes.fromhex(
-            '1e 5a 0e 04 cd 05 00 0e 03 cd 05 00 fe 5a 20 fe '
-            '21 07 5f 36 c9 cd 07 5f c3 00 00'))
+        (work / 'ECHO.CHT').write_bytes(b''.join(
+            f'-{chr(byte)}-{chr(byte)}-30-1-{i+2}-0-\r\n'.encode()
+            for i, byte in enumerate(b'QTERM6551')) + b'!Q\r\n\x1a')
+        (guest / 'SERIAL.ASM').write_bytes((root/'tests/SERIAL.ASM').read_bytes().replace(b'\n', b'\r\n')+b'\x1a')
+        run([root/'build/RunCPM'], cwd=work, input=b'mac serial $pz-s\nexit\n',
+            stdout=subprocess.DEVNULL, timeout=15)
+        assert not re.search(rb'(?m)^[A-Z?](?: +\t|[0-9A-F]{4}[ \t])', (guest/'SERIAL.PRN').read_bytes())
+        serial_hex = guest/'SERIAL.HEX'
+        serial_hex.write_bytes(serial_hex.read_bytes().split(b'\x1a')[0])
+        run(['objcopy', '-I', 'ihex', '-O', 'binary', serial_hex, work/'SERIAL.COM'])
     if test_ram_drives:
         commands += ['pip n:check.bin=a:help.hlp[or]']
-        if reu:
+        if reu or geo_active:
             commands += ['pip m:check.bin=a:timing.bin[o]', 'pip b:small.bin=m:check.bin[o]']
         commands += ['pip b:large.bin=n:check.bin[or]']
     d81 = os.getenv('TEST_D81') if profile == '1581' else None
@@ -108,6 +115,8 @@ def test(image, profile, work, kib=12, benchmark=False):
     data = work / 'data.d71'
     args += ['-c128fullbanks' if full_banks else '+c128fullbanks']
     args += ['-reu', '-reusize', '512'] if reu else ['+reu']
+    if geo_active:
+        args += ['-georam', '-georamsize', '512']
     if test_ram_drives:
         run([root / 'build/ctools/cformat', '-2', data], capture_output=True)
         args += ['-drive9type', '1571', '-drive9truedrive', '-9', data]
@@ -124,11 +133,13 @@ def test(image, profile, work, kib=12, benchmark=False):
         monitor += [f'break {marker:04x}',
                     'g', f'delete {number}' if check_irq else 'delete', 'stopwatch', 'stopwatch reset']
     if serial:
-        monitor += ['break 5f07', 'g', f'delete {first + 6}']
+        monitor += ['break 5f09', 'break 5f07', 'g', 'r',
+                    'bsave "serial-byte" 0 5f08 5f08',
+                    f'delete {first + 6}', f'delete {first + 7}']
     if reu:
         # Arm after the timed workload, before the PIP round trip through M:.
         monitor += ['watch store df01 if (@io:$d030 & $01) == $01',
-                    f'command {first + 6 + int(serial)} "quit"']
+                    f'command {first + 6 + 2 * int(serial)} "quit"']
     monitor += ['break 1234', 'g', 'r', 'bank vdc', 'bsave "screen.bin" 0 0000 07cf', 'detach 8', 'quit']
     (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
     args += ['-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname', 'test.log',
@@ -155,8 +166,9 @@ def test(image, profile, work, kib=12, benchmark=False):
         raise ValueError('IEC printer output mismatch')
     if serial:
         if not re.search(r'\.C:5f07 +C9 +RET', log, re.I):
-            raise ValueError('ACIA loopback did not return the transmitted byte')
-        if (work / 'serial.bin').read_bytes() != b'QZ':
+            raise ValueError('ACIA loopback returned byte '+(work/'serial-byte').read_bytes().hex())
+        assert (work/'serial-byte').read_bytes() == b'Z', ('Unexpected BDOS AUX byte', (work/'serial-byte').read_bytes().hex())
+        if (work / 'serial.bin').read_bytes() != b'QTERM6551Z':
             raise ValueError('Expected QTERM and BDOS bytes on the SwiftLink wire')
         print('Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.')
     if d81:
@@ -170,13 +182,13 @@ def test(image, profile, work, kib=12, benchmark=False):
         print('1581 wrote and read back 12 KiB.')
     if test_ram_drives:
         copies = [('large.bin', work / 'help.hlp')]
-        if reu:
+        if reu or geo_active:
             copies.append(('small.bin', work / 'TIMING.BIN'))
         for output, expected in copies:
             run([ctools, data, 'g', output], cwd=work, capture_output=True)
             if (work / output).read_bytes() != expected.read_bytes():
                 raise ValueError(f'RAM disk data mismatch in {output}')
-        print('Verified both banks of N:' + (' and a distinct file on M:.' if reu else ' with the REU disabled.'))
+        print('Verified both banks of N:' + (' and a distinct file on M:.' if reu or geo_active else ' with the REU disabled.'))
 
 
 if __name__ == '__main__':
