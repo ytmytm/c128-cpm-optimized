@@ -1,0 +1,160 @@
+--- a/bios/CXRAM23D.ASM
++++ b/bios/CXRAM23D.ASM
+@@ -12,7 +12,7 @@
+ 
+ 	public	RM23dsk
+ 
+-	extrn	?fun65
++	extrn	?di$int
+ 	extrn	?dkmov
+ 
+ ;
+@@ -78,42 +78,108 @@
+ ;
+ 	dseg
+ 
++; All physical N: sectors use forward byte order in this prototype.
++	cseg
++RM23$native:
++	sta	native$direction
++; Match the existing disk backend: wait for UART, then return with EI.
++	call	?di$int
++	sspd	native$sp+1
++	lxi	sp,bobo$stack
++	lda	force$map
++	push	psw
++	sta	io$0
++	lxi	b,page$1$l
++	inp	e
++	inr	c
++	inp	d
++	push	d
++	lda	@trk+1
++	ori	2
++	outp	a
++	dcr	c
++	lda	@trk
++	outp	a
++	sta	bank$1
++native$copy:
++	lxi	d,100h
++	lda	native$direction
++	ora	a
++	jrnz	native$write
++	xchg
++native$write:
++	lxi	b,256
++	ldir
++	sta	io$0
++	pop	d
++	lxi	b,page$1$h
++	outp	d
++	dcr	c
++	outp	e
++	pop	psw
++	sta	force$map
++	xra	a
++native$sp:
++	lxi	sp,0
++	ei
++	ret
++native$direction:	db	0
++	dseg
+ RM23$write:
+-	mvi	d,VIC$RM23$wr
+-	lda	@dbnk		; get disk bank
+-	ana	a
++	call	native$dma
++	rc
++	jrnz	native$stage$write
++	mvi	a,1
++	jmp	RM23$native
++native$stage$write:
+ 	lhld	@dma
+-	jrz	RM23$do$rd$wr
+-	call	?dkmov+3	; A<>0 transfers data from local$DMA to buffer
+-	mvi	d,VIC$RM23$wr
+-	jr	RM23$do$rd$wr$buf
+-;
+-;
+-;
++	mvi	a,1
++	call	?dkmov+3
++	lxi	h,@buffer
++	mvi	e,0
++	mvi	a,1
++	jmp	RM23$native
+ RM23$read:
+-	mvi	d,VIC$RM23$rd
+-	lda	@dbnk		; get disk bank
+-	ana	a		; is it bank zero
++	call	native$dma
++	rc
++	jrnz	native$stage$read
++	xra	a
++	jmp	RM23$native
++native$stage$read:
++	lxi	h,@buffer
++	mvi	e,0
++	xra	a
++	call	RM23$native
+ 	lhld	@dma
+-	jrz	RM23$do$rd$wr	; yes, go read it
+-
+-	call	RM23$do$rd$wr$buf	; no,  transfer through buffer
++	xra	a
++	call	?dkmov+3
++	xra	a
++	ret
++native$dma:
+ 	lhld	@dma
+-	call	?dkmov+3	; A=0 transfers data from buffer to local$DMA
+-	xra	a
+-	ret
+-;
+-;
+-;
+-RM23$do$rd$wr$buf:
+-	lxi	h,@buffer
+-RM23$do$rd$wr:
+-	shld	vic$count	; bank 0 DMA address
+-	lhld	@trk
+-	shld	vic$trk		; low byte = page, high byte selects bank
+-	mov	a,d		; get rd/wr command
+-	call	?fun65
+-	xra	a		; set no errors
++	mov	a,h
++	cpi	0feh
++	jrc	native$range
++	jrnz	native$bad
++	mov	a,l
++	ora	a
++	jrnz	native$bad
++native$range:
++	lda	@dbnk
++	ora	a
++	jrz	native$low
++	mov	e,a
++	mov	a,h
++	cpi	2
++	jrc	native$low
++	xra	a
++	ret
++native$low:
++	ori	1
++	ret
++native$bad:
++	mvi	a,1
++	stc
+ 	ret
+ 
+ 	page
+@@ -180,7 +246,7 @@
+ ; CP/M directory label (user byte 20h followed by the 8.3 name).
+ ;
+ dir$label:	;123456789012  3 4 5 6
+-	db	    ' BANKS23 RAM',1,0,0,0
++	db	    ' BANKS23 Z80',1,0,0,0
+ 	dw	0,0,0,0
+ 	dw	date$hex,0
+ 	dw	date$hex,0

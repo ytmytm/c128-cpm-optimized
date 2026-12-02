@@ -430,25 +430,22 @@ as well as its IRQ work. The research patch does not implement that complete
 configuration. Software-serial traffic remains a separate required workload
 for any compatible idle shortcut.
 
-### Work still requiring a driver prototype
+### Larger runtime designs
 
-The series above evaluates concrete small changes and boot-file packing.
-The following larger designs still lack matched end-to-end prototype timings.
-Keep their status open when choosing the next implementation.
+The later runtime experiments below now cover native RAM drivers, MULTIO
+and REU-assisted MOVE. Keep the remaining designs separate from those
+measured implementations.
 
-- **N:/GeoRAM MULTIO and larger records.** Associate announced groups with
-  drive and DMA bank, then measure cancellation, interrupt latency and buffer
-  costs. A longer 8502 stay also delays servicing unsolicited serial input.
-- **Native Z80 N: transfers.** Existing N: sectors store bytes in reverse
-  physical order because the 8502 uses PHA/PLA. A native forward LDIR kernel
-  changes that representation. Include reversal or a volume migration scheme
-  in the full-path comparison. The bare RAM kernel test leaves that work out.
+- **N:/GeoRAM MULTIO and native transfers.** Independent and combined
+  prototypes are described in [the runtime results](#native-ram-driver-and-reserved-reu-experiments).
+  Larger physical records remain unimplemented; keep allocation block size
+  fixed if that separate experiment is revisited.
 - **Cached disk dispatch/geometry.** The current public drive table can be
   modified by utilities. Resolve invalidation before caching pointers or
   geometry; the trace's entry counts alone give no cycle saving.
-- **Floppy read-ahead and REU-assisted MOVE.** Both require explicit memory
-  ownership and comparison against the cache space they consume. The cache
-  cliff measured above makes that tradeoff material.
+- **Floppy read-ahead.** This still needs explicit cache ownership and a
+  comparison against existing buffer space. REU-assisted MOVE now has its
+  own reserved bank and measured prototype below.
 - **Active software serial.** Measure maximum interrupt delay and received
   byte integrity with I/O. The keyboard-only experiment provides an opt-in
   bound and does not establish a safe compatible idle fast path.
@@ -474,8 +471,11 @@ current table, edits one definition, installs it, reads it back and verifies
 it, then restores and compares all 1,024 bytes. CONF FEEL=1, REPEAT=3 and
 BAUD=75 execute before the guest. The baseline and both CONST profiles pass.
 The ordinary profile regression and console benchmark are repeated with CONST.
-The tested paths need no utility binary patch. Interactive editing and the
-KEYFIG save-to-CPM+.SYS path remain required checks before integration.
+The tested paths need no utility binary patch. The guest also calls KEYFIG's original random-record disk routines at 13D0
+and 13D5, edits the system-file table, reads it back and restores it. The
+host verifies that the complete CPM+.SYS file is byte-identical afterwards.
+Both baseline profiles and both CONST profiles pass this extended test.
+Interactive menu editing has not been automated.
 Reproduce with `make test-keyfig` and `make test-keyfig BANK23=y` on the
 selected source variant.
 
@@ -516,15 +516,200 @@ current allocation sizes, the candidate DSM values are as follows.
 128/256 KiB REUs retain their existing layouts and software MOVE. Verify M:
 near its new upper limit, preserve it across repeated MOVE operations and
 measure the full dispatch/8502-at-1-MHz/DMA path before selecting a threshold.
-These geometry values describe a design constraint; this scratch reservation
-has not yet been implemented.
+The independent `reu-move.patch` prototype implements this reservation;
+its measurements and compatibility limits are recorded below.
+
+## Native RAM-driver and reserved REU experiments
+
+These are independent research patches, not yet enabled in shipped images.
+Measurements below use VICE 3.8 r44935, the original C128 ROM, 80-column
+mode and a 1571 boot disk. Counts are emulated cycles. These incremental
+comparisons use this branch's existing BIOS, not official Commodore CP/M;
+they must not become stock-system release headline speedups.
+
+### N: forward layout and hybrid backend
+
+The all-Z80 prototype uses LDIR through the MMU page-1 window. That window
+must run with bank 1 selected. Bank-0 DMA consequently needs staging in
+common RAM. The complete driver loses more than the bare LDIR kernel gains.
+
+| N: workload | Existing PHA/PLA driver | All Z80 | Hybrid |
+| --- | ---: | ---: | ---: |
+| 64 sector write/read pairs, bank-0 DMA | 533,819 | 1,030,252 | 488,757 |
+| Same pairs, bank-1 DMA | 941,166 | 630,824 | 631,728 |
+| BDOS sequential 20 KiB, first open | 1,916,508 | 2,187,364 | 1,875,584 |
+| BDOS sequential 20 KiB, reopened | 1,918,158 | 2,193,709 | 1,880,034 |
+
+`n-hybrid.patch` keeps 8502 transfers for bank-0 buffers and uses native Z80
+for bank-1 buffers. Both backends use forward physical byte order. The new
+` BANKS23 FWD` signature forces reinitialization of the old reverse-order
+volume. Initialization and fallback accesses use the same representation. Native
+requests wait for the software UART before masking interrupts and return
+with EI, matching the existing disk backend. They do not sample IFF2 with
+LD A,I.
+The N: full-volume guest verifies returned data and physical bytes through
+bank 3 page FF. Both hardware profiles, the no-REU profile, MOVE/MULTIO and
+expanded interrupt tests pass. Rejecting DMA through FF00 is a required
+boundary regression; a successful ordinary file copy cannot establish that.
+
+The hybrid reduces these direct-driver workloads by 8.4% and 32.9%, but the
+ordinary BDOS sequential workload by only about 2%. The all-Z80 version is
+retained as a rejected performance comparison. The native helper is omitted
+with `TPA60=y`; both DMA banks then use the forward-layout 8502 backend.
+This preserves the common-code budget required for an actual 60 KiB TPA.
+
+### GeoRAM native MULTIO and hybrid backend
+
+| GeoRAM workload | Existing staging | All Z80 + MULTIO | Hybrid |
+| --- | ---: | ---: | ---: |
+| 64 sector write/read pairs, bank-0 DMA | 935,193 | 672,882 | 548,092 |
+| Same pairs, bank-1 DMA | 934,731 | 673,394 | 673,530 |
+| BDOS sequential 20 KiB, first open | 2,146,786 | 1,959,249 | 1,904,394 |
+| BDOS sequential 20 KiB, reopened | 2,145,874 | 1,965,095 | 1,912,247 |
+
+The hybrid uses the direct 8502 bank-0 path and the native INI/OUTI bank-1
+engine. Native grouped transfers consume the announced MULTIO count and
+skip the remaining BIOS callbacks, following the REU driver's contract.
+Unsupported address ranges fall back to single-record staging. The port
+loop leaves interrupts enabled; it does not remap stack page 1. Physical
+records, allocation blocks and persistent volume representation are unchanged.
+With `TPA60=y`, the native MULTIO engine is omitted and the direct 8502
+bank-0 optimization remains, with staging for bank-1 DMA.
+
+Both prototypes pass normal profile tests, the explicit GeoRAM MULTIO
+regression and persistent-volume tests at 512 KiB, 1, 2 and 4 MiB. The native
+engine reduces a 16 KiB grouped direct-BIOS write from 711,743 to 555,140
+cycles. The stronger grouped-read guest uses distinct page patterns and
+verifies both 16 KiB and 4 KiB groups. Its matched results are as follows.
+
+| Grouped 20 KiB BDOS read | Existing driver | Hybrid |
+| --- | ---: | ---: |
+| GeoRAM, first open | 1,272,051 | 1,101,592 |
+| GeoRAM, reopened | 1,279,793 | 1,107,613 |
+| N:, first open | 1,316,937 | 1,098,205 |
+| N:, reopened | 1,325,746 | 1,104,617 |
+
+These runs reduce cycles by about 13.4% for GeoRAM and 16.6% for N:.
+They supersede the earlier grouped-read fixture whose identical pages could
+hide sector-order errors. Do not mix timings from the two verification loops.
+
+
+Combined GeoRAM + D700 ACIA testing exposed an independent QTERM defect.
+Under SUBMIT its ring was allocated at DFDC, below common RAM, while its IRQ
+hook was at E0DE. The captured CPU still had interrupts enabled. The original
+hook could consume the ACIA byte in an interrupt under bank 0 and update a
+different ring from the one read by QTERM. In the expanded configuration the
+hook itself moved to DFD1, making instruction fetch depend on the interrupted
+bank. VICE eventually crashed in its undocumented DD CB opcode handler after
+execution reached invalid guest code; that host crash is not a successful test.
+
+The local QTERM patch explicitly selects bank 1 for ring access, preserving
+AF/BC/DE/HL and the interrupted MMU mapping. The previously unused FDBA–FDF9 parameter-area gap holds a 64-byte common
+code slot. The builder asserts its fixed address and bound below the FDFD
+interrupt vector, and patches the original initialization's copy destination.
+The same-port QTERM binary therefore uses the same slot across hardware and
+TPA profiles, without growing the resident BIOS code allocation. The dynamic transient allocation now holds
+only the BDOS jump and ring. `make test-qterm-irq ACIA=y` forces a DF00 queue
+and calls the actual shipped hook from both banks with I/O visible and hidden,
+checking bytes, registers, mapping and DI. The unmodified original hook fails
+the same banked-ring test. Combined end-to-end profile tests supplement that regression.
+The ordinary QTERM regression performs nine acknowledged one-character
+exchanges spelling QTERM6551, followed by a distinct Z through BDOS AUX.
+An unpaced nine-byte SEND/EXPECT echo did not complete under the VICE pipe
+loopback with either the original or the fixed QTERM on the same FastCPM
+system disk. Reproduce that separate open finding with
+`make research-qterm-burst`; it is a probe, not a passing acceptance test.
+The acknowledged exchanges establish functional compatibility, not maximum
+continuous receive throughput or a QTERM file-transfer benchmark.
+
+
+### REU-assisted interbank MOVE
+
+`reu-move.patch` reserves the final 64 KiB of a newly initialized REU of at
+least 512 KiB. It labels that layout ` C128MOVE  ` plus the capacity digit.
+Recognized historical labels retain their full M: geometry and disable this
+optimization, avoiding silent loss of existing files in the former last bank.
+128/256 KiB REUs retain their original layouts and software MOVE.
+
+Only interbank copies entered with interrupts enabled, at least 128 bytes
+long, and fully within ordinary 1400–CFFF memory use the reserved bank.
+Initialization selects the EI branch once: machines without a reserved bank
+keep the original software branch and incur no per-MOVE ownership check.
+Other requests retain the existing software path. CPU-to-REU and REU-to-CPU
+DMA use the existing 8502 handoff and explicitly select 1 MHz. Public disk
+request fields and pending MULTIO bookkeeping are not reused as scratch.
+The REU register setup stays in bank-0 banked code, including with I/O visible;
+it does not consume scarce resident code space in the 60 KiB layout.
+
+| MOVE workload | Existing | Reserved REU |
+| --- | ---: | ---: |
+| 512 bytes, bank 1 to 0 | 11,873 | 2,928 |
+| 512 bytes, bank 0 to 1 | 12,159 | 2,927 |
+| 64 unaligned 128-byte transfers under EI | 217,230 | 127,417 |
+| 512-byte unaligned write under DI | 6,927 | 6,927 |
+| 512-byte unaligned read under DI | 6,908 | 6,908 |
+
+Both profile MULTIO guests verify data, interrupt state and the reserved
+bank independently of M:. Normal profile tests, workload benchmarks and the
+interrupt/CPU-return regression pass. The REU geometry suite passes all eight
+capacities, checks the mounted DPB, reads a file after a fresh boot and writes
+near the new M: upper limit. The historical 512 KiB label is also mounted with a patterned final 64 KiB.
+Eligible EI moves leave that entire tail intact, the mounted DPB retains its
+full size, and file readback and a high-address write pass.
+
+## Combined runtime measurements
+
+`make research-combined` applies CONST, AUXIST, hybrid N:, hybrid GeoRAM
+and reserved-REU MOVE together. It checks both hardware profiles, all three
+ACIA addresses, actual GeoRAM plus D700 hardware, both 60 KiB configurations,
+KEYFIG current/system tables, interrupt state, MULTIO, all REU geometries and
+legacy ownership, and full N: capacity. It restores baseline sources and
+rebuilds each image family it touched, including after a failure. The final
+combined run passed this entire matrix. Raw logs are in `build/research-series`;
+the runner records input hashes and retains the linked build logs before
+restoring baseline images.
+
+The 60 KiB variants retain the forward N: layout and direct bank-0 GeoRAM
+backend, while omitting the native common-code engines. With all selected
+patches and ACIA, CODE SIZE is 05FB: five resident bytes remain below the
+0600 limit. The generation guard and the guest's TPA boundary check must both
+pass; accepting a smaller TPA silently would not satisfy `TPA60=y`.
+
+The no-REU standard benchmark gives the following 20 KiB results against the
+original branch baseline. These are incremental comparisons, not official
+Commodore CP/M speedups.
+
+| Workload, standard profile | Baseline | Combined |
+| --- | ---: | ---: |
+| 1,024 console characters | 2,011,342 | 1,858,763 |
+| Following first file read | 10,122,545 | 10,275,111 |
+| Console plus that first read | 12,133,887 | 12,133,874 |
+| Reopened file read | 1,687,533 | 1,687,570 |
+
+The console gains about 7.6%. Its earlier completion changes the starting
+phase of the following rotating-disk operation: the two cold segments sum
+to essentially the same time. The individual first-read figure cannot
+establish an I/O regression or speedup independently of that phase. The
+reopened read agrees within 37 cycles. Selecting the REU branch at mount
+time avoids the roughly 43-cycle per-MOVE penalty of the first prototype
+on machines without scratch ownership.
+
+The promising implementation choices are CONST, the guarded AUXIST shortcut,
+the hybrid RAM backends and reserved-REU MOVE. The all-Z80 N: backend loses
+on normal applications and stays a comparison. The keyboard-only IRQ remains
+a separate configuration design because it must also stop advertising the
+software serial device. Other small prototypes retain their individual
+measurements above. The default disk sources include the QTERM correctness
+fix; performance prototypes remain explicit research patches for review.
 
 ## Reproduction
 
 The series supports `baseline`, `baseline-geo`, `const`, `ldi`, `geo-direct`,
 `geo-cache20`, `sector-ldi`, `gcr`, `directory`, `printer`, `adm31`,
-`baseline-acia`, `acia`, `uart-off` and the explicitly selected failed
-`slow` experiment. Patches are applied one at a time. The `uart-off`
+`baseline-acia`, `acia`, `uart-off`, `geo-native`, `geo-hybrid`, `n-hybrid`,
+`reu-move` and the explicitly selected failed
+`slow` experiment. The slower `n-native` comparison is opt-in. Patches are
+applied one at a time. The `uart-off`
 experiment disables software serial operation while retaining keyboard IRQ
 work. Evaluate it as a possible keyboard/ACIA configuration.
 
@@ -542,10 +727,23 @@ make trace-bios-paths
 make benchmark-bios-paths GEORAM=y PATH_MODE=0
 make benchmark-bios-paths GEORAM=y PATH_MODE=1
 make benchmark-bios-paths GEORAM=y PATH_MODE=app
+make benchmark-bios-paths GEORAM=y PATH_MODE=multiapp
+make benchmark-bios-paths BANK23=y PATH_MODE=n0
+make benchmark-bios-paths BANK23=y PATH_MODE=n1
+make benchmark-bios-paths BANK23=y PATH_MODE=napp
+make benchmark-bios-paths BANK23=y PATH_MODE=nmultiapp
+
+make research-series EXPERIMENTS="n-hybrid reu-move geo-hybrid acia"
+make research-combined
 ```
 
 For `const-empty.patch`, run `make benchmark`, both standard/expanded CONST
 guests, and `make test`. For `geo-direct.patch`, run both DMA-bank guests, the
 BDOS app guest, `make benchmark GEORAM=y` and `make test-georam`. For
 `geo-cache20.patch`, compare `make benchmark GEORAM=y` and run
-`make test GEORAM=y`. The patches have not been tested together.
+`make test GEORAM=y`. The five selected runtime patches have a separate
+combined runner; the other prototypes remain independent experiments.
+
+The grouped 20 KiB guest uses a different XOR pattern for each 256-byte
+page and verifies every byte in both groups. This checks sector order as
+well as the 16 KiB plus 4 KiB MULTIO boundary.

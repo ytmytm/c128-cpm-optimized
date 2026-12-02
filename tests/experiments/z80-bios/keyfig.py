@@ -15,6 +15,9 @@ with tempfile.TemporaryDirectory() as temp:
     work = Path(temp)
     tool = root/'build/ctools/ctools'
     subprocess.run([tool, image, 'g', 'keyfig.com'], cwd=work, capture_output=True, check=True)
+    subprocess.run([tool, image, 'g', 'cpm+.sys'], cwd=work, capture_output=True, check=True)
+    original_system = (work/'cpm+.sys').read_bytes()
+    (work/'cpm+.sys').unlink()
     program = work/'keyfig.com'
     data = program.read_bytes()
     assert hashlib.sha256(data).hexdigest() == (
@@ -41,5 +44,7 @@ with tempfile.TemporaryDirectory() as temp:
     boot(work,image,8,'d71',['conf feel=1','conf repeat=3','conf baud=75'],monitor=monitor)
     assert 'Stop on  exec 5f03' in (work/'monitor').read_text()
     assert (work/'verdict').read_bytes() == b'\x5a'
-    print(image.stem, 'CONF commands completed; KEYFIG imported, edited, installed and restored 1024-byte current keyboard table.')
+    subprocess.run([tool, work/'boot.d71', 'g', 'cpm+.sys'], cwd=work, capture_output=True, check=True)
+    assert (work/'cpm+.sys').read_bytes() == original_system
+    print(image.stem, 'CONF commands completed; KEYFIG imported, edited, installed and restored current and on-disk keyboard tables; complete CPM+.SYS restored byte-for-byte.')
     print('KEYFIG SHA256',hashlib.sha256(data).hexdigest())

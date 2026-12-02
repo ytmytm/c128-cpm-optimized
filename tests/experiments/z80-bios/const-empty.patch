@@ -28,16 +28,17 @@
  
 --- a/bios/CXEQU.LIB
 +++ b/bios/CXEQU.LIB
-@@ -191,6 +191,8 @@
+@@ -191,7 +191,8 @@
  space	RxD$buf$get,1
  space	RxD$buffer,RxD$buf$size
  space	tick$vol,1
+-space	const$spare,3		; optional common keyboard status
 +space	key$buf,1
 +space	msgptr,2
- 
- INT$vector	equ	0FDFDh		;; contains a JMP int$handler
- 					; (in common)
-@@ -236,7 +238,7 @@
+ ; Fixed common code slot for the SwiftLink QTERM IRQ hook.
+ ; tools/build.py asserts FDBA and the bound below INT$vector.
+ space	qterm$irq,64
+@@ -240,7 +241,7 @@
  ;===> CXIO parameters
  ;	int$count not used by releases past 10 Oct 85
  space	int$count,1		; one added every 1/60th sec
@@ -46,7 +47,7 @@
  ;
  ;===> CXKEYS parameters
  space	key$down$tbl,11*2	; not used any more (int code)
-@@ -244,7 +246,7 @@
+@@ -248,7 +249,7 @@
  ; control$keys	equ	key$down$tbl+11*2 ; byte, not used any more (int code)
  
  space	commodore$mode,1

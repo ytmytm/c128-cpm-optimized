@@ -48,10 +48,12 @@ help:
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
 	@echo 'make test     Exercise the images under VICE x128'
 	@echo 'make benchmark Compare FastCPM and both profiles (KIB=1..31, default 20)'
-	@echo 'make benchmark-bios-paths PATH_MODE=const|idle|0|1|app|acia  Research BIOS paths (0/1/app require GEORAM=y)'
+	@echo 'make benchmark-bios-paths PATH_MODE=const|idle|acia|0|1|app|multiapp|n0|n1|napp|nmultiapp  Research paths (GeoRAM: GEORAM=y; N: BANK23=y)'
 	@echo 'make benchmark-boot-placement BANK23=y|n  Compare startup file placement on scratch D71s'
 	@echo 'make benchmark-1541-write BANK23=y|n  Time and verify a scratch D64 PIP copy'
-	@echo 'make test-keyfig BANK23=y|n  Check CONF and KEYFIG current-table import/export'
+	@echo 'make test-keyfig BANK23=y|n  Check CONF and KEYFIG current/system-file keyboard tables'
+	@echo 'make research-qterm-burst Compare original/fixed QTERM unpaced echo on a FastCPM reference disk'
+	@echo 'make research-combined Test the selected runtime prototypes together and restore sources/images'
 	@echo 'make research-series EXPERIMENTS="baseline const ldi gcr directory printer"  Test independent prototypes with raw logs'
 	@echo 'make trace-bios-paths Count BIOS calls and CPU handoffs during PIP through N: and M:'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
@@ -64,7 +66,7 @@ help:
 	@echo 'make test-qterm-irq ACIA=y ACIA_ADDR=de00|df00|d700  Verify QTERM receive banking'
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
 	@echo 'make test-reu  Verify eight REU geometries and high-address file writes'
-	@echo 'make test-multio Verify drive selection and time single and grouped REU writes'
+	@echo 'make test-multio GEORAM=y|n BANK23=y|n Verify MOVE and grouped RAM-disk writes'
 	@echo 'make test-bank23-full Fill N: from D71, verify disk-full and physical RAM/readback (REU off)'
 	@echo 'make benchmark-mw MW_DIR=path Run the standalone BMARK and IOMARK programs'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
@@ -119,8 +121,8 @@ benchmark-ram: build/expanded.d71
 	python3 -B tests/ramtime.py
 
 .PHONY: test-multio
-test-multio: build/standard.d71
-	python3 -B tests/multio.py
+test-multio: $(selected)
+	python3 -B tests/multio.py $< $(if $(filter y,$(GEORAM)),--georam)
 
 .PHONY: test-bank23-full
 test-bank23-full: $(expanded_disk)
@@ -129,6 +131,7 @@ test-bank23-full: $(expanded_disk)
 .PHONY: test-reu
 test-reu: build/standard.d71
 	@set -e; for kib in 128 256 512 1024 2048 4096 8192 16384; do python3 -B tests/reu.py $$kib; done
+	python3 -B tests/reu.py 512 --legacy
 
 .PHONY: test-interrupts
 test-interrupts: $(selected)
@@ -179,3 +182,11 @@ test-keyfig: $(selected)
 .PHONY: test-qterm-irq
 test-qterm-irq: $(selected)
 	python3 -B tests/qterm_irq.py $<
+
+.PHONY: research-combined
+research-combined:
+	python3 -B tests/experiments/z80-bios/combined.py
+
+.PHONY: research-qterm-burst
+research-qterm-burst: build/standard-de00.d71
+	python3 -B tests/experiments/z80-bios/qterm-burst.py

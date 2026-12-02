@@ -1,0 +1,262 @@
+--- a/bios/CXGEO.ASM
++++ b/bios/CXGEO.ASM
+@@ -1,6 +1,7 @@
+ 	title	'Battery-backed GeoRAM on M:'
+ 	maclib	cpm3
+ 	maclib	z80
++	maclib	profile
+ 	maclib	cxequ
+ 	public	RMdsk
+ 	extrn	@dtbl,?dkmov,?fun65
+@@ -187,19 +188,220 @@
+ keyend:
+ bigkey:	db	'C128CPM-GEOEXT',1
+ 
+-write:	lhld	@dma
++	if	tpa60
++write:	jmp	legacy$write
++read:	jmp	legacy$read
++	else
++; MULTIO uses the same negative remainder convention as the REU driver.
++write:
++	mvi	a,1
++	jr	request
++read:
++	xra	a
++request:
++	sta	geo$direction
++	lda	@cnt
++	ora	a
++	jp	first
++	inr	a
++	sta	@cnt
++	xra	a
++	ret
++first:
++	mov	e,a
++	lda	@dbnk
++	ora	a
++	jz	buffered
++	mov	a,e
++	ora	a
++	jnz	length
++	inr	a
++length:
++	mov	e,a
++	call	direct$range
++	jnz	buffered
++	mov	a,e
++	sta	geo$remaining
++	mvi	a,1
++	sub	e
++	sta	@cnt
++	lhld	@trk
++	shld	geo$track
++	jmp	geo$native
++buffered:
++	xra	a
++	sta	@cnt
++	lda	geo$direction
++	ora	a
++	jz	legacy$read
++	jmp	legacy$write
++; Each announced page adds 256 bytes. Exclude low-page and I/O buffers.
++direct$range:
++	lhld	@dma
++	mov	a,h
++	cpi	2
++	jc	native$staged
++	add	e
++	jc	native$staged
++	mov	d,a
++	mov	a,h
++	cpi	0d0h
++	jc	low$range
++	cpi	0e0h
++	jc	native$staged
++	mov	a,d
++	cpi	0ffh
++	jc	native$direct
++	jnz	native$staged
++	jr	aligned$end
++low$range:
++	mov	a,d
++	cpi	0d0h
++	jc	native$direct
++	jnz	native$staged
++aligned$end:
++	mov	a,l
++	ora	a
++	rz
++native$staged:
++	ori	1
++	ret
++native$direct:
++	xra	a
++	ret
++	cseg
++geo$native:
++	sspd	geo$sp+1
++	di
++	lxi	sp,bobo$stack
++	lda	force$map
++	push	psw
++	sta	io$1
++geo$mapped:
++	lhld	@dma
++	ei
++geo$page:
++	push	h
++	lhld	geo$track
++	mov	a,l
++	ani	63
++	lxi	b,0dffeh
++	outp	a
++	mov	a,l
++	rlc
++	rlc
++	ani	3
++	mov	d,a
++	mov	a,h
++	add	a
++	add	a
++	ora	d
++	inr	c
++	outp	a
++	inx	h
++	shld	geo$track
++	pop	h
++	lda	geo$direction
++	ora	a
++	jrz	geo$read
++	; OUTI decrements B before the port write, so bias DF to DE.
++	lxi	b,0df00h
++geo$write:
++	rept	4
++	outi
++	inr	b
++	inr	c
++	endm
++	jrnz	geo$write
++	jr	geo$next
++geo$read:
++	lxi	b,0de00h
++geo$input:
++	rept	4
++	ini
++	inr	b
++	inr	c
++	endm
++	jrnz	geo$input
++geo$next:
++	lda	geo$remaining
++	dcr	a
++	sta	geo$remaining
++	jrnz	geo$page
++	di
++	pop	psw
++	sta	force$map
++geo$sp:
++	lxi	sp,0
++	xra	a
++	ei
++	ret
++geo$track:	dw	0
++geo$remaining:	db	0
++geo$direction:	db	0
++	dseg
++	endif
++
++legacy$write:
++	call	dma0
++	jnz	writebuffer
++	shld	vic$count
++	mvi	a,19
++	call	transfer
++	xra	a
++	ret
++writebuffer:
++	lhld	@dma
+ 	mvi	a,1
+ 	call	?dkmov+3
++	lxi	h,@buffer
++	shld	vic$count
+ 	mvi	a,19
+ 	call	transfer
+ 	xra	a
+ 	ret
+-read:	mvi	a,18
++legacy$read:
++	call	dma0
++	jnz	readbuffer
++	shld	vic$count
++	mvi	a,18
++	call	transfer
++	xra	a
++	ret
++readbuffer:
++	lxi	h,@buffer
++	shld	vic$count
++	mvi	a,18
+ 	call	transfer
+ 	lhld	@dma
+ 	xra	a
+ 	call	?dkmov+3
+ 	xra	a
++	ret
++; Return Z only for a bank-zero buffer safely visible to the 8502 with I/O on.
++; Other mappings retain the established staging path.
++dma0:
++	lda	@dbnk
++	ora	a
++	rnz
++	lhld	@dma
++	mov	a,h
++	cpi	2
++	jc	staged
++	cpi	0cfh
++	jc	direct
++	cpi	0e0h
++	jc	staged
++	cpi	0feh
++	jc	direct
++	jnz	staged
++	mov	a,l
++	ora	a
++	rnz
++direct:	xra	a
++	ret
++staged:	mvi	a,1
++	ora	a
+ 	ret
+ transfer:
+ 	lhld	@trk
+--- a/bios/FAST8502.ASM
++++ b/bios/FAST8502.ASM
+@@ -622,16 +622,26 @@
+ 
+ 	if	georam
+ georead:
++	@lda	vic$count
++	@sta	geordst+1
++	@lda	vic$data
++	@sta	geordst+2
+ 	@jsr	geopage
+ geordlp:
+ 	@lda	0de00h,x
++geordst:
+ 	@sta	@buffer,x
+ 	@inx
+ 	@bne	geordlp
+ 	@rts
+ geowrite:
++	@lda	vic$count
++	@sta	geowrsrc+1
++	@lda	vic$data
++	@sta	geowrsrc+2
+ 	@jsr	geopage
+ geowrlp:
++geowrsrc:
+ 	@lda	@buffer,x
+ 	@sta	0de00h,x
+ 	@inx

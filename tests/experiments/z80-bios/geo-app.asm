@@ -1,6 +1,7 @@
 ; Real BDOS sequential reads: 20 KiB from M:, every byte checked twice.
         org 5000h
         maclib z80
+        maclib method
         sta 0ff02h
         lxi sp,6ff0h
         lxi h,0c9c9h
@@ -55,6 +56,6 @@ check:  cmp m
         mvi c,16
         jmp 5
 expect: db 0
-fcb:    db 13,'TIMING  BIN'
+fcb:    db appdrive,'TIMING  BIN'
         ds 24
         end

@@ -1,0 +1,285 @@
+--- a/bios/CXIO.ASM
++++ b/bios/CXIO.ASM
+@@ -141,6 +141,7 @@
+ ;	bios8502 function routines
+ ;
+ 	public	?fun65
++	extrn	reu$move$bank
+ 
+ ;
+ ;
+@@ -1554,4 +1555,122 @@
+ 	sta	bank$1		; set bank 1
+ 	ret
+ 
++	dseg
++	public	reu$setup
++; Select the DMA branch only for a volume that owns a scratch bank.
++; All other machines keep the original MOVE branch without a runtime test.
++reu$setup:
++	lxi	h,staged$move
++	ora	a
++	jrz	reu$branch
++	lxi	h,reu$path
++reu$branch:
++	shld	cross$move+3
++	ret
++; Only interruptible ordinary banked RAM is eligible. DI keeps the MMU path.
++reu$path:
++	call	reu$try
++	rnc
++	jmp	staged$move
++reu$try:
++	lda	reu$move$bank
++	cpi	7
++	jc	reu$no
++	lda	source$bnk
++	cpi	2
++	jnc	reu$no
++	lda	dest$bnk
++	cpi	2
++	jnc	reu$no
++	mov	a,b
++	ora	a
++	jnz	reu$limits
++	mov	a,c
++	cpi	128
++	jc	reu$no
++reu$limits:
++	call	reu$range
++	rc
++	xchg
++	call	reu$range
++	xchg
++	rc
++	shld	reu$source
++	sded	reu$dest
++	sbcd	reu$count
++	lda	source$bnk
++	rlc
++	rlc
++	rlc
++	adi	11
++	call	reu$transfer
++	lhld	reu$dest
++	lda	dest$bnk
++	rlc
++	rlc
++	rlc
++	adi	10
++	call	reu$transfer
++	lhld	reu$source
++	lded	reu$count
++	dad	d
++	push	h
++	lhld	reu$dest
++	dad	d
++	xchg
++	pop	h
++	lxi	b,0
++	ora	a
++	ret
++reu$no:
++	stc
++	ret
++reu$range:
++	mov	a,h
++	cpi	14h
++	rc
++	push	h
++	dad	b
++	jc	reu$overflow
++	mov	a,h
++	pop	h
++	cpi	0d0h
++	cmc
++	ret
++reu$overflow:
++	pop	h
++	stc
++	ret
++reu$source:	dw	0
++reu$dest:	dw	0
++	dseg
++reu$count:	dw	0
++; A is an existing REU read/write command, HL the CPU address.
++reu$transfer:
++	push	psw
++	sta	io$0
++	lxi	b,VIC$speed
++	xra	a
++	outp	a
++	lxi	b,RM$128$low
++	outp	l
++	inr	c
++	outp	h
++	inr	c
++	xra	a
++	outp	a
++	inr	c
++	outp	a
++	inr	c
++	lda	reu$move$bank
++	outp	a
++	lhld	reu$count
++	inr	c
++	outp	l
++	inr	c
++	outp	h
++	sta	bank$0
++	pop	psw
++	jmp	?fun65
++
+ 	end
+--- a/bios/CXRAMDSK.ASM
++++ b/bios/CXRAMDSK.ASM
+@@ -32,8 +32,9 @@
+ 	extrn	?const		; get console status
+ 	extrn	@dtbl		; DMA ram bank
+ 
+-	public	RMdsk
+-
++	public	RMdsk,reu$move$bank
++
++	extrn	reu$setup
+ 	extrn	?fun65
+ 	extrn	?dkmov
+ 
+@@ -188,6 +189,9 @@
+ 	dseg
+ RM$init:
+ 	xra	a
++	sta	reu$move$bank
++	call	reu$setup
++	sta	move$requested
+ 	sta	@cnt
+ 	lxi	b,VIC$speed
+ 	xra	a
+@@ -220,9 +224,18 @@
+ 	jrz	legacy
+ checkext:
+ 	lxi	h,@buffer
++	lxi	d,move$signature
++	call	matchlabel
++	jrnz	checkold
++	mvi	a,1
++	sta	move$requested
++	jr	checkindex
++checkold:
++	lxi	h,@buffer
+ 	lxi	d,extlabel
+ 	call	matchlabel
+ 	jrnz	no$match
++checkindex:
+ 	lda	@buffer+11		; the last character records the geometry
+ 	sui	'0'
+ 	cpi	8
+@@ -232,9 +245,17 @@
+ 	mov	b,a
+ 	pop	psw
+ 	cmp	b
++	jz	mountsize
++	jc	mountsize
++	jmp	offline
++mountsize:
++	mov	c,a
++	lda	move$requested
++	ora	a
++	mov	a,c
+ 	jz	setsize
+-	jc	setsize
+-	jmp	offline
++	call	claim$move
++	jmp	setsize
+ legacy:	lxi	b,RM$status
+ 	inp	a
+ 	ani	10h
+@@ -276,6 +297,7 @@
+ ;
+ device$is$present:
+ 	call	measure
++	call	claim$move
+ 	push	psw
+ 	call	setsize
+ 	call	init$buffer
+@@ -284,6 +306,11 @@
+ 	lxi	b,32
+ 	ldir
+ 	pop	psw
++	mov	b,a
++	lda	reu$move$bank
++	ora	a
++	mov	a,b
++	jrnz	move$label
+ 	; Keep the original label on the two historical capacities.
+ 	ora	a
+ 	jrz	formatdir
+@@ -292,6 +319,12 @@
+ 	adi	'0'
+ 	sta	@buffer+11
+ 	lxi	h,extlabel
++	jr	copylabel
++move$label:
++	adi	'0'
++	sta	@buffer+11
++	lxi	h,move$signature
++copylabel:
+ 	lxi	d,@buffer
+ 	lxi	b,11
+ 	ldir
+@@ -410,6 +443,21 @@
+ 	lxi	d,rmdpb
+ 	lxi	b,17
+ 	ldir
++	lda	reu$move$bank
++	ora	a
++	rz
++	lda	rmdpb+2
++	mov	b,a
++	lxi	h,512
++move$blocks:
++	srlr	h
++	rarr	l
++	djnz	move$blocks
++	xchg
++	lhld	rmdpb+5
++	ora	a
++	dsbc	d
++	shld	rmdpb+5
+ RM$login:
+ 	ret
+ 
+@@ -445,3 +493,23 @@
+ 	ramdpb	7,15,255,255,80h
+ 	ramdpb	7,7,511,255,80h
+ 	ramdpb	7,7,1023,255,80h
++
++; A is the mounted/detected capacity exponent. Keep old volumes intact.
++claim$move:
++	cpi	2
++	rc
++	push	psw
++	mov	b,a
++	mvi	a,2
++move$shift:
++	add	a
++	djnz	move$shift
++	dcr	a
++	sta	reu$move$bank
++	call	reu$setup
++	pop	psw
++	ret
++move$requested:	db	0
++move$signature:	db	' C128MOVE  '
++	cseg
++reu$move$bank:	db	0
+--- a/bios/CXGEO.ASM
++++ b/bios/CXGEO.ASM
+@@ -209,4 +209,7 @@
+ 	mov	l,b
+ 	shld	vic$trk	; low six bits of L = page, H = GeoRAM bank
+ 	jmp	?fun65
++	public	reu$move$bank
++	cseg
++reu$move$bank:	db	0
+ 	end

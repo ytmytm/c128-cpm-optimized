@@ -19,7 +19,7 @@ fill:   mov a,l
         ei
         lxi h,0c9c9h
         shld 5f01h
-        lxi b,12
+        lxi b,diskidx
         mvi a,9
         call bios
         mov a,h
@@ -73,6 +73,22 @@ pairs:  push psw
         jnz pairs
         call 5f02h
         call verify
+        if nativelayout
+        lxi b,0ff00h
+        mvi a,12
+        call bios
+        mvi a,13
+        call bios
+        dcr a
+        jnz 5f04h
+        mvi a,14
+        call bios
+        dcr a
+        jnz 5f04h
+        lda force$map
+        cpi 7fh
+        jnz 5f04h
+        endif
         jmp 5f03h
 verify: di
         if dmabank = 0

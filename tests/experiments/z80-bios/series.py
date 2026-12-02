@@ -28,6 +28,11 @@ variants = [
     ('const', 'const-empty.patch', []),
     ('ldi', 'bank1-ldi.patch', []),
     ('geo-direct', 'geo-direct.patch', ['GEORAM=y']),
+    ('geo-native', 'geo-native-multio.patch', ['GEORAM=y']),
+    ('geo-hybrid', 'geo-hybrid-multio.patch', ['GEORAM=y']),
+    ('n-native', 'n-native.patch', []),
+    ('n-hybrid', 'n-hybrid.patch', []),
+    ('reu-move', 'reu-move.patch', []),
     ('geo-cache20', 'geo-cache20.patch', ['GEORAM=y']),
     ('sector-ldi', 'sector-ldi.patch', []),
     ('uart-off', 'uart-off.patch', []),
@@ -39,8 +44,8 @@ variants = [
     ('acia', 'acia-status.patch', ['ACIA=y', 'ACIA_ADDR=d700']),
     ('printer', 'printer-short.patch', []),
 ]
-# The $3000 staging experiment hangs its D64 write regression.
-selected = sys.argv[1:] or [name for name, _, _ in variants if name != 'slow']
+# The $3000 staging experiment hangs; all-Z80 N: loses on normal BDOS reads.
+selected = sys.argv[1:] or [name for name, _, _ in variants if name not in ('slow', 'n-native')]
 if set(selected)-{name for name, _, _ in variants}:
     raise SystemExit('Unknown experiment')
 run('revision', ['git', 'rev-parse', 'HEAD'])
@@ -70,16 +75,37 @@ try:
                     'tests/experiments/z80-bios/paths.py', 'build/'+profile+'.d71', 'idle'])
         if name in ('baseline','const'):
             for profile in ('standard', 'expanded'):
+                run(name+'-'+profile+'-keyfig', ['python3', '-B',
+                    'tests/experiments/z80-bios/keyfig.py', 'build/'+profile+'.d71'])
+            for profile in ('standard', 'expanded'):
                 run(name+'-'+profile+'-const',['python3','-B','tests/experiments/z80-bios/paths.py','build/'+profile+'.d71','const'])
-        if name in ('baseline','ldi','sector-ldi'):
+        if name in ('baseline','ldi','sector-ldi','n-native','n-hybrid','reu-move'):
             for profile in ('standard', 'expanded'):
                 run(name+'-'+profile+'-multio',['python3','-B','tests/multio.py','build/'+profile+'.d71'])
-        if name in ('baseline-geo','geo-direct'):
+        if name in ('baseline-geo','geo-direct','geo-native','geo-hybrid'):
             for profile in ('standard','expanded'):
-                for mode in ('0', '1', 'app'):
+                for mode in ('0', '1', 'app', 'multiapp'):
                     run(name+'-'+profile+'-'+mode,['python3','-B','tests/experiments/z80-bios/paths.py','build/'+profile+'-geo.d71',mode])
             if patch:
                 run(name+'-persistence',['make','test-georam'])
+        if name in ('baseline', 'n-native', 'n-hybrid'):
+            for mode in ('n0', 'n1', 'napp', 'nmultiapp'):
+                run(name+'-'+mode, ['python3', '-B',
+                    'tests/experiments/z80-bios/paths.py', 'build/expanded.d71', mode])
+            if patch:
+                run(name+'-full', ['make', 'test-bank23-full'])
+                run(name+'-interrupts', ['make', 'test-interrupts', 'BANK23=y'])
+        if name in ('geo-native', 'geo-hybrid'):
+            for profile in ('standard', 'expanded'):
+                run(name+'-'+profile+'-multio', ['python3', '-B', 'tests/multio.py',
+                    'build/'+profile+'-geo.d71', '--georam'])
+            run(name+'-acia-test', ['make', 'test', 'GEORAM=y', 'ACIA=y', 'ACIA_ADDR=d700'])
+            for bank23 in ('n', 'y'):
+                run(name+'-acia-irq-'+bank23, ['make', 'test-qterm-irq',
+                    'GEORAM=y', 'ACIA=y', 'ACIA_ADDR=d700', 'BANK23='+bank23])
+        if name == 'reu-move':
+            run(name+'-reu', ['make', 'test-reu'])
+            run(name+'-interrupts', ['make', 'test-interrupts'])
         if name in ('baseline', 'directory', 'printer'):
             for profile in ('standard', 'expanded'):
                 run(name+'-'+profile+'-startup', ['python3', '-B',
@@ -93,11 +119,17 @@ try:
             run(name+'-full', ['make', 'test-bank23-full'])
         if name in ('baseline-acia', 'acia'):
             for profile in ('standard', 'expanded'):
+                run(name+'-'+profile+'-irq', ['python3', '-B', 'tests/qterm_irq.py',
+                    'build/'+profile+'-d700.d71'])
+            for profile in ('standard', 'expanded'):
                 run(name+'-'+profile+'-poll', ['python3', '-B',
                     'tests/experiments/z80-bios/paths.py', 'build/'+profile+'-d700.d71', 'acia'])
             if patch:
                 for address in ('de00', 'df00'):
                     run(name+'-'+address+'-test', ['make', 'test', 'ACIA=y', 'ACIA_ADDR='+address])
+                    for bank23 in ('n', 'y'):
+                        run(name+'-'+address+'-irq-'+bank23, ['make', 'test-qterm-irq',
+                            'ACIA=y', 'ACIA_ADDR='+address, 'BANK23='+bank23])
         if name in ('baseline', 'slow'):
             for repeat in range(2):
                 run(name+'-1541-write-'+str(repeat+1), ['python3', '-B',
@@ -112,6 +144,8 @@ finally:
     restore()
     run('restore-default',['make','-j2'])
     run('restore-geo',['make','-j2','GEORAM=y'])
-    if set(selected) & {'baseline-acia', 'acia', 'uart-off'}:
+    if set(selected) & {'geo-native', 'geo-hybrid'}:
+        run('restore-geo-acia', ['make', '-j2', 'GEORAM=y', 'ACIA=y', 'ACIA_ADDR=d700'])
+    if set(selected) & {'baseline-acia', 'acia', 'uart-off', 'geo-native', 'geo-hybrid'}:
         for address in ('de00', 'df00', 'd700'):
             run('restore-'+address, ['make', '-j2', 'ACIA=y', 'ACIA_ADDR='+address])

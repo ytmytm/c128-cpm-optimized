@@ -1,0 +1,190 @@
+--- a/bios/CXRAM23D.ASM
++++ b/bios/CXRAM23D.ASM
+@@ -12,7 +12,7 @@
+ 
+ 	public	RM23dsk
+ 
+-	extrn	?fun65
++	extrn	?fun65,?di$int
+ 	extrn	?dkmov
+ 
+ ;
+@@ -78,7 +78,67 @@
+ ;
+ 	dseg
+ 
++; All physical N: sectors use forward byte order in this prototype.
++	if	tpa60
++	else
++	cseg
++RM23$native:
++	sta	native$direction
++; Match the existing disk backend: wait for UART, then return with EI.
++	call	?di$int
++	sspd	native$sp+1
++	lxi	sp,bobo$stack
++	lda	force$map
++	push	psw
++	sta	io$0
++	lxi	b,page$1$l
++	inp	e
++	inr	c
++	inp	d
++	push	d
++	lda	@trk+1
++	ori	2
++	outp	a
++	dcr	c
++	lda	@trk
++	outp	a
++	sta	bank$1
++native$copy:
++	lxi	d,100h
++	lda	native$direction
++	ora	a
++	jrnz	native$write
++	xchg
++native$write:
++	lxi	b,256
++	ldir
++	sta	io$0
++	pop	d
++	lxi	b,page$1$h
++	outp	d
++	dcr	c
++	outp	e
++	pop	psw
++	sta	force$map
++	xra	a
++native$sp:
++	lxi	sp,0
++	ei
++	ret
++native$direction:	db	0
++	endif
++	dseg
+ RM23$write:
++	call	native$dma
++	rc
++	if	tpa60
++	jmp	native$legacy$write
++	else
++	jrnz	native$legacy$write
++	mvi	a,1
++	jmp	RM23$native
++	endif
++native$legacy$write:
+ 	mvi	d,VIC$RM23$wr
+ 	lda	@dbnk		; get disk bank
+ 	ana	a
+@@ -91,6 +151,16 @@
+ ;
+ ;
+ RM23$read:
++	call	native$dma
++	rc
++	if	tpa60
++	jmp	native$legacy$read
++	else
++	jrnz	native$legacy$read
++	xra	a
++	jmp	RM23$native
++	endif
++native$legacy$read:
+ 	mvi	d,VIC$RM23$rd
+ 	lda	@dbnk		; get disk bank
+ 	ana	a		; is it bank zero
+@@ -114,6 +184,34 @@
+ 	mov	a,d		; get rd/wr command
+ 	call	?fun65
+ 	xra	a		; set no errors
++	ret
++
++native$dma:
++	lhld	@dma
++	mov	a,h
++	cpi	0feh
++	jrc	native$range
++	jrnz	native$bad
++	mov	a,l
++	ora	a
++	jrnz	native$bad
++native$range:
++	lda	@dbnk
++	ora	a
++	jrz	native$low
++	lda	@dbnk
++	mov	e,a
++	mov	a,h
++	cpi	2
++	jrc	native$low
++	xra	a
++	ret
++native$low:
++	ori	1
++	ret
++native$bad:
++	mvi	a,1
++	stc
+ 	ret
+ 
+ 	page
+@@ -180,7 +278,7 @@
+ ; CP/M directory label (user byte 20h followed by the 8.3 name).
+ ;
+ dir$label:	;123456789012  3 4 5 6
+-	db	    ' BANKS23 RAM',1,0,0,0
++	db	    ' BANKS23 FWD',1,0,0,0
+ 	dw	0,0,0,0
+ 	dw	date$hex,0
+ 	dw	date$hex,0
+--- a/bios/FAST8502.ASM
++++ b/bios/FAST8502.ASM
+@@ -592,23 +592,40 @@
+ 	;
+ 	@ldy	0, #
+ 	@lda	prtno		; what was the task?
+-	@bne ram23$dsk$wr$loop
++	@bne ram23$dsk$wr$start
+ 	;
+-	@dey				; reading starts at $ff
+ ram23$dsk$rd$loop:
+ 	@pla
+ 	@sta	(adr$1),y
+-	@dey
+-	@cpy	0ffh, #
++	@iny
++	@pla
++	@sta	(adr$1),y
++	@iny
++	@pla
++	@sta	(adr$1),y
++	@iny
++	@pla
++	@sta	(adr$1),y
++	@iny
+ 	@bne	ram23$dsk$rd$loop
+ 	@beq	ram23$dsk$loop$end
+-	;
++ram23$dsk$wr$start:
++	@dey
+ ram23$dsk$wr$loop:
+ 	@lda	(adr$1),y
+ 	@pha
+-	@iny
++	@dey
++	@lda	(adr$1),y
++	@pha
++	@dey
++	@lda	(adr$1),y
++	@pha
++	@dey
++	@lda	(adr$1),y
++	@pha
++	@dey
++	@cpy	0ffh,#
+ 	@bne	ram23$dsk$wr$loop
+-	;
+ ram23$dsk$loop$end:
+ 	@lda	temp$byte+1
+ 	@sta	page$1$h	; high-byte first

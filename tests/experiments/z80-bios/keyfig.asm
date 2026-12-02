@@ -39,6 +39,30 @@ check:  ldax d
         mov a,b
         ora c
         jrnz check
+        call 13d0h
+        jnc failed
+        lxi h,219ch
+        lxi d,9000h
+        lxi b,400h
+        ldir
+        lda 21bch
+        xri 33h
+        sta 21bch
+        sta expected
+        call 13d5h
+        jnc failed
+        call 13d0h
+        jnc failed
+        lda expected
+        lxi h,21bch
+        cmp m
+        jnz failed
+        lxi h,9000h
+        lxi d,219ch
+        lxi b,400h
+        ldir
+        call 13d5h
+        jnc failed
         mvi a,5ah
         sta 5f06h
         jmp 5f03h

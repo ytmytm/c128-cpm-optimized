@@ -33,7 +33,12 @@ with tempfile.TemporaryDirectory() as temp:
         # PHA stores each sector in descending physical addresses; PLA reverses it.
         physical = (work / 'bank2').read_bytes() + (work / 'bank3').read_bytes()
         assert len(physical) == 128 * 1024
-        volume = b''.join(physical[i:i+256][::-1] for i in range(0, len(physical), 256))
+        if physical[:12] in (b' BANKS23 Z80', b' BANKS23 FWD'):
+            print('N: physical sectors use forward byte order')
+            volume = physical
+        else:
+            volume = b''.join(physical[i:i+256][::-1] for i in range(0, len(physical), 256))
+            assert volume[:12] == b' BANKS23 RAM', 'Unrecognized N: layout'
         files = {}
         allocated = set()
         for offset in range(0, 2048, 32):

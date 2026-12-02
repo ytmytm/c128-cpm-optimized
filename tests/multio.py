@@ -1,12 +1,17 @@
 """Measure identical BIOS write sequences and verify physical REU contents."""
 import re
+import argparse
 import shutil
-import sys
 import subprocess
 import tempfile
 from pathlib import Path
 
 from bootmedia import boot, root
+
+parser = argparse.ArgumentParser()
+parser.add_argument('image', nargs='?', type=Path)
+parser.add_argument('--georam', action='store_true')
+options = parser.parse_args()
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
@@ -22,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
     obj = drive / 'MULTIO.HEX'
     obj.write_bytes(obj.read_bytes().split(b'\x1a')[0])
     subprocess.run(['objcopy', '-I', 'ihex', '-O', 'binary', obj, work / 'MULTIO.COM'], check=True)
-    original = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'build/standard.d71'
+    original = options.image or root / ('build/standard-geo.d71' if options.georam else 'build/standard.d71')
     image = work / original.name
     shutil.copyfile(original, image)
     # Expanded images need space for the guest before boot() removes ED.COM.
@@ -35,13 +40,18 @@ with tempfile.TemporaryDirectory() as tmp:
         monitor += f'break {start:04x}\ng\nstopwatch reset\nbreak {start+1:04x}\ng\nstopwatch\n'
     monitor += ('break 9001\ng\nstopwatch reset\nbreak 9002\ng\nstopwatch\nstopwatch reset\n'
                 'break 9003\ng\nstopwatch\ndelete\nbreak 1234\ng\nr\nquit\n')
-    boot(work, image, 8, 'd71', ['multio'], ['-reu', '-reusize', '512', '-reuimage', chip,
-         '-reuimagerw'], monitor)
+    extra = (['-georam', '-georamsize', '512', '-georamimage', chip, '-georamimagerw']
+             if options.georam else ['-reu', '-reusize', '512', '-reuimage', chip, '-reuimagerw'])
+    boot(work, image, 8, 'd71', ['multio'], extra, monitor)
     data = chip.read_bytes()
     expected = bytes(((i >> 8) ^ i) & 255 for i in range(0x4000, 0x8000))
     assert data[320*256:384*256] == expected
     assert data[576*256:640*256] == expected
     assert data[512*256:576*256] == expected[:256] + bytes(63*256)
+    if data[:11] == b' C128MOVE  ':
+        scratch = bytes(((i >> 8) ^ i) & 255 for i in range(0x3400, 0x3600))
+        assert data[-65536:-65536+512] == scratch, 'MOVE did not use its reserved REU bank'
+        print('Reserved 64 KiB REU bank verified independently of M: data.')
     times = re.findall(r'Stopwatch: *(\d+)', (work / 'monitor').read_text())
     assert len(times) == 13
     print('512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1):', *times[:3], 'cycles')

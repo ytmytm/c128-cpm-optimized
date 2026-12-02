@@ -1,0 +1,169 @@
+--- a/bios/CXGEO.ASM
++++ b/bios/CXGEO.ASM
+@@ -187,14 +187,164 @@
+ keyend:
+ bigkey:	db	'C128CPM-GEOEXT',1
+ 
+-write:	lhld	@dma
++; MULTIO uses the same negative remainder convention as the REU driver.
++write:
++	mvi	a,1
++	jr	request
++read:
++	xra	a
++request:
++	sta	geo$direction
++	lda	@cnt
++	ora	a
++	jp	first
++	inr	a
++	sta	@cnt
++	xra	a
++	ret
++first:
++	ora	a
++	jnz	length
++	inr	a
++length:
++	mov	e,a
++	call	direct$range
++	jnz	buffered
++	mov	a,e
++	sta	geo$remaining
++	mvi	a,1
++	sub	e
++	sta	@cnt
++	lhld	@trk
++	shld	geo$track
++	jmp	geo$native
++buffered:
++	xra	a
++	sta	@cnt
++	lda	geo$direction
++	ora	a
++	jz	legacy$read
++	jmp	legacy$write
++; Each announced page adds 256 bytes. Exclude low-page and I/O buffers.
++direct$range:
++	lhld	@dma
++	mov	a,h
++	cpi	2
++	jc	staged
++	add	e
++	jc	staged
++	mov	d,a
++	mov	a,h
++	cpi	0d0h
++	jc	low$range
++	cpi	0e0h
++	jc	staged
++	mov	a,d
++	cpi	0ffh
++	jc	direct
++	jnz	staged
++	jr	aligned$end
++low$range:
++	mov	a,d
++	cpi	0d0h
++	jc	direct
++	jnz	staged
++aligned$end:
++	mov	a,l
++	ora	a
++	rz
++staged:
++	ori	1
++	ret
++direct:
++	xra	a
++	ret
++	cseg
++geo$native:
++	sspd	geo$sp+1
++	di
++	lxi	sp,bobo$stack
++	lda	force$map
++	push	psw
++	lda	@dbnk
++	ora	a
++	jrz	geo$zero
++	sta	io$1
++	jr	geo$mapped
++geo$zero:
++	sta	io$0
++geo$mapped:
++	lhld	@dma
++	ei
++geo$page:
++	push	h
++	lhld	geo$track
++	mov	a,l
++	ani	63
++	lxi	b,0dffeh
++	outp	a
++	mov	a,l
++	rlc
++	rlc
++	ani	3
++	mov	d,a
++	mov	a,h
++	add	a
++	add	a
++	ora	d
++	inr	c
++	outp	a
++	inx	h
++	shld	geo$track
++	pop	h
++	lda	geo$direction
++	ora	a
++	jrz	geo$read
++	; OUTI decrements B before the port write, so bias DF to DE.
++	lxi	b,0df00h
++geo$write:
++	rept	4
++	outi
++	inr	b
++	inr	c
++	endm
++	jrnz	geo$write
++	jr	geo$next
++geo$read:
++	lxi	b,0de00h
++geo$input:
++	rept	4
++	ini
++	inr	b
++	inr	c
++	endm
++	jrnz	geo$input
++geo$next:
++	lda	geo$remaining
++	dcr	a
++	sta	geo$remaining
++	jrnz	geo$page
++	di
++	pop	psw
++	sta	force$map
++geo$sp:
++	lxi	sp,0
++	xra	a
++	ei
++	ret
++geo$track:	dw	0
++geo$remaining:	db	0
++geo$direction:	db	0
++	dseg
++
++legacy$write:	lhld	@dma
+ 	mvi	a,1
+ 	call	?dkmov+3
+ 	mvi	a,19
+ 	call	transfer
+ 	xra	a
+ 	ret
+-read:	mvi	a,18
++legacy$read:	mvi	a,18
+ 	call	transfer
+ 	lhld	@dma
+ 	xra	a

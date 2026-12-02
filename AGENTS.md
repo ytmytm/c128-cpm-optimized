@@ -18,3 +18,5 @@
 - Check RMAC diagnostics in their address-prefixed form as well as plain error text. An undefined operand can appear as `U01A5 320000` and still reach GENCPM. The UART research prototype exposed this gap in the build filter. Reject such output before testing the generated image.
 
 - QTERM's receive hook must execute in common RAM, and its ring must be accessed in bank 1. SUBMIT can lower both allocations below E000 as BIOS size grows. Keep the dedicated ACIA hook slot and run `make test-qterm-irq ACIA=y ACIA_ADDR=...` alongside the ordinary QTERM/BDOS loopback at each changed address. A standalone QTERM launch with a higher TPA can hide this defect.
+- MAC/RMAC ignore dollar signs in symbol names. Check normalized names when adding labels: `movelabel` and `move$label` collide.
+- The ACIA 60 KiB layout has only six resident bytes free below CODE SIZE 0600. Keep REU register setup banked and omit native N:/GeoRAM common-code engines with `TPA60=y`. Verify the generated TPA and run both profiles; a silent reduction to 59 KiB is not acceptable.
