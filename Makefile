@@ -63,12 +63,6 @@ help:
 	@echo 'make test-bank23-full Fill N: from D71, verify disk-full and physical RAM/readback (REU off)'
 	@echo 'make benchmark-mw MW_DIR=path Run the standalone BMARK and IOMARK programs'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
-	@echo 'make rom-vdc       Build the optional 80-column U35 (PASMO and C128_KERNAL override defaults)'
-	@echo 'make rom-images   Build named 16/32 KiB EPROM images (ROMDIR overrides C64 ROM location)'
-	@echo 'make rom-images-64 Build all three sizes using PRIVATE_ROM64 (private-roms/ by default)'
-	@echo 'make verify-cxrom  Reassemble the archived Commodore ROM and check its digest'
-	@echo 'make test-z64k-vdc Z64K_JAR=/path/to/Z64K.jar  Verify console operations and interleaved VDC pixels'
-	@echo 'make test-rom-runtime  Compare experimental U35 routines in x128 (requires Pasmo)'
 	@echo 'make clean    Remove generated files'
 build/RunCPM: $(wildcard tools/runcpm/*.h) tools/runcpm/main.c
 	@mkdir -p build
@@ -140,39 +134,9 @@ benchmark-mw: build/standard.d71
 	@test -f "$(MW_DIR)/BMARK.COM" || { echo 'Set MW_DIR to the directory containing BMARK.COM and IOMARK.COM'; exit 1; }
 	python3 -B tests/mwbench.py "$(MW_DIR)"
 
-.PHONY: verify-cxrom
-verify-cxrom: build/RunCPM
-	python3 tools/verify_cxrom.py
-
-.PHONY: test-rom-runtime
-test-rom-runtime: build/standard.d71
-	python3 -B tests/rom_runtime.py
-
-C128_KERNAL ?= /usr/local/share/vice/C128/kernal-318020-05.bin
-.PHONY: rom-vdc
-rom-vdc:
-	python3 tools/build_vdc_rom.py "$(C128_KERNAL)" build/kernal-318020-05-vdc.bin
-
-
-Z64K_JAR ?= build/Z64K.jar
-.PHONY: test-z64k-vdc
-test-z64k-vdc: rom-vdc build/standard.d71
-	python3 -B tests/z64k/vdc.py "$(Z64K_JAR)" --output build/z64k-vdc
-
-# EPROM layouts follow the sibling diagnostic-rom-full project.
-ROMDIR ?= /usr/local/share/vice/C128
+# ROM optimization/build/release lives in the c128-z80-rom-optimized companion.
 PRIVATE_ROM64 ?= private-roms/C128-kernal-mine-64k.BIN
-ROM16 := build/C128D-U35-318020-05-CPM-VDC-16K.bin
-ROM32 := build/C128DCR-U32-318023-02-CPM-VDC-32K.bin
-ROM64 := build/C128DCR-CPM-VDC-64K.bin
-
-.PHONY: rom-images rom-images-64
-rom-images: rom-vdc
-	cp build/kernal-318020-05-vdc.bin "$(ROM16)"
-	python3 tools/pack_vdc_rom.py 32 "$(ROM16)" "$(ROMDIR)/basic64-901226-01.bin" "$(ROM32)" --kernal64 "$(ROMDIR)/kernal64-901227-03.bin"
-
-rom-images-64: rom-images
-	python3 tools/pack_vdc_rom.py 64 "$(ROM16)" "$(PRIVATE_ROM64)" "$(ROM64)"
+Z64K_JAR ?= build/Z64K.jar
 
 SERVANT_ROM ?= build/servant.bin
 .PHONY: test-servant

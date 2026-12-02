@@ -1,6 +1,6 @@
 # CP/M Plus for the Commodore 128
 
-Boot a Commodore 128 into an 80-column CP/M system with Linards Ticmanis's FastCPM console improvements, Randy Winchester's R6 disk support and Simeon Cran's ZPM3 BDOS. The disks run with the stock C128 ROM. An optional U35 firmware patch accelerates the 80-column terminal further. [First release notes](RELEASE-NOTES.md) · [Improvements and their origins](docs/improvements.md)
+Boot a Commodore 128 into an 80-column CP/M system with Linards Ticmanis's FastCPM console improvements, Randy Winchester's R6 disk support and Simeon Cran's ZPM3 BDOS. The disks run with the stock C128 ROM. The separate [ROM companion](https://github.com/ytmytm/c128-z80-rom-optimized) accelerates the 80-column terminal further. [First release notes](RELEASE-NOTES.md) · [Improvements and their origins](docs/improvements.md)
 
 ## Choose a boot disk
 
@@ -63,29 +63,13 @@ The Commodore layout reserves space for its DOS structures. GP has 796 KiB for C
 
 On an empty disk the Commodore layout offers 790 KiB. GP formats 6.5% sooner in the measured VICE setup, while the Commodore layout completed the 32 KiB PIP write 4.1% sooner. For Amstrad PCW 720K media, select **PCW 720K** in the BIOS geometry selector (Right from Slicer). [1581 format measurements](docs/performance.md#commodore-and-gene-pizzetta-1581-formats) · [PCW interoperability test](docs/improvements.md#1581-and-foreign-disks)
 
-## Optional 80-column ROM
+## ROM companion project
 
-With Pasmo installed and an original international C128 U35 318020-05 available locally, build the patched image and select it in VICE.
-
-```sh
-make rom-vdc C128_KERNAL=/path/to/kernal-318020-05.bin
-x128 -default -80col -kernal build/kernal-318020-05-vdc.bin \
-    -drive8type 1571 -drive8truedrive -8 build/standard.d71
-```
-
-The patch accelerates printable output, character insertion, line deletion and scrolling, and repairs incomplete VDC fills. The screen keeps its standard character and attribute addresses. In Z64K, batching the upward copies reduced cycles for a complete bottom-row line feed by 31–33% compared with the preceding display patch. [Annotated ROM and boot trace](docs/z80-rom.md) · [VDC measurements](docs/z80-rom.md#batched-planar-scroll-and-delete-line)
-
-### EPROM images for hardware tests
-
-Run `make rom-images` to build `build/C128D-U35-318020-05-CPM-VDC-16K.bin` and `build/C128DCR-U32-318023-02-CPM-VDC-32K.bin`. The 32 KiB U32 layout concatenates C64 BASIC, C64 KERNAL and the patched 16 KiB C128 ROM. Set `ROMDIR` for the C64 input ROM directory and `C128_KERNAL` for the C128 input. Pasmo is required, with `PASMO` available as an override.
-
-For the owner's private dual-bank EPROM, place the original `C128-kernal-mine-64k.BIN` in `private-roms/` and run `make rom-images-64`. This also builds `build/C128DCR-CPM-VDC-64K.bin`. `PRIVATE_ROM64` overrides the input path. Its two 16 KiB C128 regions start at $4000 and $C000. The packer replaces only their Z80 windows at $5000–$5FFF and $D000–$DFFF. The other bytes retain the owner's custom firmware. The layout and input checksum checks follow the sibling `diagnostic-rom-full` project.
-
-Both `private-roms/` and generated `build/` outputs are ignored by Git. `make clean` removes generated images and retains the private reference.
+Modified ROMs, original CXROM sources, EPROM packaging and ROM-specific tests are maintained in [c128-z80-rom-optimized](https://github.com/ytmytm/c128-z80-rom-optimized). This repository builds and distributes CP/M disk images only; the original C128 ROM remains supported. The companion builds regional 16/32 KiB ROMs and keeps private 64 KiB inputs and outputs out of its public release.
 
 ## Hardware test status
 
-The patched ROM has been tested successfully with stock CP/M on a physical C128. A startup hang/reset on a 256 KiB SRAM C128 was traced to the first 8502-to-Z80 return. Setting $D030 to zero immediately before switching back resolved the hardware test for both standard D64 and D71. The fix is included in both BIOS profiles. The owner subsequently confirmed that the current expanded-d700 images work on the same physical C128. The 8502 still selects its command-specific speed on entry, and the accelerated XMOVE remains enabled. [Hardware report and resolution](docs/z80-rom.md#hardware-confirmed-cpu-return-fix)
+The patched ROM has been tested successfully with stock CP/M on a physical C128. A startup hang/reset on a 256 KiB SRAM C128 was traced to the first 8502-to-Z80 return. Setting $D030 to zero immediately before switching back resolved the hardware test for both standard D64 and D71. The fix is included in both BIOS profiles. The owner subsequently confirmed that the current expanded-d700 images work on the same physical C128. The 8502 still selects its command-specific speed on entry, and the accelerated XMOVE remains enabled. [Hardware report and resolution](docs/cpu-startup.md#hardware-confirmed-cpu-return-fix)
 
 ### Remaining hardware validation
 
@@ -95,11 +79,11 @@ Further physical reports can validate file transfers through M:/N:, GeoRAM persi
 
 ## Verification and credits
 
-`make test` boots the two profiles in VICE x128 and exercises the console, printer and disk drivers. `make test-boot` checks the media and IEC units. Use `make test-reu`, `make test-georam` and `make test ACIA=y ACIA_ADDR=d700` for expansion hardware. For the private dual-bank ROM and The Servant 4.85 startup paths, run `make test-servant`. It checks menu and BASIC boots on units 8 and 10 with randomized RAM and ACIA at $D700. The first run downloads the public Servant ROM and needs curl. [Private ROM and Servant setup](docs/z80-rom.md#private-rom-and-the-servant-regression-setup)
+`make test` boots the two profiles in VICE x128 and exercises the console, printer and disk drivers. `make test-boot` checks the media and IEC units. Use `make test-reu`, `make test-georam` and `make test ACIA=y ACIA_ADDR=d700` for expansion hardware. For the private dual-bank ROM and The Servant 4.85 startup paths, run `make test-servant`. It checks menu and BASIC boots on units 8 and 10 with randomized RAM and ACIA at $D700. The first run downloads the public Servant ROM and needs curl. [Private ROM and Servant setup](docs/cpu-startup.md#private-rom-and-the-servant-regression-setup)
 
-For an independent CPU-handoff check, use `make test-startup-kernal64 KERNAL64_LIB=/path/to/kernal64/lib` or `make test-startup-z64k Z64K_JAR=/path/to/Z64K.jar`. These use the local private C128 ROM and Servant menu boot. [Emulator setup and scope](docs/z80-rom.md#alternative-emulator-startup-checks)
+For an independent CPU-handoff check, use `make test-startup-kernal64 KERNAL64_LIB=/path/to/kernal64/lib` or `make test-startup-z64k Z64K_JAR=/path/to/Z64K.jar`. These use the local private C128 ROM and Servant menu boot. [Emulator setup and scope](docs/cpu-startup.md#alternative-emulator-startup-checks)
 
-The VDC suite uses `make test-z64k-vdc Z64K_JAR=/path/to/Z64K.jar`. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM tests](docs/z80-rom.md) · [Further Z80 BIOS optimization research](docs/z80-bios-research.md)
+ROM/VDC regressions run in the companion project. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM companion](docs/z80-rom.md) · [Further Z80 BIOS optimization research](docs/z80-bios-research.md)
 
 This project builds on Commodore's May 1987 system and Maciej Witkowiak's earlier R6/FastCPM integration. The FastCPM disk template matches the one preserved by Carsten Elton Sørensen. The improvements register credits individual drivers, utilities, reports and local fixes and records how each was verified. [Historical build repository](https://github.com/csoren/c128cpm/tree/bf6a9c4498afe5ef50dce6ee124b65a02b75c117) · [Origins and verification](docs/improvements.md)
 ### Additional 1581 reference disk
