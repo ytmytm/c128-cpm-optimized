@@ -174,11 +174,8 @@ not turn the entire list into simultaneous changes.
 
 ## Second source review at `4a46a3d`
 
-Start with GCR translation for floppy workloads and the shared M:/N: buffer
-pool for RAM-to-RAM copies. Both affect ordinary commands and can be tested
-independently. For printer users the F0 screen dump has the clearest bounded
-batching opportunity. The counts below come from source and image geometry.
-Elapsed-cycle gains for these proposals are still open.
+Prioritize native C128 GCR translation on D64 and D71. The counts below
+come from source and image geometry. Transfer-time gains remain unmeasured.
 
 ### Translate fewer GCR sectors per 1 KiB request
 
@@ -189,8 +186,8 @@ that track. Keep the four-sector command size. Translate the first and last
 sector first. When their physical tracks match, issue the existing four-sector
 burst directly. Physical **track** numbers increase monotonically across the
 logical range, even though **sector** numbers follow a skew table. On a split,
-resolve the middle sectors and use the existing split logic. Keep the full
-list on the slow path, which consumes every pair. [GCR setup and consumers](../bios/CXDISK.ASM)
+resolve the middle sectors and use the existing split logic. The slow path consumes
+all four pairs individually. [GCR setup and consumers](../bios/CXDISK.ASM)
 
 Grouping the native geometry into aligned sets of four gives 143 single-track
 and 27 split requests on D64, or 286 and 54 on D71. These counts can be
@@ -205,43 +202,34 @@ several rotational starting phases. Include the reserved sectors, zone changes,
 both sides and 1541 fallback. This change belongs in the disk caller and can
 use the original ROM throughout. [Host geometry oracle](../tools/ctools/bios.cc)
 
-### Give a source and destination RAM disk independent deblocking buffers
+For a D64 in a burst-capable 1571, the same endpoint shortcut can save
+**286 of 680 translations** over the single side. On a 1541, `handle$1541`
+supplies an explicit track/sector pair to each of four separate IEC commands.
+For a same-track group, translate the endpoints and derive the two middle
+sector numbers by adding five modulo the track width (21, 19, 18 or 17).
+The four stock ROM skew tables follow this rule. Use full translation at
+track boundaries. This retains the four IEC commands and can avoid the same
+286 ROM calls. Compare all 680 generated pairs with the original on D64,
+then time the same verified file read and write on a 1541 and a 1571 with
+the stock ROM. Report translation cycles and whole-command cycles separately.
+The C64 CP/M disk format follows a separate mapping path.
+[Drive selection and sector consumption](../bios/CXDISK.ASM) · [Skew and zone widths](../tools/ctools/bios.cc)
 
-In the default expanded build M: and N: share **one** 256-byte data buffer
-and one directory buffer. During a copy a source read and a destination
-write can evict each other's partially consumed or dirty record. This would
-increase actual READ/WRITE requests even if each transfer kernel were already
-optimal. PIP's chunk size and BDOS MULTIO can reduce the overlap, so the mixed
-trace above cannot establish how often this happens. [GENCPM allocation and prior buffer tests](performance.md)
+### Scope decisions for RAM-disk copies and printing
 
-Count physical reads and writes by drive while copying M: to N: and back.
-Pair PIP with a guest alternating one 128-byte source read and one destination
-write. Compare the current pool, one extra shared data buffer and a private
-data buffer per disk. Hold directory buffers fixed and record any floppy
-buffers surrendered, generated TPA, cold/repeated A: timings and verified
-destination bytes. This isolates eviction from the previously proposed larger
-sectors and handoff batching. Check REU and GeoRAM separately.
-
-### Batch F0 screen dumps where the producer owns the complete message
-
-F0 reads 2,000 VDC cells. Each converted byte passes through `printer`,
-`?pt$o$1/2` and `?fun65`; each CR and LF takes the same route. A complete dump
-therefore makes **2,052 printer handoffs** in the current code. There are 25
-line endings and a further CR/LF by fall-through after the last row. The 8502
-`PRINT` command already accepts a pointer and a byte count and loops over
-`K$chrout` before clearing the channel. Gather one row and its terminator in
-bank 0, send it in one command, and measure 25 row submissions carrying the
-same byte stream. Check buffer ownership across interrupts and disk use.
-Ordinary LIST writes can retain immediate delivery and LISTST can still query
-the device. [F0 producer](../bios/CXKEY.ASM) · [Printer driver](../bios/CXPRINTE.ASM) · [8502 consumer](../bios/FAST8502.ASM)
-
-Capture all bytes for printers 4 and 5, including converted spaces and the
-last blank line. Switch from printer 4 to 5 in the same session: the current
-code patches `prt$ad` for 4, while the branch for 5 skips that store. Establish
-routing independently of timing. The existing guest checks ready/absent and
-a single output byte. Also test a disconnected printer and keyboard/serial
-latency during a row. If 82 bytes monopolize the 8502 too long, compare smaller
-chunks. Use Z64K for the VDC-side functional check. [Current printer regression](../tests/BENCH.ASM)
+- **M: to N: copies.** Keep the shared deblocking pool. Dedicated buffers
+  would serve copies between two RAM disks on a 256 KiB C128 with an
+  additional expansion attached. That use case has too few users to justify
+  tuning the memory allocation. Existing M:/N: copy tests still check bank
+  isolation. [Current buffer allocation](performance.md)
+- **F0 screen dump.** Consider a rewrite only if the total assembled code
+  becomes smaller. Compare the Z80 and 8502 code-byte totals before and
+  after, and report any extra buffer RAM separately. Physical printing time
+  makes handoff count a poor reason to change this path. If a smaller
+  implementation emerges, compare captured output including converted spaces
+  and the final CR/LF, and check printer selection when switching from 4 to
+  5 in one session. The current code patches `prt$ad` on the device-4 branch.
+  [F0 producer](../bios/CXKEY.ASM) · [Printer driver](../bios/CXPRINTE.ASM) · [8502 consumer](../bios/FAST8502.ASM)
 
 ### Keep the 1541-compatible IEC write path out of the byte-wise MMU loop
 
