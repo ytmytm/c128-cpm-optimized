@@ -77,6 +77,8 @@ help:
 	@echo 'make test-startup-z64k Z64K_JAR=path  Check startup in Z64K with the private ROM and Servant'
 	@echo 'make test-servant Test both private ROM halves with Servant 4.85, menu/BASIC boot on 8/10'
 	@echo 'make test-georam Check automatic format and persistence across cold starts'
+	@echo 'make test-app-basic D81=path BANK23=y|n TPA60=y|n  Run archived BASIC-80 with synthetic file I/O'
+	@echo 'make test-media-contents ACIA=y ACIA_ADDR=d700  Verify QTERM/all D71 files on D81 and report space'
 	@echo 'make test-qterm-irq ACIA=y ACIA_ADDR=de00|df00|d700  Verify QTERM receive banking'
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
 	@echo 'make test-reu  Verify eight REU geometries and high-address file writes'
@@ -206,3 +208,13 @@ research-combined:
 .PHONY: research-qterm-burst
 research-qterm-burst: build/standard-de00.d71
 	python3 -B tests/experiments/z80-bios/qterm-burst.py
+
+.PHONY: test-media-contents
+test-media-contents: all
+	python3 -B tests/media_contents.py $(standard_disk)
+	python3 -B tests/media_contents.py $(expanded_disk)
+
+.PHONY: test-app-basic
+test-app-basic: $(selected)
+	@test -f "$(D81)" || { echo 'Set D81 to the original XmikeX zpm3.16mREU.d81 or its ZIP archive'; exit 1; }
+	python3 -B tests/app_basic.py $< "$(D81)"
