@@ -11,7 +11,7 @@ Compared with Commodore's CP/M and the older FastCPM/R6/ZPM releases, this integ
 - Both **Commodore and Gene Pizzetta 1581 formats**, PCW 720K support and disk/interrupt/banking fixes.
 - Optional **ZCCP/Z-System**, plus a D81 toolkit and scripts to run frequently used programs from RAM.
 
-[Release notes](RELEASE-NOTES.md) · [Every improvement, its source and verification](docs/improvements.md) · [VDC demo slideshow](docs/demo.md)
+[Release notes](https://github.com/ytmytm/c128-cpm-optimized/releases) · [Every improvement, its source and verification](docs/improvements.md) · [VDC demo slideshow](docs/demo.md)
 
 ## Measured speedups
 
@@ -128,7 +128,7 @@ Bundled RunCPM and ctools run the original CP/M toolchain; no emulator or ROM is
 
 ## Technical documentation
 
-- [Release notes](RELEASE-NOTES.md) and [improvements with attribution](docs/improvements.md)
+- [Release notes](https://github.com/ytmytm/c128-cpm-optimized/releases) and [improvements with attribution](docs/improvements.md)
 - [Before/after assembly, instruction cycles and rationale](docs/bios-optimization-changes.md)
 - [Measurements and optimization acceptance](docs/bios-optimization-integration.md) · [buffer tuning and disk formats](docs/performance.md)
 - [Hardware startup fixes](docs/cpu-startup.md) · [application coverage](docs/application-testing.md) · [remaining work](TODO.md)
