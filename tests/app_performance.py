@@ -20,10 +20,11 @@ parser.add_argument('--workloads', nargs='+', choices=['basic', 'pascal', 'words
 parser.add_argument('--systems', nargs='+', choices=['stock', 'zpm', 'ours'], default=['stock', 'zpm', 'ours'])
 parser.add_argument('--rom-project', type=Path, default=root.parent/'c128-z80-rom-optimized')
 parser.add_argument('--stock-rom', type=Path, help='original U35 318020-05 (defaults to companion fixture)')
-parser.add_argument('--optimized-rom', action='store_true', help='also time TYPE with our BIOS and the companion ROM')
+parser.add_argument('--optimized-rom', action='store_true', help='also time every selected workload/system with the companion ROM')
+parser.add_argument('--output', type=Path, default=root/'build/application-benchmark')
 args = parser.parse_args()
-output = root/'build/application-benchmark'
-output.mkdir(exist_ok=True)
+output = args.output.resolve()
+output.mkdir(parents=True, exist_ok=True)
 ctools = root/'build/ctools/ctools'
 
 
@@ -237,7 +238,9 @@ for system in args.systems:
     for workload in args.workloads:
         results.append(trial(system, workload))
 if args.optimized_rom:
-    results.append(trial('ours', 'type', True))
+    for system in args.systems:
+        for workload in args.workloads:
+            results.append(trial(system, workload, True))
 version = subprocess.run([os.getenv('X128','x128'), '-version'], capture_output=True, text=True, check=True).stdout.strip()
 report = dict(emulator=version, machine='PAL C128, 128 KiB, 80 columns, original 16 KiB VDC; REU/GeoRAM off',
               drives='1581 true-drive emulation on 8 (OS) and 9 (identical application disk)',

@@ -3,10 +3,10 @@
 Application evaluation uses execution time as its primary criterion. Correctness checks guard each measurement. [Timed workloads, systems and results](application-performance.md) compare stock Commodore CP/M 3.0, an independent ZPM distribution and our BIOS with identical application files and hardware.
 
 ```sh
-make benchmark-apps TYPE_ROM_PAIR=y
+make benchmark-apps ROM_PAIR=y
 ```
 
-This runs BASIC-80 file I/O, Turbo Pascal compilation/execution, WordStar editing/saving and TYPE. It records cold and repeated command times in emulated cycles and PAL-time equivalents. The optional ROM pair applies only to TYPE. The remaining matrix and future applications are in [TODO](../TODO.md).
+This runs BASIC-80 file I/O, Turbo Pascal compilation/execution, WordStar editing/saving and TYPE. It records cold and repeated command times in emulated cycles and PAL-time equivalents. The default ROM pair covers every selected workload and OS; ROM_PAIR=n retains only the original. The [integration results](bios-optimization-integration.md) compare selected flags on/off and preserve the independent ROM factor. The remaining matrix and future applications are in [TODO](../TODO.md).
 
 ## Shipped D81 toolkit
 

@@ -1,5 +1,7 @@
 # GENCPM buffers and C128 performance
 
+For the promoted default-y OPT_* paths, matched all-off controls and both-ROM measurements, see the [production integration report](bios-optimization-integration.md). The measurements below retain their original scope and baselines.
+
 The [real-application comparison](application-performance.md) provides the identified official Commodore CP/M 3.0 and independent ZPM baselines, with absolute times for BASIC, Pascal, WordStar and TYPE. Historical entries below sometimes use “stock” to mean our 128 KiB hardware profile; those are not measurements of the unmodified Commodore system.
 
 The 128 KiB build gives the floppy drives two directory buffers and twenty data buffers. B: through E: share A:'s pools. M: has one private directory buffer and one private data buffer. The 256 KiB build gives the floppy drives the same budget and shares M:'s pair between M: and N:. Both RAM disks present 256-byte records to BDOS. Their buffers occupy system memory even when the optional REU is absent. The entire 128 KiB of expansion memory stays available to N:. In a DF00 SwiftLink build M: is absent. GENCPM gives N: its own pair on the expanded machine.

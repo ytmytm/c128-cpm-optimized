@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as temp:
     drive.mkdir(parents=True)
     for name in ('mac.com', 'EXIT.COM'):
         (drive / name.upper()).write_bytes((root / 'tools/cpm' / name).read_bytes())
-    for file in (source, root / 'bios/Z80.LIB', root / 'bios/CXEQU.LIB'):
+    for file in (source, root / 'bios/Z80.LIB', root / 'build'/image.stem/'CXEQU.LIB'):
         name = 'BIOPATH.ASM' if file == source else file.name.upper()
         (drive / name).write_bytes(file.read_bytes().replace(b'\n', b'\r\n') + b'\x1a')
     (drive / 'METHOD.LIB').write_bytes((

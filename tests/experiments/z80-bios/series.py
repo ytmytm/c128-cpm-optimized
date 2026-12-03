@@ -1,6 +1,7 @@
 """Run independent BIOS prototypes, preserving raw logs and restoring sources."""
 from pathlib import Path
 import subprocess
+import os
 import sys
 
 root = Path(__file__).resolve().parents[3]
@@ -12,7 +13,10 @@ original = {p: p.read_bytes() for p in files if p.is_file()}
 
 def run(label, args):
     if args[0] == 'make':
-        args = [*args, 'REU_MOVE=n']
+        args = [*args, 'REU_MOVE=n', *[flag+'='+
+                (os.getenv(flag,'y') if label.startswith('restore-') else 'n') for flag in
+                ('OPT_CONST','OPT_AUXIST','OPT_GEORAM','OPT_BANK23',
+                 'OPT_MOVE_LDI','OPT_ADM31','OPT_PRINTER')]]
     print(label, flush=True)
     with (out / (label + '.log')).open('w') as log:
         subprocess.run(args, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)

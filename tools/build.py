@@ -1,10 +1,13 @@
 """Assemble the BIOS with MAC/RMAC and install it on the FastCPM D71."""
+import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from optimizations import PATCHES, settings
 
 root = Path(__file__).resolve().parents[1]
 variant = sys.argv[1]
@@ -38,12 +41,27 @@ with tempfile.TemporaryDirectory() as tmp:
     drive.mkdir(parents=True)
     for src in (root / 'tools/cpm').iterdir():
         shutil.copyfile(src, drive / src.name.upper())
-    sources = root / 'bios'
+    flags = settings()
+    enabled = []
+    for flag,patch in PATCHES.items():
+        applicable = {'OPT_AUXIST': bool(port), 'OPT_GEORAM': geo,
+                      'OPT_BANK23': profile == 'expanded', 'OPT_MOVE_LDI': not tpa60}.get(flag, True)
+        if flags[flag] == 'y' and applicable:
+            enabled.append(patch)
     if reu_move:
+        enabled.append('reu-move')
+    sources = root / 'bios'
+    if enabled:
         sources = work / 'sources/bios'
         shutil.copytree(root / 'bios', sources)
-        subprocess.run(['git', 'apply', str(root/'tests/experiments/z80-bios/reu-move.patch')],
-                       cwd=sources.parent, check=True)
+        for patch in enabled:
+            subprocess.run(['git', 'apply', str(root/'tests/experiments/z80-bios'/(patch+'.patch'))],
+                           cwd=sources.parent, check=True)
+    (output/'optimizations.json').write_text(json.dumps({
+        'flags': flags, 'applied_patches': enabled,
+        'tpa60_omits_common_ldi': tpa60,
+    }, indent=2)+'\n')
+    (output/'CXEQU.LIB').write_bytes((sources/'CXEQU.LIB').read_bytes())
     for src in sources.iterdir():
         data = src.read_bytes()
         if src.suffix != '.SPR':
@@ -94,6 +112,27 @@ with tempfile.TemporaryDirectory() as tmp:
         offset = symbols[label.replace(b'$', b'')] - int(pc, 16) - 2
         if not -128 <= offset <= 127:
             sys.exit(f'8502 branch at ${pc.decode()} to {label.decode()} exceeds range ({offset})')
+    # RMAC's JR macros silently truncate out-of-range displacements.
+    # Check every emitted relative branch against normalized 16-char symbols.
+    for prn in drive.glob('*.PRN'):
+        sym = prn.with_suffix('.SYM')
+        if not sym.exists():
+            continue
+        symbols = {name:int(value,16) for value,name in re.findall(
+            rb'([0-9A-F]{4}) ([A-Z0-9_?@]+)', sym.read_bytes())}
+        branches = re.findall(
+            rb'(?mi)^[ \t]*(?:[\w$?@]+:[ \t]*)?(jr(?:z|nz|c|nc)?|djnz)'
+            rb'[ \t]+([\w$?@]+)[^\r\n]*\r?\n ([0-9A-F]{4})\+([0-9A-F]{4})',
+            prn.read_bytes())
+        for _,label,pc,encoded in branches:
+            target = symbols[label.upper().replace(b'$',b'')[:16]]
+            offset = target-int(pc,16)-2
+            if not -128 <= offset <= 127 or int(encoded[2:],16) != offset & 255:
+                sys.exit(f'{prn.name}: relative branch {label.decode()} at {pc.decode()} exceeds range or has wrong encoding')
+    listings = output/'listings'
+    listings.mkdir(exist_ok=True)
+    for listing in [*drive.glob('*.PRN'), *drive.glob('*.SYM')]:
+        shutil.copyfile(listing, listings/listing.name)
     system = drive / 'CPM+.SYS'
     if tpa60 and b' 60K TPA' not in system.read_bytes()[128:256]:
         sys.exit('GENCPM did not produce the requested 60K TPA')

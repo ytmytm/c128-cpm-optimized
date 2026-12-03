@@ -2,7 +2,7 @@
 
 This is the instruction-level companion to [the merge review](bios-optimization-review.md). It follows the presentation of the ROM project's technical changes: side-by-side code, `asm` syntax highlighting, nominal instruction costs, rationale and separately measured complete paths. The review baseline is `master` at `ef04972`; reviewed branch tip is `73fef1a`. The snippets are literal excerpts of the production sources or retained research patches, except the explicitly decoded original QTERM hook. Follow each patch link for the complete implementation, declarations and unchanged fallback code.
 
-**Most candidates below are not in the built images.** Only REU MOVE has a production build switch; QTERM and REU correctness fixes are shipped. Every section states its status. The pre-existing FastCPM console and software/MMU MOVE optimizations were already on master; they are not new branch gains. In candidate sections, “before” means the immediate experimental baseline represented by that patch, which may be an earlier branch revision; it is not a claim that every measurement compares pristine master with the final branch.
+**The selected recommendations now build by default through individual OPT_* switches.** See the [production integration and paired-ROM results](bios-optimization-integration.md). REU MOVE remains separately opt-in; unselected experiments stay research-only. Every section states its current status. The pre-existing FastCPM console and software/MMU MOVE optimizations were already on master; they are not new branch gains. In candidate sections, “before” means the immediate experimental baseline represented by that patch, which may be an earlier branch revision; it is not a claim that every measurement compares pristine master with the final branch.
 
 ## Timing conventions
 
@@ -12,7 +12,7 @@ These counts exclude C128 bus stretching, CPU handoff, device waits and interrup
 
 ## 1. CONST: answer empty keyboard polls without bank/stack switching
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/const-empty.patch). The existing keyboard-only shortcut still enters the banked keyboard handler. The candidate relocates `key$buf` and `msgptr` into three reserved common bytes, retains their old slots to avoid shifting later state, initializes them and checks the **whole** keyboard-only vector. Raw queued keys and macro work still enter the full handler. Reading the old banked addresses directly from bank 1 would be incorrect.
+**Status: production OPT_CONST, default y where applicable.** [Complete patch](../tests/experiments/z80-bios/const-empty.patch). The existing keyboard-only shortcut still enters the banked keyboard handler. The candidate relocates `key$buf` and `msgptr` into three reserved common bytes, retains their old slots to avoid shifting later state, initializes them and checks the **whole** keyboard-only vector. Raw queued keys and macro work still enter the full handler. Reading the old banked addresses directly from bank 1 would be incorrect.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>
@@ -71,7 +71,7 @@ KEYFIG's original current-definition routines and random-record system-file rout
 
 ## 2. Bank-1 staged MOVE: unroll the copy in the missing half
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/bank1-ldi.patch). The bank-0 half already has an LDI burst. The candidate gives the common-memory bank-1 half the same 16-byte burst, with LDIR for counts not divisible by 16. The retained patch also converts nearby MOVE exit branches to absolute jumps: an earlier version silently overflowed their relative displacement.
+**Status: production OPT_MOVE_LDI, default y where applicable.** [Complete patch](../tests/experiments/z80-bios/bank1-ldi.patch). The bank-0 half already has an LDI burst. The candidate gives the common-memory bank-1 half the same 16-byte burst, with LDIR for counts not divisible by 16. The retained patch also converts nearby MOVE exit branches to absolute jumps: an earlier version silently overflowed their relative displacement.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>
@@ -228,7 +228,7 @@ The copy loop costs **5,371 → 4,256 T** for 256 bytes: 1,115 T saved. It grows
 
 ## 5. GeoRAM bank-0 DMA: remove the FE00 staging copy
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/geo-direct.patch). Safe bank-0 buffers are already visible to the 8502. Pass that address through the command block and patch the 8502 indexed operand once per page. Bank 1 and unsafe ranges retain staging. The direct-range helper is deliberately conservative; the full patch supplies its checks.
+**Status: production OPT_GEORAM (as part of the hybrid), default y where applicable.** [Complete patch](../tests/experiments/z80-bios/geo-direct.patch). Safe bank-0 buffers are already visible to the 8502. Pass that address through the command block and patch the 8502 indexed operand once per page. Bank 1 and unsafe ranges retain staging. The direct-range helper is deliberately conservative; the full patch supplies its checks.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>
@@ -299,7 +299,7 @@ The complete bank-0 pair workload saves 42.3%; the bank-1 eligibility check cost
 
 ## 6. GeoRAM hybrid: native bank-1 port loop plus MULTIO
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/geo-hybrid-multio.patch). The hybrid retains direct 8502 bank-0 transfers and supplies a native bank-1 path. It consumes an announced MULTIO group once and uses a negative remaining count to make subsequent BIOS callbacks no-ops, following the REU contract. The following excerpt shows the native port loops; the patch also contains address eligibility, page/bank selection, stack and map restoration, and staging fallbacks.
+**Status: production OPT_GEORAM, default y where applicable.** [Complete patch](../tests/experiments/z80-bios/geo-hybrid-multio.patch). The hybrid retains direct 8502 bank-0 transfers and supplies a native bank-1 path. It consumes an announced MULTIO group once and uses a negative remaining count to make subsequent BIOS callbacks no-ops, following the REU contract. The following excerpt shows the native port loops; the patch also contains address eligibility, page/bank selection, stack and map restoration, and staging fallbacks.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>
@@ -368,7 +368,7 @@ With the stronger distinct-page grouped guest, first/reopened reads are **1,272,
 
 ## 7. N: hybrid bank backend and forward physical byte order
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/n-hybrid.patch). All-Z80 copying loses on bank-0 buffers because the page-one window needs bank 1 selected, introducing staging. The hybrid keeps an 8502 bank-0 route and uses native LDIR for eligible bank-1 buffers. The full patch includes DMA-range checks, read dispatch and map/stack restoration. Both engines use forward physical sectors and a new FWD signature.
+**Status: production OPT_BANK23, default y where applicable.** [Complete patch](../tests/experiments/z80-bios/n-hybrid.patch). All-Z80 copying loses on bank-0 buffers because the page-one window needs bank 1 selected, introducing staging. The hybrid keeps an 8502 bank-0 route and uses native LDIR for eligible bank-1 buffers. The full patch includes DMA-range checks, read dispatch and map/stack restoration. Both engines use forward physical sectors and a new FWD signature.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>
@@ -451,7 +451,7 @@ The hybrid is about 2% better for the ordinary sequential BDOS workload; all Z80
 
 ## 8. ACIA-only AUXIST: bypass the generic device scan
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/acia-status.patch). When the complete input vector is exactly 0400h, enter the existing bank/stack wrapper with the 6551 status handler. Mixed and redirected vectors retain the generic path. The shortcut does not accelerate QTERM's private IRQ receiver.
+**Status: production OPT_AUXIST, default y where applicable.** [Complete patch](../tests/experiments/z80-bios/acia-status.patch). When the complete input vector is exactly 0400h, enter the existing bank/stack wrapper with the 6551 status handler. Mixed and redirected vectors retain the generic path. The shortcut does not accelerate QTERM's private IRQ receiver.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>
@@ -634,7 +634,7 @@ All 1,360 emitted track/sector pairs match the original ROM. A 340-call setup sw
 
 ## 11. ADM-31 default entry: avoid an indirect parameter-base load
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/adm31-base.patch). Keep the public entry for custom `parm$base` callers and initialize the default terminal with a private literal-base entry. Escape-state processing remains shared.
+**Status: production OPT_ADM31, default y where applicable.** [Complete patch](../tests/experiments/z80-bios/adm31-base.patch). Keep the public entry for custom `parm$base` callers and initialize the default terminal with a private literal-base entry. Escape-state processing remains shared.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>
@@ -668,7 +668,7 @@ Default-entry base acquisition costs **16 → 10 T**, saving six T before charac
 
 ## 12. Printer dispatch: remove calls to an empty conversion routine
 
-**Status: research only.** [Complete patch](../tests/experiments/z80-bios/printer-short.patch). The two IEC printer entry points call through `do$convt` to a RET-only `print`. Remove the dispatch and retain byte output and printer status behavior. Only code size justifies this candidate; printer mechanics dominate elapsed time.
+**Status: production OPT_PRINTER, default y where applicable.** [Complete patch](../tests/experiments/z80-bios/printer-short.patch). The two IEC printer entry points call through `do$convt` to a RET-only `print`. Remove the dispatch and retain byte output and printer status behavior. Only code size justifies this candidate; printer mechanics dominate elapsed time.
 
 <table>
 <thead><tr><th>Before</th><th>Candidate</th></tr></thead>

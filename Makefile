@@ -6,7 +6,25 @@ TPA60 ?= n
 ZCCP ?= n
 ACIA ?= n
 ACIA_ADDR ?= de00
+# Recommended runtime improvements. Hardware-specific paths are guarded by
+# the selected profile; the common LDI helper is omitted with TPA60=y.
+OPT_CONST ?= y
+OPT_AUXIST ?= y
+OPT_GEORAM ?= y
+OPT_BANK23 ?= y
+OPT_MOVE_LDI ?= y
+OPT_ADM31 ?= y
+OPT_PRINTER ?= y
+optimization_flags := OPT_CONST OPT_AUXIST OPT_GEORAM OPT_BANK23 OPT_MOVE_LDI OPT_ADM31 OPT_PRINTER
+export $(optimization_flags)
+TEST_ROM ?=
+ifneq ($(strip $(TEST_ROM)),)
+VICE_X128 ?= x128
+export TEST_ROM VICE_X128
+export X128 := $(abspath tools/vice_with_rom.py)
+endif
 valid = $(and $(filter 1,$(words $(1))),$(filter $(2),$(1)))
+$(foreach flag,$(optimization_flags),$(if $(call valid,$($(flag)),y n),,$(error $(flag) must be y or n)))
 ifeq ($(call valid,$(BANK23),y n),)
 $(error BANK23 must be y or n)
 endif
@@ -64,13 +82,18 @@ help:
 	@echo 'make [all]    Build bootable D64, D71 and D81 images for both profiles'
 	@echo 'make family   Build 24 disks: standard/expanded, no ACIA/D700, FastCPM CCP/ZCCP'
 	@echo 'make test-family  Boot all 24 family disks and verify the installed ZCCP environment'
+	@echo 'OPT_CONST/OPT_AUXIST/OPT_GEORAM/OPT_BANK23=y|n (all default y)'
+	@echo 'OPT_MOVE_LDI/OPT_ADM31/OPT_PRINTER=y|n (all default y; common LDI omitted for TPA60)'
 	@echo 'make image BANK23=y|n GEORAM=y|n ZCCP=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, n, de00)'
 	@echo 'REU_MOVE=y    Experimental interbank DMA; reserves 64 KiB on fresh REU volumes >=512 KiB (default n)'
 	@echo 'make trace-bios-paths REU_MOVE=y TRACE_WORKLOAD=file  Count actual REU-assisted moves during a 20 KiB PIP round trip'
 	@echo 'TPA60=y       Bank BIOS routines for a 60K GENCPM TPA (default n)'
 	@echo 'make standard Build for a stock C128 with optional REU (M:)'
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
+	@echo 'TEST_ROM=path  Run VICE checks/benchmarks with the selected original or optimized U35 ROM'
+	@echo 'make test-optimizations  Full selectable-path acceptance matrix with original and optimized ROMs'
 	@echo 'make test     Exercise the images under VICE x128'
+	@echo 'make benchmark-optimizations OPT_STATE=on|off  Paired-ROM runtime-path measurements; run configurations serially'
 	@echo 'make benchmark Compare FastCPM and both profiles (KIB=1..31, default 20)'
 	@echo 'make benchmark-bios-paths PATH_MODE=const|idle|acia|0|1|app|multiapp|n0|n1|napp|nmultiapp  Research paths (GeoRAM: GEORAM=y; N: BANK23=y)'
 	@echo 'make benchmark-boot-placement BANK23=y|n  Compare startup file placement on scratch D71s'
@@ -88,7 +111,7 @@ help:
 	@echo 'make test-servant Test both private ROM halves with Servant 4.85, menu/BASIC boot on 8/10'
 	@echo 'make test-georam Check automatic format and persistence across cold starts'
 	@echo 'make benchmark-apps APP_WORKLOADS="basic pascal wordstar type"  Compare stock/ZPM/ours on 1581s'
-	@echo 'ROM_PROJECT=../c128-z80-rom-optimized; TYPE_ROM_PAIR=y adds a TYPE-only optimized-ROM comparison'
+	@echo 'ROM_PROJECT=../c128-z80-rom-optimized; ROM_PAIR=y (default) pairs every application/system with the optimized ROM'
 	@echo 'make test-app-basic D81=path BANK23=y|n TPA60=y|n  Run archived BASIC-80 with synthetic file I/O'
 	@echo 'ZCCP=y       CP/M Plus command processor with ZCPR 3.3 compatibility; D81 also includes DIFF'
 	@echo 'make test-diff ZCCP=y BANK23=y|n  Verify equal/different files with DIFF on D81'
@@ -117,8 +140,11 @@ build/%.d64: build/%.d71 tools/d64.py tools/d81.py
 	python3 -B tools/d64.py $< $@
 build/%.d81: build/%.d71 assets/1581-system-track.bin tools/d81.py tools/ramcache.py $(wildcard assets/d81/*)
 	python3 -B tools/d81.py $< assets/1581-system-track.bin $@
-build/%.d71: build/1571.bin tools/build.py $(if $(filter y,$(REU_MOVE)),tests/experiments/z80-bios/reu-move.patch) assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
-	python3 tools/build.py $*
+.PHONY: optimization-force
+build/optimization-flags.json: optimization-force tools/optimizations.py
+	python3 -B tools/optimizations.py $@
+build/%.d71: build/1571.bin build/optimization-flags.json tools/build.py tools/optimizations.py $(wildcard tests/experiments/z80-bios/*.patch) $(if $(filter y,$(REU_MOVE)),tests/experiments/z80-bios/reu-move.patch) assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
+	python3 -B tools/build.py $*
 test: all
 	PROFILE_SUFFIX="$(suffix)" python3 tests/vice.py
 clean:
@@ -239,10 +265,10 @@ test-app-basic: $(selected)
 .PHONY: benchmark-apps
 APP_WORKLOADS ?= basic pascal wordstar type
 ROM_PROJECT ?= ../c128-z80-rom-optimized
-TYPE_ROM_PAIR ?= n
+ROM_PAIR ?= $(if $(TYPE_ROM_PAIR),$(TYPE_ROM_PAIR),y)
 STOCK_ROM ?= $(ROM_PROJECT)/assets/roms/kernal.318020-05.bin
 benchmark-apps: build/standard.d81
-	python3 -B tests/app_performance.py --workloads $(APP_WORKLOADS) --rom-project "$(ROM_PROJECT)" --stock-rom "$(STOCK_ROM)" $(if $(filter y,$(TYPE_ROM_PAIR)),--optimized-rom)
+	python3 -B tests/app_performance.py --workloads $(APP_WORKLOADS) --rom-project "$(ROM_PROJECT)" --stock-rom "$(STOCK_ROM)" $(if $(filter y,$(ROM_PAIR)),--optimized-rom)
 
 .PHONY: test-toolkit
 test-toolkit: $(selected) $(selected:.d71=.d81)
@@ -257,3 +283,16 @@ test-diff: $(selected) $(selected:.d71=.d81)
 RAMCACHE ?= reu512
 test-ramcache: $(selected) $(selected:.d71=.d81)
 	python3 -B tests/ramcache.py $(selected) $(RAMCACHE)
+
+.PHONY: test-optimizations
+test-optimizations:
+	python3 -B tests/optimization_suite.py
+
+.PHONY: benchmark-optimizations
+OPT_STATE ?= on
+benchmark-optimizations:
+	python3 -B tests/optimization_performance.py $(OPT_STATE)
+
+.PHONY: test-build-branches
+test-build-branches: build/RunCPM
+	python3 -B tests/build_branch_guard.py

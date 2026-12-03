@@ -1,5 +1,7 @@
 # Application performance against Commodore CP/M and ZPM
 
+The [selected-optimization integration report](bios-optimization-integration.md) contains newer production results and the expanded original/optimized-ROM matrix for **all four workloads and all systems**. This page preserves the historical pre-selection measurements and their frozen input hashes.
+
 ## Method and reference systems
 
 Measured on 2026-12-03 with VICE x128 3.8 SVN r44935: PAL C128, 128 KiB RAM, 80-column display, 16 KiB VDC, original U35 318020-05. REU, GeoRAM and extra internal banks were disabled. Unit 8 and unit 9 were true-drive 1581s. Each trial boots a fresh emulator with a disposable native OS disk on 8 and an identical application D81 on 9. Timings use emulated machine cycles, not host wall time in warp mode. PAL-time equivalents divide cycles by 985,248 per second.

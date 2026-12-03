@@ -2,7 +2,7 @@
 
 Boot a Commodore 128 into an 80-column CP/M system with Linards Ticmanis's FastCPM console improvements, Randy Winchester's R6 disk support and Simeon Cran's ZPM3 BDOS. The disks run with the stock C128 ROM. The separate [ROM companion](https://github.com/ytmytm/c128-z80-rom-optimized) accelerates the 80-column terminal further. [First release notes](RELEASE-NOTES.md) · [Improvements and their origins](docs/improvements.md)
 
-For the optimization research branch, read the [technical merge review](docs/bios-optimization-review.md) and [before/after assembly with cycle counts](docs/bios-optimization-changes.md). They distinguish shipped fixes, the optional REU accelerator and research-only patches.
+See the [integration report](docs/bios-optimization-integration.md) for selected flags and current measurements, [before/after assembly](docs/bios-optimization-changes.md) for code and cycle costs, and the [earlier merge review](docs/bios-optimization-review.md) for the original research decision.
 
 ## Choose a boot disk
 
@@ -71,6 +71,26 @@ make image BANK23=y GEORAM=y ACIA=y ACIA_ADDR=d700 ZCCP=y
 
 **Transient program space.** The 60K configuration gives a program starting at $0100 61,184 bytes below resident BDOS. With ZCCP the installed environment takes another 1 KiB. The default layout offers better compatibility for programs that access BIOS data directly. [60K compatibility and measurements](docs/mw09.md#60-kib-tpa)
 
+## Select runtime optimizations
+
+The recommended runtime paths default to `y`. Each accepts `y` or `n`:
+
+| Switch | Enabled path | Conditions |
+| --- | --- | --- |
+| `OPT_CONST` | Common keyboard state and empty-poll shortcut | All profiles; KEYFIG/CONF compatibility checked |
+| `OPT_AUXIST` | Direct status dispatch for an ACIA-only AUX vector | ACIA builds; mixed vectors retain scanning |
+| `OPT_GEORAM` | Direct 8502 bank-0 and native Z80 bank-1/MULTIO | GeoRAM builds; 60K omits the native common engine |
+| `OPT_BANK23` | Hybrid N: with forward sectors | Expanded builds; 60K retains forward 8502 transfers |
+| `OPT_MOVE_LDI` | Bank-1 staged copies in sixteen-LDI bursts | 58K only; 60K retains LDIR to preserve resident space |
+| `OPT_ADM31` | Literal-base default terminal entry | The general public ADM31 entry remains available |
+| `OPT_PRINTER` | Shorter dispatch to the IEC printers | Removes thirteen banked code bytes |
+
+For example, `make family OPT_MOVE_LDI=n` rebuilds the release family without that helper. Flags stage selected patches into private build sources; they do not edit `bios/`. Changing them rebuilds the existing image names. Each build records requested flags and applied patches in `build/<variant>/optimizations.json`, effective equates in `CXEQU.LIB`, and assembler listings in `listings/`. Keep different configuration builds sequential and copy images before comparative tests.
+
+`REU_MOVE` remains a separate opt-in, default `n`, reserving 64 KiB on eligible fresh REUs. GCR endpoints, OUTI, fixed-sector LDI, twenty-buffer GeoRAM, UART bypass, directory initialization and boot packing remain outside the selected defaults. [Before/after code and cycle costs](docs/bios-optimization-changes.md)
+
+`make test-optimizations` runs the functional matrix with the original and public optimized U35 ROM from the companion project. `make benchmark-optimizations OPT_STATE=on` (then `off`) measures both configurations with both ROMs; preserve results under `build/optimization-validation/`. `make benchmark-apps` now pairs every BASIC/Pascal/WordStar/TYPE workload and each OS with both ROMs (`ROM_PAIR=n` selects only the original). `TEST_ROM=/path/to/U35.bin` selects a ROM for individual VICE test/benchmark targets; explicitly selected fixture ROMs take precedence.
+
 ## Formatting a 1581 disk
 
 Both formatters and DISKINFO.COM are on every system disk. With the boot disk in IEC device 8 and a writable work disk in device 9, use one of these procedures. Formatting replaces the contents of the selected disk.
@@ -106,7 +126,7 @@ Further physical reports can validate file transfers through M:/N:, GeoRAM persi
 
 For an independent CPU-handoff check, use `make test-startup-kernal64 KERNAL64_LIB=/path/to/kernal64/lib` or `make test-startup-z64k Z64K_JAR=/path/to/Z64K.jar`. These use the local private C128 ROM and Servant menu boot. [Emulator setup and scope](docs/cpu-startup.md#alternative-emulator-startup-checks)
 
-`make benchmark-apps TYPE_ROM_PAIR=y` times BASIC-80, Turbo Pascal, WordStar and TYPE on stock Commodore CP/M, reference ZPM and our BIOS; the optional ROM pair applies only to TYPE. `make test-diff ZCCP=y` verifies identical files and byte-difference offsets with DIFF. `make test-toolkit` checks text processing, checksum output, stored ZIP extraction and PMA/uu round trips on temporary D81s. `make test-media-contents ACIA=y ACIA_ADDR=d700` verifies D71/D81 file preservation, application additions and free space. `make test-app-basic D81=/path/to/zpm3.16mREU.zip` runs BASIC-80 arithmetic and disk write/readback against our BIOS. [Application inventory and results](docs/application-testing.md) · [D81 toolkit and application TODO](TODO.md)
+`make benchmark-apps ROM_PAIR=y` times BASIC-80, Turbo Pascal, WordStar and TYPE on stock Commodore CP/M, reference ZPM and our BIOS with both original and optimized ROMs. `make test-diff ZCCP=y` verifies identical files and byte-difference offsets with DIFF. `make test-toolkit` checks text processing, checksum output, stored ZIP extraction and PMA/uu round trips on temporary D81s. `make test-media-contents ACIA=y ACIA_ADDR=d700` verifies D71/D81 file preservation, application additions and free space. `make test-app-basic D81=/path/to/zpm3.16mREU.zip` runs BASIC-80 arithmetic and disk write/readback against our BIOS. [Application inventory and results](docs/application-testing.md) · [D81 toolkit and application TODO](TODO.md)
 
 ROM/VDC regressions run in the companion project. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM companion](docs/z80-rom.md) · [Further Z80 BIOS optimization research](docs/z80-bios-research.md)
 

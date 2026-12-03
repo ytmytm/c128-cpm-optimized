@@ -1,5 +1,7 @@
 # BIOS optimization branch: technical merge review
 
+**Integration update:** the owner subsequently approved default-y production switches for the selected recommendations. Read the [current integration report and paired-ROM measurements](bios-optimization-integration.md). The review below records the earlier decision point at 73fef1a; its research-only build-status statements describe that historical snapshot, not the current defaults.
+
 This review covers `research/z80-bios-optimizations` through **73fef1a**, compared with **master at ef04972**. It separates code that ships, optional build code and measured research patches. The documentation commit containing this review adds no runtime optimization and changes no default.
 
 Read [the code comparisons](bios-optimization-changes.md) for before/after assembly, syntax highlighting, nominal instruction costs, design constraints and measured paths. The layout follows the companion ROM project's [technical changes](https://github.com/ytmytm/c128-z80-rom-optimized/blob/main/docs/changes.md). [Archived measurement excerpts and input hashes](benchmarks/bios-research-review-2026-12-03.json) retain the local evidence outside ignored build output.

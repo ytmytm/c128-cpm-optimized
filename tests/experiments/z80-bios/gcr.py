@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as temp:
     for name in ('mac.com', 'EXIT.COM'):
         (drive / name.upper()).write_bytes((root/'tools/cpm'/name).read_bytes())
     for name in ('Z80.LIB', 'CXEQU.LIB'):
-        (drive/name).write_bytes((root/'bios'/name).read_bytes().replace(b'\n',b'\r\n')+b'\x1a')
+        (drive/name).write_bytes(((root/'build'/image.stem/name) if name == 'CXEQU.LIB' else (root/'bios'/name)).read_bytes().replace(b'\n',b'\r\n')+b'\x1a')
     source = Path(__file__).with_name('gcr-paths.asm').read_bytes()
     (drive/'GCRPATH.ASM').write_bytes(source.replace(b'\n',b'\r\n')+b'\x1a')
     (drive/'METHOD.LIB').write_bytes((

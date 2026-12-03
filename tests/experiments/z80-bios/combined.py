@@ -1,6 +1,7 @@
 """Test selected runtime prototypes together, then restore sources and images."""
 from pathlib import Path
 import subprocess
+import os
 import hashlib
 import json
 
@@ -18,7 +19,10 @@ inputs = [*original, root/'tools/build.py', *(root/'tests/experiments/z80-bios')
 
 def run(name, args):
     if args[0] == 'make':
-        args = [*args, 'REU_MOVE=n']
+        args = [*args, 'REU_MOVE=n', *[flag+'='+
+                (os.getenv(flag,'y') if name.startswith('restore-') else 'n') for flag in
+                ('OPT_CONST','OPT_AUXIST','OPT_GEORAM','OPT_BANK23',
+                 'OPT_MOVE_LDI','OPT_ADM31','OPT_PRINTER')]]
     print(name, flush=True)
     with (out / ('combined-' + name + '.log')).open('w') as log:
         subprocess.run(args, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)

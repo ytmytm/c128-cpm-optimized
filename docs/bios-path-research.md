@@ -1,17 +1,19 @@
 # Whole-path BIOS optimization research
 
+**Production update:** selected CONST, AUXIST, hybrid RAM drivers, staged LDI, ADM-31 and printer changes are now default-y OPT_* paths. See the [integration report](bios-optimization-integration.md) for the current flag table and fresh paired-ROM measurements. The experiments below retain their original independent/combined context; unselected patches remain research-only.
+
 This follows the [instruction-level audit](z80-bios-research.md), against the
 production BIOS at `c1668f4`. The first audit was too narrow to establish that
 the system had no further worthwhile optimizations. This pass follows complete
 operations across BDOS, BIOS dispatch, banking, staging and device code.
 
-The patches in `tests/experiments/z80-bios/` are separate experiments. The
-REU MOVE patch is also available through the opt-in `REU_MOVE=y` production
-build; it remains off by default. The other performance patches are not
-applied to ordinary images. Measurements below test changes independently;
-their speedups cannot simply be added. The [technical merge review](bios-optimization-review.md)
-and [before/after code comparisons](bios-optimization-changes.md) describe
-the current status, cycle costs and a defect found in the retained directory prototype.
+The patch files support independent experiments and, for the selected OPT_*
+paths, private production-build staging. REU MOVE remains separately opt-in.
+Measurements below retain their original per-candidate context; their speedups
+cannot simply be added. The [technical merge review](bios-optimization-review.md)
+and [before/after comparisons](bios-optimization-changes.md) record the decisions
+and a defect in the unselected directory prototype. Use the integration report
+for fresh measurements of the selected combined production configuration.
 
 ## Measured opportunities
 
@@ -777,8 +779,8 @@ the hybrid RAM backends and reserved-REU MOVE. The all-Z80 N: backend loses
 on normal applications and stays a comparison. The keyboard-only IRQ remains
 a separate configuration design because it must also stop advertising the
 software serial device. Other small prototypes retain their individual
-measurements above. The default disk sources include the QTERM correctness
-fix; performance prototypes remain explicit research patches for review.
+measurements above. The default disk sources include the QTERM correctness fix. Production builds
+now stage the approved OPT_* patches; unselected prototypes remain research-only.
 
 ## Reproduction
 
