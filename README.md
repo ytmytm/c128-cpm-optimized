@@ -4,6 +4,27 @@ Boot a Commodore 128 into an 80-column CP/M system with Linards Ticmanis's FastC
 
 See the [integration report](docs/bios-optimization-integration.md) for selected flags and current measurements, [before/after assembly](docs/bios-optimization-changes.md) for code and cycle costs, and the [earlier merge review](docs/bios-optimization-review.md) for the original research decision.
 
+## Performance highlights
+
+Measured on PAL VICE x128 3.8 r44935, 80 columns, 16 KiB VDC and matched true-drive 1581s. Times include program loading, command processing and I/O, in seconds **first / repeated**. Stock is official Commodore CP/M 3.0, 28 May 1987 (622-5002336). Stock, ours and the speedup column use the original ROM; the last column shows the additional optimized-ROM effect.
+
+| Workload | Stock, seconds | Ours, seconds | Speedup over stock | Ours + optimized ROM, seconds |
+| --- | ---: | ---: | ---: | ---: |
+| BASIC-80 file I/O | 22.91 / 25.41 | 19.93 / 20.56 | 1.15× / 1.24× | 19.97 / 20.56 |
+| Turbo Pascal compile/run | 21.05 / 23.51 | 17.66 / 18.29 | 1.19× / 1.28× | 17.63 / 18.25 |
+| WordStar edit/save | 41.00 / 46.06 | 33.20 / 36.92 | 1.24× / 1.25× | 32.92 / 36.62 |
+| TYPE README.TXT [NOPAGE] | 42.39 / 44.98 | 24.92 / 25.19 | 1.70× / 1.79× | 24.03 / 24.22 |
+
+The seven selected BIOS optimizations also reduce these runtime costs relative to the **same BIOS with all seven OPT_* flags off**, holding the original ROM fixed. These are incremental gains, separate from the stock-system comparison above. Runtime tests use a true-drive 1571 boot disk; RAM-read rows show the first verified 20 KiB grouped read.
+
+| Workload | Flags off, cycles | Default flags on, cycles | Fewer cycles |
+| --- | ---: | ---: | ---: |
+| 1,024 console characters | 2,011,342 | 1,855,322 | 7.8% |
+| GeoRAM M: grouped read | 1,272,051 | 1,101,917 | 13.4% |
+| Internal N: grouped read | 1,316,937 | 1,097,933 | 16.6% |
+
+The application inputs are fixed, including a frozen README for TYPE. Our eight application/ROM combinations and all four flag/ROM file-benchmark combinations reproduced their cycle counts exactly on repeat. Results depend on the workload and disk rotation; the full report includes small regressions too. [Workloads, all ROM/reference-system comparisons, exact cycles and image hashes](docs/bios-optimization-integration.md)
+
 ## Choose a boot disk
 
 | C128 hardware | 1541, single-sided | 1571, double-sided | 1581, 3½-inch |
@@ -44,7 +65,7 @@ The family target selects these fixed variants, with the default 58K layout and 
 
 | Make option | Effect |
 | --- | --- |
-| `BANK23=y` | Build the expanded profile. The 8502 uses its remapped stack page to transfer N: sectors. N: holds 126 KiB of file data and can coexist with M:. |
+| `BANK23=y` | Build the expanded profile. The default hybrid N: driver uses the 8502 for bank-0 buffers and Z80 copies for eligible bank-1 buffers. N: holds 126 KiB of file data and can coexist with M:. |
 | `GEORAM=y` | Use a 512 KiB, 1 MiB, 2 MiB or 4 MiB GeoRAM for M:. The default M: driver detects REUs from 128 KiB to 16 MiB and triggers DMA on the 8502 at 1 MHz. |
 | `ACIA=y ACIA_ADDR=de00` | Include the SwiftLink-compatible 6551 driver, QTERM and INITACIA. Select `de00` (default), `df00` or `d700`. |
 | `ZCCP=y` | Boot the ZCPR 3.3-compatible ZCCP, load the C128 terminal definition and run PROFILE.SUB. D81 also includes DIFF 3.0. The default uses the FastCPM command processor. Both use ZPM3 BDOS. |
@@ -108,7 +129,7 @@ On an empty disk the Commodore layout offers 790 KiB. GP formats 6.5% sooner in 
 
 Modified ROMs, original CXROM sources, EPROM packaging and ROM-specific tests are maintained in [c128-z80-rom-optimized](https://github.com/ytmytm/c128-z80-rom-optimized). This repository builds and distributes CP/M disk images only; the original C128 ROM remains supported. The companion builds regional 16/32 KiB ROMs and keeps private 64 KiB inputs and outputs out of its public release.
 
-The companion ROM is a recommended optional upgrade for faster 80-column terminal operations. Its gains are independent of the disk BIOS improvements. CP/M performance comparisons use the original ROM; release verification also checks that the CP/M disks still work with the companion ROM. ROM performance measurements belong to that project.
+The companion ROM is a recommended optional upgrade for faster 80-column terminal operations. Its gains are independent of the disk BIOS improvements. Functional checks and performance workloads run with both ROMs. Headline disk-BIOS speedups hold the original ROM fixed; paired results show the additional ROM effect separately. ROM implementation and VDC-specific measurements remain in the companion project.
 
 ## Hardware test status
 
