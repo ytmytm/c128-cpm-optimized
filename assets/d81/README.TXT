@@ -122,6 +122,44 @@ INITACIA OFF        Drop DTR on that interface.
 QTERM and INITACIA match the ACIA address selected for this disk build.
 The default serial setting is 9600 baud, 8 data bits, no parity, 1 stop bit.
 
+PRELOADING PROGRAMS INTO RAM
+---------------------------
+Run these manually from USER 0 after booting this D81 as A:.
+SUBMIT RAM512       Essentials for a 512 KiB REU (also fits GeoRAM 512).
+SUBMIT RAMBIG       Full utility cache for REU/GeoRAM of 1 MiB or more.
+SUBMIT RAMN128      Lean cache for N: in internal banks 2/3 (BANK23=y).
+From another working drive: A:SUBMIT A:RAM512 (or RAMBIG/RAMN128).
+The source is logical A:, including when booting from IEC unit 9 or 10.
+The selected RAM drive must already be installed and have enough space.
+ACIA at DF00 disables M:; RAMN128 requires the expanded BIOS and hardware.
+A larger GeoRAM with a preserved old 512 KiB volume still needs RAM512.
+
+RAMN128 contains Pascal with messages/overlays, MBASIC, VDE and core tools.
+RAM512 also includes WordStar with its two editor overlays, text/archive
+utilities and the selected serial tools. RAMBIG adds installer files,
+manuals, MailMerge and the remaining system/disk utilities.
+Optional programs such as QTERM and DIFF are copied only when installed.
+
+Each script updates its explicit list of tool files in RAM user area 0.
+PIP [ORW] copies system/binary files and replaces read-only cached copies.
+No format or wildcard erase is performed; other RAM files are retained.
+The cache is refreshed even on a recognized battery-backed GeoRAM volume.
+Capacity budgets assume sufficient free blocks; leave room for work files.
+
+The final SETDEF makes M: (or N:) first, then the current drive, then A:.
+ZCCP builds also set the matching Z-System path using SETPTH10.
+The working drive and temporary-file drive are left unchanged.
+Run A:SETDEF to display the CP/M program search order.
+Choose one cache profile; if both M: and N: are populated, a manual
+SETDEF N:,M:,*,A: can put both ahead of the working drive and A:.
+ZCCP also needs SETPTH10 /C N0 M0 $$ A0 for that combined path.
+
+SETDEF affects command lookup, not the application's data-file opens.
+For RAM-based overlays, log M: (or N: for Pascal) before running the
+application, and use explicit disk filenames such as WS A:LETTER.TXT.
+In Turbo's W menu select A:SOURCE.PAS when the source stays on disk.
+Files saved to N: or an unbacked REU are lost when power is removed.
+
 COMPARING CONSOLE SPEED
 ----------------------
 TYPE README.TXT [NOPAGE] is a repeatable text/scrolling workload.

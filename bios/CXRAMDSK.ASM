@@ -107,6 +107,26 @@ RMfirst:
 	inr	a			; default to one sector
 RMlength:
 	mov	e,a
+	; REU DMA increments only the low 19 address bits, even on larger
+	; cartridges. End this group at the next 512 KiB boundary; later
+	; BIOS calls transfer the remaining pages with their own addresses.
+	dcr	a
+	jrz	RMcountready
+	lhld	@trk
+	mov	a,h
+	ani	7
+	cpi	7
+	jrnz	RMcountready
+	mov	a,l
+	add	e
+	jrnc	RMcountready
+	ora	a
+	jrz	RMcountready	; ending exactly at the boundary is safe
+	mov	a,l
+	cma
+	inr	a
+	mov	e,a
+RMcountready:
 	lhld	@dma
 	lda	@dbnk
 	ora	a

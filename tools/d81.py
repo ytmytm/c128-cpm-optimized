@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+from ramcache import scripts
+
 
 def sectors(source):
     for side in range(2):
@@ -45,12 +47,17 @@ def pack(source, system_track, additions=None):
     disk = bytearray([0xe5]) * (819200 - 5120)
     slot = 0
     block = 2
+    available = {}
     for pos in range(0, 4096, 32):
         entry = logical[pos:pos + 32]
         if entry[0] >= 16:
             continue
         extent = entry[12] + (entry[14] << 5)
         records = (extent % 2) * 128 + entry[15]
+        if entry[0] == 0:
+            rawname = bytes(c & 127 for c in entry[1:12])
+            name = rawname[:8].decode().rstrip() + '.' + rawname[8:].decode().rstrip()
+            available[name] = available.get(name, 0) + records*128
         for half in range(max(1, (records + 127) // 128)):
             header = bytearray(entry[:16])
             number = (extent & ~1) + half
@@ -68,7 +75,11 @@ def pack(source, system_track, additions=None):
             slot += 1
     zccp = any(logical[p] == 0 and bytes(c & 127 for c in logical[p+1:p+12]) == b'STARTZPMCOM'
                for p in range(0, 4096, 32))
-    for name, data in toolkit_files(zccp=zccp) if additions is None else additions:
+    extra = toolkit_files(zccp=zccp) if additions is None else additions
+    if additions is None:
+        available.update((name, (len(data)+127)//128*128) for name,data in extra)
+        extra += scripts(available)
+    for name, data in extra:
         stem, ext = name.upper().split('.')
         key = stem.ljust(8).encode() + ext.ljust(3).encode()
         if len(key) != 11 or any(disk[p] == 0 and bytes(c & 127 for c in disk[p+1:p+12]) == key

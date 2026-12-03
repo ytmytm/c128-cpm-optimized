@@ -44,3 +44,9 @@ The original BIOS/CCP, fixed-16-MiB REU startup, serial programs, formatters and
 This is a Z-System type-3 program loaded at 6000h, not an ordinary COM loaded unchanged at 0100h. The existing ZCCP loader handles it. The manifest's `requires: zccp` keeps it off ordinary-CCP disks; the D81 packer recognizes the ZCCP startup files in the source D71. It occupies 3,712 bytes, one directory entry and 4 KiB of allocation space.
 
 `make test-diff ZCCP=y` compares identical files, then checks the exact offsets and hex/decimal byte values for four differences. Both standard and expanded D700 builds passed and returned to CP/M. This is a byte comparison tool, useful for checking binary copies and locating changed bytes; `/I` ignores timestamps and `/V` enables verbose results.
+
+## RAM preload command search
+
+ZCCP builds additionally include **SETPATH Version 1.0**, shipped as SETPTH10.COM, byte for byte from the historical R6/ZPM `releases/zpmmin/setpth10.com`. The input hash is in the manifest. [Archived input](https://github.com/ytmytm/c128cpm/blob/ea765e4fe82b642e70150e95e604432875f88224/releases/zpmmin/setpth10.com) · [Winchester's Z-System startup description](https://www.neperos.com/article/pqo01c9e98a34255)
+
+The project generates RAM512.SUB, RAMBIG.SUB and RAMN128.SUB from the actual installed tool list. SETDEF is the existing Digital Research CP/M Plus utility. SETPTH10 sets ZCCP's separate Z-System path; SETDEF sets the CP/M SCB command-search order. SUBMIT expands `$$$$` in the script to the literal `$$` current-drive/current-user path entry. Both paths search the chosen RAM drive first, the current drive second and boot A: last. [Profiles and verification](../../docs/ram-cache.md)

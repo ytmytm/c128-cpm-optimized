@@ -159,5 +159,11 @@
     "source": "https://csdb.dk/release/?id=171699",
     "sha256": "d4b722201add299f33a3cb57937743ca01508ef6ad6992e945fa79296708f11e",
     "requires": "zccp"
+  },
+  {
+    "file": "SETPTH10.COM",
+    "source": "attic/c128cpm/releases/zpmmin/setpth10.com",
+    "sha256": "cf9f5f21f7e65b3d3f48cfdc0b934ac87db78d02bb41526f18be7ea28b3e88ad",
+    "requires": "zccp"
   }
 ]

@@ -26,3 +26,5 @@
 - Application benchmarks must let the CCP initialize before scripting a command. Its initial $0100 entry is the CCP itself. Restore temporary console-input hooks before timing. Use register-qualified checkpoints and validate the emitted RET; VICE monitor `@cpu` peeks can differ from Z80 execution mapping. Keep temporary application input adapters separate from shipped terminal installations. Turbo Pascal uses memory beyond the COM file as workspace, so an appended input stub is overwritten during compilation.
 
 - Identify imported utilities from their banners and exercised behavior, not filenames alone. XmikeX's ZDT12+ is a Day Timer, its SORT.DOC describes a different SORT interface, and a Z3ENV header alone does not require ZCCP (UNZIP works under the ordinary CCP). Preserve published benchmark input hashes when expanding the release toolkit or guide.
+
+- REU DMA increments only 19 address bits, even on cartridges larger than 512 KiB. Split MULTIO at each 512 KiB boundary and verify physical bytes, not just write/read symmetry: both directions can wrap identically while overwriting the directory. `make test-reu` includes this regression.

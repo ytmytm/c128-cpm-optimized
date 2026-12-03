@@ -82,6 +82,7 @@ help:
 	@echo 'make test-app-basic D81=path BANK23=y|n TPA60=y|n  Run archived BASIC-80 with synthetic file I/O'
 	@echo 'ZCCP=y       CP/M Plus command processor with ZCPR 3.3 compatibility; D81 also includes DIFF'
 	@echo 'make test-diff ZCCP=y BANK23=y|n  Verify equal/different files with DIFF on D81'
+	@echo 'make test-ramcache RAMCACHE=n128|reu512|reu1m|geo512|geo1m  Verify D81 preload scripts and search paths'
 	@echo 'make test-toolkit BANK23=y|n ZCCP=y|n  Verify D81 text/archive/uu utilities with synthetic files'
 	@echo 'make test-media-contents ACIA=y ACIA_ADDR=d700  Verify QTERM/all D71 files on D81 and report space'
 	@echo 'make test-qterm-irq ACIA=y ACIA_ADDR=de00|df00|d700  Verify QTERM receive banking'
@@ -104,8 +105,8 @@ build/1571.bin: tools/boot/1571.asm
 	acme -o $@ $<
 build/%.d64: build/%.d71 tools/d64.py tools/d81.py
 	python3 -B tools/d64.py $< $@
-build/%.d81: build/%.d71 assets/1581-system-track.bin tools/d81.py $(wildcard assets/d81/*)
-	python3 tools/d81.py $< assets/1581-system-track.bin $@
+build/%.d81: build/%.d71 assets/1581-system-track.bin tools/d81.py tools/ramcache.py $(wildcard assets/d81/*)
+	python3 -B tools/d81.py $< assets/1581-system-track.bin $@
 build/%.d71: build/1571.bin tools/build.py $(if $(filter y,$(REU_MOVE)),tests/experiments/z80-bios/reu-move.patch) assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
 	python3 tools/build.py $*
 test: all
@@ -152,6 +153,7 @@ test-bank23-full: $(expanded_disk)
 
 .PHONY: test-reu
 test-reu: $(standard_disk)
+	python3 -B tests/reu_boundary.py $<
 	@set -e; for kib in 128 256 512 1024 2048 4096 8192 16384; do PROFILE_SUFFIX="$(suffix)" python3 -B tests/reu.py $$kib; done
 	PROFILE_SUFFIX="$(suffix)" python3 -B tests/reu.py 512 --legacy
 	PROFILE_SUFFIX="$(suffix)" python3 -B tests/reu.py 512 --reserved
@@ -240,3 +242,8 @@ test-toolkit: $(selected) $(selected:.d71=.d81)
 test-diff: $(selected) $(selected:.d71=.d81)
 	@test "$(ZCCP)" = y || { echo 'DIFF requires ZCCP=y'; exit 1; }
 	python3 -B tests/diff.py $(selected)
+
+.PHONY: test-ramcache
+RAMCACHE ?= reu512
+test-ramcache: $(selected) $(selected:.d71=.d81)
+	python3 -B tests/ramcache.py $(selected) $(RAMCACHE)

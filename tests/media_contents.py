@@ -52,6 +52,15 @@ if __name__ == '__main__':
         stem, ext = name.split('.')
         key = (0, (stem.ljust(8)+ext.ljust(3)).encode())
         assert target[key][:len(data)] == data, ('D81 addition changed or missing', name)
+    from ramcache import PROFILES, scripts
+    available = {(key[1][:8].decode().rstrip()+'.'+key[1][8:].decode().rstrip()): len(data)
+                 for key,data in target.items() if key[0] == 0}
+    for name in PROFILES:
+        available.pop(name)
+    # Recreate the plan from installed binaries, including all optional tools.
+    for name,data in scripts(available):
+        stem,ext = name.split('.')
+        assert target[(0,(stem.ljust(8)+ext.ljust(3)).encode())][:len(data)] == data, name
     print(f'{image.stem}: QTERM {len(qterm)} bytes; all {len(source)} D71 files verified byte-for-byte on D81')
     print(f'D71: {free71} KiB free, {slots71}/128 directory entries used')
     print(f'D81: {free81} KiB free, {slots81}/128 directory entries used')
