@@ -80,6 +80,11 @@ C1571               Select the 1571 drive mode.
 ADDITIONAL TOOLS FROM XMIKEX
 ---------------------------
 VDE file.txt        Compact VDE 2.66 text editor, installed for C128.
+Ctrl-K S            Save the file and continue editing in VDE.
+Ctrl-K X            Save the file and exit VDE to CP/M.
+Ctrl-K Q            Quit VDE without saving the current changes.
+Ctrl-K D            Save the file and load another file in VDE.
+These VDE commands use WordStar-style keys: CTRL+K, then S/X/Q/D.
 SUPERZAP            Menu-based file and disk-sector editor, version 3.3.
 GREP pattern file   Search text using the bundled CP/M pattern matcher.
 GREP ALPHA IN.TXT >MATCH.TXT   Save matches (includes a file header).
