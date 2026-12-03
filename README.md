@@ -45,7 +45,7 @@ make image BANK23=y GEORAM=y ACIA=y ACIA_ADDR=d700 ZCCP=y
 # build/expanded-d700-geo-zccp.d64, .d71, .d81
 ```
 
-**D81 applications.** The 1581 images additionally include Turbo Pascal 3.00A with its compiler/installer files, WordStar 3.00 with overlays, Microsoft BASIC-80 5.21 and `README.TXT`. Turbo Pascal and WordStar are configured for C128 ADM-31 output. Run `TYPE README.TXT [NOPAGE]` for the tool guide and a repeatable text/scrolling workload. D64/D71 retain their smaller utility sets. [Application origins](assets/d81/ORIGINS.md)
+**D81 applications.** The 1581 images additionally include Turbo Pascal 3.00A with its compiler/installer files, WordStar 3.00 with overlays, Microsoft BASIC-80 5.21, selected XmikeX utilities and `README.TXT`. Turbo Pascal and WordStar are configured for C128 ADM-31 output. Run `TYPE README.TXT [NOPAGE]` for the tool guide and a repeatable text/scrolling workload. D64/D71 retain their smaller utility sets. The additional tools cover text search/sorting, checksums, legacy archives, uuencoding and Commodore/MS-DOS file transfer. [Application origins](assets/d81/ORIGINS.md)
 
 **RAM disks.** On GeoRAM, startup formats the directory of a cartridge with a missing or mismatched signature. A recognized signature preserves the volume across cold boots, including an existing 512 KiB layout on a larger cartridge. Internal N: preserves a recognized directory on reinitialization and loses its contents when power goes away. The standard and expanded default profiles both use two floppy directory buffers and twenty data buffers. [Buffer tuning and RAM transfer measurements](docs/performance.md)
 
@@ -90,7 +90,7 @@ Further physical reports can validate file transfers through M:/N:, GeoRAM persi
 
 For an independent CPU-handoff check, use `make test-startup-kernal64 KERNAL64_LIB=/path/to/kernal64/lib` or `make test-startup-z64k Z64K_JAR=/path/to/Z64K.jar`. These use the local private C128 ROM and Servant menu boot. [Emulator setup and scope](docs/cpu-startup.md#alternative-emulator-startup-checks)
 
-`make benchmark-apps TYPE_ROM_PAIR=y` times BASIC-80, Turbo Pascal, WordStar and TYPE on stock Commodore CP/M, reference ZPM and our BIOS; the optional ROM pair applies only to TYPE. `make test-media-contents ACIA=y ACIA_ADDR=d700` verifies D71/D81 file preservation, application additions and free space. `make test-app-basic D81=/path/to/zpm3.16mREU.zip` runs BASIC-80 arithmetic and disk write/readback against our BIOS. [Application inventory and results](docs/application-testing.md) · [D81 toolkit and application TODO](TODO.md)
+`make benchmark-apps TYPE_ROM_PAIR=y` times BASIC-80, Turbo Pascal, WordStar and TYPE on stock Commodore CP/M, reference ZPM and our BIOS; the optional ROM pair applies only to TYPE. `make test-toolkit` checks text processing, checksum output, stored ZIP extraction and PMA/uu round trips on temporary D81s. `make test-media-contents ACIA=y ACIA_ADDR=d700` verifies D71/D81 file preservation, application additions and free space. `make test-app-basic D81=/path/to/zpm3.16mREU.zip` runs BASIC-80 arithmetic and disk write/readback against our BIOS. [Application inventory and results](docs/application-testing.md) · [D81 toolkit and application TODO](TODO.md)
 
 ROM/VDC regressions run in the companion project. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM companion](docs/z80-rom.md) · [Further Z80 BIOS optimization research](docs/z80-bios-research.md)
 

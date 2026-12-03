@@ -3,8 +3,10 @@
 ## System disks
 
 - [x] Ship the corrected QTERM and INITACIA on ACIA-enabled D71 and D81 images; verify that every D71 file survives D81 packaging byte for byte.
-- [x] Add an explicit D81 toolkit list: Turbo Pascal, WordStar, MBASIC and a tool guide. D700 builds retain 258–260 KiB and 67 free directory entries. User areas share the same 128-entry directory.
-- [ ] Select and verify editor, debugger/disassembler, archive, search and checksum tools. The XmikeX disk provides candidates including VDE, SSED, SUPERZAP, TEDMON, ZDT12+, GREP, DIFF and archive utilities. Check dependencies, terminal setup and redistribution terms before including them. Some Z-System utilities may need an environment supplied by ZCCP.
+- [x] Add an explicit D81 toolkit list: Turbo Pascal, WordStar, MBASIC and a tool guide. D700 builds retain 60–62 KiB and 47 free directory entries. User areas share the same 128-entry directory.
+- [x] Curate seventeen additional XmikeX utility files for text, checksums, archives, uuencoding and Commodore/MS-DOS transfer. Preserve project BIOS/loader/serial/disk fixes. Omitted tools stay available on the original XmikeX disk; do not make a second project tools disk.
+- [x] Verify text processing, checksum output, stored ZIP extraction and PMA/uu round trips with both hardware profiles and both command processors.
+- [ ] Extend interactive VDE/SUPERZAP tests, legacy archive-method coverage and actual RDCBM/TRANS128 media transfer tests.
 - [ ] Consider an optional development toolkit with MAC/RMAC/LINK and system-generation tools. Preserve our corrected QTERM, INITACIA, FORMAT81 and DISKINFO when importing tools from reference disks. Check all ACIA address variants and directory capacity after additions.
 
 ## Application compatibility
@@ -17,7 +19,7 @@ See [the inventory and current results](docs/application-testing.md).
 - [ ] dBASE: create a synthetic database and index; append, update, order and reread records. Establish the exact application version.
 - [x] Configure WordStar 3.00 for ADM-31 and time loading, editing and saving a 100-line synthetic document on all three systems.
 - [ ] Add WordStar cursor/scrolling macros and larger documents.
-- [ ] Identify and exercise TE_C128; also evaluate VDE and SSED from the XmikeX reference.
+- [ ] Identify and exercise TE_C128; extend VDE coverage and evaluate SSED from the XmikeX reference.
 - [ ] Extend the application matrix to the two hardware profiles and both TPA layouts, with REU off/on and M:/N: workloads where relevant. Check persistence and bytes after returning to CP/M, not just an application banner.
 - [x] Add timed BASIC-80 file I/O, Pascal compile/run, WordStar edit/save and TYPE console workloads against the identified Commodore and ZPM references.
 - [ ] Extend representative application performance workloads. Separate cold and repeated operations and record emulator revision, drive, display mode and emulated cycles. Release headline speedups need the identified unmodified Commodore CP/M 3.0 baseline with original ROM.

@@ -100,6 +100,17 @@ assert stock_rom.is_file(), 'Set STOCK_ROM or ROM_PROJECT to locate original U35
 assert digest(stock_rom.read_bytes()) == '64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d'
 
 
+def measured_toolkit():
+    # Preserve the published workload when the release toolkit/guide grows.
+    recorded = json.loads((root/'docs/benchmarks/applications-2026-12-03.json').read_text())['application_hashes']
+    files = dict(toolkit_files())
+    files['README.TXT'] = text((root/'assets/baselines/application-readme-2026-12-03.txt').read_text())
+    selected = [(name, files[name]) for name in recorded]
+    for name, data in selected:
+        assert digest(data) == recorded[name], ('Published benchmark input changed', name)
+    return selected
+
+
 def trial(system, workload, optimized=False):
     label = f'{system}-{workload}' + ('-optimized-rom' if optimized else '')
     work = output/label
@@ -126,7 +137,7 @@ def trial(system, workload, optimized=False):
         (work/name).write_bytes(data)
     names = [work/name for name in [*payload, 'BEG.COM', 'MID.COM', 'DONE.COM']]
     ct(stage, 'p', *names)
-    tools = toolkit_files()
+    tools = measured_toolkit()
     if workload == 'pascal':
         # Turbo uses BIOS input directly, bypassing GET. Automate only its
         # blocking character input; leave output, compiler and file I/O intact.
@@ -230,6 +241,6 @@ if args.optimized_rom:
 version = subprocess.run([os.getenv('X128','x128'), '-version'], capture_output=True, text=True, check=True).stdout.strip()
 report = dict(emulator=version, machine='PAL C128, 128 KiB, 80 columns, original 16 KiB VDC; REU/GeoRAM off',
               drives='1581 true-drive emulation on 8 (OS) and 9 (identical application disk)',
-              application_hashes={name:digest(data) for name,data in toolkit_files()}, results=results)
+              application_hashes={name:digest(data) for name,data in measured_toolkit()}, results=results)
 (output/'results.json').write_text(json.dumps(report,indent=2)+'\n')
 print(output/'results.json')

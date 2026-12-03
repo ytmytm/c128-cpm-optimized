@@ -13,3 +13,26 @@ The builder applies two checked installation deltas in memory. The original exec
 - `wordstar-terminal.json` records the C128 ADM-31 terminal installation, replacing the archived Spectrum +3 VT52 settings. It selects ESC = cursor addressing, ESC T erase-to-end-of-line, ESC R/E delete/insert line, ESC )/( highlighting and ESC * initialization/exit clear. Extra terminal delays are zero because the BIOS completes VDC operations synchronously. The fields are documented in MicroPro's [WordStar 3.0 Installation Manual, May 1981, Appendix E](https://altairclone.com/downloads/manuals/WordStar%203%20Installation.pdf); the matching control codes are in `bios/CXEM.ASM`.
 
 The performance harness also makes temporary input adapters for Turbo Pascal and WordStar. These adapters are never shipped: they supply deterministic keys while retaining normal output, overlays, compilation, editing and disk I/O. Their hashes are recorded separately in benchmark results.
+
+## Curated XmikeX utilities
+
+Seventeen additional files are imported byte for byte from the same original D81. They are placed in user area 0 so the ordinary CCP can find them without the original M1: path/startup arrangement. Their exact input hashes are in the manifest.
+
+| Files | Purpose / identification |
+| --- | --- |
+| VDE.COM | VDE 2.66 (1988), E. Meyer; archived terminal installation identifies Commodore 128 |
+| SUPERZAP.COM | SUPERZAP 3.3 file/sector editor; W. M. Davidson and H. J. Sheldrake credited in binary |
+| GREP.COM, SORT.COM, WC.COM | Standalone text search, sorting and counts |
+| CRCK.COM, CRCK.DOC | Legacy CP/M checksum utility and its original instructions |
+| PMARC.COM, PMEXT.COM | PMarc 2.00 (Yoshihiko Mino) and PMext 2.22; create and extract PMA archives |
+| UNARC.COM | CP/M Archive File Extractor 1.6, 27 March 1987 |
+| UNZIP.COM | UNZIP 1.8, DPG; works with the ordinary CCP despite its Z3ENV header |
+| UNARJ.COM | CPM-UNARJ 1.00, P. R. Hunt; credits ideas from R. K. Jung's UNARJ 2.10 |
+| UNZOO.COM | Barebones Ooz 1.02 (1988), Rahul Dhesi |
+| UUENCODE.COM, UUDECODE.COM | Binary/text transfer encoding pair |
+| RDCBM.COM | Rob Tillotson's RDCBM 2.1, TurboPenguin Software; Commodore DOS/GEOS to CP/M transfer |
+| TRANS128.COM | C128/1571 MS-DOS/CP/M transfer utility |
+
+The original BIOS/CCP, fixed-16-MiB REU startup, serial programs, formatters and DISKINFO are not imported over the project versions. DIFF explicitly requires ZCPR 3.3 or later and is omitted. ZDT12+ is a Z-System **Day Timer**, not a debugger. The archive's SORT.DOC describes a different PCW sorting interface; it is not shipped with this SORT.COM. Other omitted programs remain available on the original XmikeX disk; no second project tools disk is produced.
+
+`make test-toolkit` verifies synthetic text filtering/sorting, WC output, checksum-file creation, stored ZIP extraction, PMA creation/extraction and uuencode/decode data. Both hardware profiles passed with the default CCP and with ZCCP. Interactive VDE/SUPERZAP operation, the other archive compression methods and actual RDCBM/TRANS128 media transfers are outside this automated test's coverage. No new terminal patches are applied to these utility inputs.

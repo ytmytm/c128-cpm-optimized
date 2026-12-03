@@ -80,6 +80,7 @@ help:
 	@echo 'make benchmark-apps APP_WORKLOADS="basic pascal wordstar type"  Compare stock/ZPM/ours on 1581s'
 	@echo 'ROM_PROJECT=../c128-z80-rom-optimized; TYPE_ROM_PAIR=y adds a TYPE-only optimized-ROM comparison'
 	@echo 'make test-app-basic D81=path BANK23=y|n TPA60=y|n  Run archived BASIC-80 with synthetic file I/O'
+	@echo 'make test-toolkit BANK23=y|n ZCCP=y|n  Verify D81 text/archive/uu utilities with synthetic files'
 	@echo 'make test-media-contents ACIA=y ACIA_ADDR=d700  Verify QTERM/all D71 files on D81 and report space'
 	@echo 'make test-qterm-irq ACIA=y ACIA_ADDR=de00|df00|d700  Verify QTERM receive banking'
 	@echo 'make test-interrupts Check Z80 interrupt state and RAM IRQ/NMI vectors'
@@ -228,3 +229,7 @@ TYPE_ROM_PAIR ?= n
 STOCK_ROM ?= $(ROM_PROJECT)/assets/roms/kernal.318020-05.bin
 benchmark-apps: build/standard.d81
 	python3 -B tests/app_performance.py --workloads $(APP_WORKLOADS) --rom-project "$(ROM_PROJECT)" --stock-rom "$(STOCK_ROM)" $(if $(filter y,$(TYPE_ROM_PAIR)),--optimized-rom)
+
+.PHONY: test-toolkit
+test-toolkit: $(selected) $(selected:.d71=.d81)
+	python3 -B tests/toolkit.py $(selected)

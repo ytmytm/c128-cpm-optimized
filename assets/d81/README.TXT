@@ -71,6 +71,42 @@ Formatting destroys files. Select the intended work disk carefully.
 CONF / KEYFIG       Configure BIOS and keyboard settings, when present.
 C1571               Select the 1571 drive mode.
 
+ADDITIONAL TOOLS FROM XMIKEX
+---------------------------
+VDE file.txt        Compact VDE 2.66 text editor, installed for C128.
+SUPERZAP            Menu-based file and disk-sector editor, version 3.3.
+GREP pattern file   Search text using the bundled CP/M pattern matcher.
+GREP ALPHA IN.TXT >MATCH.TXT   Save matches (includes a file header).
+SORT <IN.TXT >OUT.TXT         Sort ASCII lines alphabetically.
+WC file.txt         Count lines, words and characters.
+CRCK file.txt       Calculate the legacy CP/M checksum.
+CRCK file.txt F     Also write checksums to CRCKLIST.CRC.
+CRCK.DOC           Describes the checksum utility.
+
+PMARC SAVE FILE.TXT              Create/update SAVE.PMA.
+PMEXT SAVE                      List members of SAVE.PMA.
+PMEXT SAVE A:                   Extract all members to A:.
+PMEXT SAVE FILE.TXT=RESTORE.TXT   Extract a member under a new name.
+UNARC SAVE.ARC                  List an ARC archive.
+UNARC SAVE.ARC A:               Extract its files to A:.
+UNZIP SAVE.ZIP                  List a ZIP archive.
+UNZIP SAVE.ZIP A:               Extract its files to A:.
+UNARJ SAVE.ARJ                  List an ARJ archive.
+UNARJ E SAVE.ARJ                Extract an ARJ archive.
+UNZOO l SAVE.ZOO                List a ZOO archive; x extracts, t tests.
+These are legacy archive utilities; supported methods vary by version.
+
+UUENCODE FILE.BIN    Encode a binary file as FILE.UUE for text transfer.
+UUDECODE FILE.UUE    Decode a file; its header supplies the output name.
+RDCBM               Rob Tillotson's Commodore DOS/GEOS to CP/M transfer.
+RDCBM destinations are A: through E: and M:; choose drives in its menu.
+TRANS128            MS-DOS/CP/M transfer utility for the C128 and 1571.
+TRANS128's formatting command targets A:; use a separate work disk.
+
+The full original XmikeX disk provides additional software and manuals.
+Our BIOS, boot loader, QTERM, INITACIA and formatters remain the project
+versions. This disk does not require the original package's 16 MiB REU.
+
 OPTIONAL HARDWARE
 -----------------
 M:                  REU or GeoRAM disk, if included and detected.

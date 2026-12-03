@@ -68,5 +68,90 @@
     "file": "MBASIC.COM",
     "source": "https://csdb.dk/release/?id=171699",
     "sha256": "4deccfc2cfd2af553cd15ff6ef21d11b97a23b50999d35d4d9cbb4db270fe91f"
+  },
+  {
+    "file": "VDE.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "8284b77a85b7205563c62c75cbdfccb252eff729927181a258d18c89d85cb30e"
+  },
+  {
+    "file": "SUPERZAP.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "cdcb6a7d790bb7583e318a797299e18c797475a92186e6485d64e06b7366b550"
+  },
+  {
+    "file": "GREP.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "67ee888deca60f197454a08848e6b40017b04a51931622966548838109f917f2"
+  },
+  {
+    "file": "WC.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "d48bfe050e03ff63eaa19c81bf1748a62285086fa0b64e6413ca66617f9ac3fe"
+  },
+  {
+    "file": "SORT.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "839d801666dd399def0cc629b61fe61c02e148a8cc431588629d29d1dd514b12"
+  },
+  {
+    "file": "CRCK.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "3b05a40c6b8ff6f98437b9fe51063c3d7e68ed0dacb2af2b5f6193d738ca1734"
+  },
+  {
+    "file": "CRCK.DOC",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "868c740bc70d7644f74ca4a14551ee74ae3cc49edbd6c7d69008e22f64a8e539"
+  },
+  {
+    "file": "PMARC.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "28aa664d70d6c464d459a7e2db8be5b2a22d62d4d41485e5acd58f27b7ce32da"
+  },
+  {
+    "file": "UNARC.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "a2d9835668e0bc0aa1b618fa43abb58a15c6b4fa6f10422b709511661d1cb9d4"
+  },
+  {
+    "file": "UNZIP.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "0031049e5d2e73f0042121fdee621c183141efe4dc586d9583fb4aeca2250bcc"
+  },
+  {
+    "file": "UNARJ.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "17ba29ede11cfddc18fcd5e8589d6a6947810f5ce7f3484804167c4d5b961fec"
+  },
+  {
+    "file": "UNZOO.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "8bd6862f04bff951bf3116d68bcacc219bcba411c851cb40b09098834629ca4e"
+  },
+  {
+    "file": "UUENCODE.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "f362e16e7ac39f6c34980507d1b9324f0375ea4bb74ffe27aaa1e1d926d25b56"
+  },
+  {
+    "file": "UUDECODE.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "28f59ba4d3ee8bafd0d4b7653d42caaece7923f1f550a471bd9f05e9dba7faa4"
+  },
+  {
+    "file": "RDCBM.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "2e5f5b2651e08911380e07a2ba05e98d8ddcdb20f8263753141410a0f9b66a18"
+  },
+  {
+    "file": "TRANS128.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "290e23966e588a2818cc56c6d6e162c03734af903785b9565e4e8a5a382e87e5"
+  },
+  {
+    "file": "PMEXT.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "3c5626f2629a82c3d214b6c1a88d28f4f411bd1801ac6b7cc8640cebbd9990f7"
   }
 ]

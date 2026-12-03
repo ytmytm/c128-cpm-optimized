@@ -10,7 +10,7 @@ This runs BASIC-80 file I/O, Turbo Pascal compilation/execution, WordStar editin
 
 ## Shipped D81 toolkit
 
-D81 adds Turbo Pascal 3.00A with its compiler, installer and companion files, WordStar 3.00 with overlays, Microsoft BASIC-80 5.21 and README.TXT. The guide describes the tools and basic commands. Turbo Pascal and WordStar have checked ADM-31 terminal installations; the original archived executables remain unchanged as build inputs. [File list, sources and installation deltas](../assets/d81/ORIGINS.md)
+D81 adds Turbo Pascal 3.00A with its compiler, installer and companion files, WordStar 3.00 with overlays, Microsoft BASIC-80 5.21, seventeen curated XmikeX utility files and README.TXT. The guide describes the tools and basic commands. Turbo Pascal and WordStar have checked ADM-31 terminal installations; the original archived executables remain unchanged as build inputs. [File list, sources and installation deltas](../assets/d81/ORIGINS.md)
 
 ACIA-enabled D71 and D81 builds also ship corrected QTERM and INITACIA for the selected address. For example, use `make ACIA=y ACIA_ADDR=d700`. QTERM contains the bank-safe interrupt hook described in the [improvements register](improvements.md). Builds with `ACIA=n` omit these serial programs.
 
@@ -18,10 +18,12 @@ QTERM.COM contains 16,256 bytes in CP/M records and occupies 16 KiB. Current D70
 
 | Profile | D71 free | D71 directory entries used | D81 free | D81 directory entries used |
 | --- | ---: | ---: | ---: | ---: |
-| standard | 16 KiB | 36 / 128 | 260 KiB | 61 / 128 |
-| expanded | 14 KiB | 36 / 128 | 258 KiB | 61 / 128 |
+| standard | 16 KiB | 36 / 128 | 62 KiB | 81 / 128 |
+| expanded | 14 KiB | 36 / 128 | 60 KiB | 81 / 128 |
 
 `make test-media-contents ACIA=y ACIA_ADDR=d700` verifies every shared D71 file byte for byte, QTERM's patched interrupt destination and every D81 addition against its checked input and installation delta. All user areas share the 128-entry directory. D81 startup was also checked on unit 10 with the standard profile and unit 8 with expanded hardware.
+
+`make test-toolkit` checks filtering/sorting, word counts, checksum-file creation, stored ZIP extraction and PMA/uu round trips with synthetic data. It passed standard and expanded hardware with both default CCP and ZCCP. The [curation register](../assets/d81/ORIGINS.md#curated-xmikex-utilities) distinguishes tested paths from remaining interactive/format coverage.
 
 ## Archival applications
 
@@ -46,7 +48,7 @@ WS.COM      14b27188e5b7394fc46870736ec817dc2b7b9f0d4ebaf4ed658d517bf6dcc436
 
 The owner supplied `attic/zpm3.16mREU.zip` from [XmikeX's ZPM3 BootDisk V6.2b](https://csdb.dk/release/?id=171699). It contains a D81, README, REU-size patch instructions and screenshot. Its name describes a system configured for a 16 MiB REU; the image itself is an ordinary 819,200-byte D81.
 
-Its utility areas contain MBASIC, VDE, SSED, QTERM/QTERMSL, SUPERZAP, TEDMON, ZDT12+, ZFILER, DIFF, SORT, GREP/ZGREP, WC, archive programs and disk utilities. Turbo Pascal, dBASE and WordStar are absent. The original directory is full. Only MBASIC has been imported into the new D81 toolkit from this reference so far; it does not replace our corrected QTERM or disk utilities.
+Its utility areas contain MBASIC, VDE, SSED, QTERM/QTERMSL, SUPERZAP, TEDMON, ZDT12+, ZFILER, DIFF, SORT, GREP/ZGREP, WC, archive programs and disk utilities. Turbo Pascal, dBASE and WordStar are absent. The original directory is full. The curated toolkit now imports MBASIC plus VDE, SUPERZAP, text/checksum tools, archive utilities, uuencoding and the RDCBM/TRANS128 transfer programs. It does not replace our corrected QTERM or disk utilities. The original disk remains the source for omitted programs; no second project distribution is needed.
 
 Original D81 SHA-256:
 

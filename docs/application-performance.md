@@ -8,6 +8,8 @@ The stock baseline is Commodore's **28 May 1987 CP/M 3.0**, official 1581 disk 6
 
 Our comparison is `standard.d81`, default 58K layout, ZPM3 BDOS and FastCPM CCP, with optional research switches off. The result artifact records the exact generated-image and ROM hashes. All three operating systems use identical application-disk bytes for each workload. The ZPM reference is distinct from XmikeX's REU-configured system; XmikeX supplied MBASIC, not the baseline BIOS for this comparison.
 
+The recorded table is a snapshot from before the later XmikeX utility additions. The benchmark pins the original application list and README text against the recorded hashes; its README source is preserved in `assets/baselines/application-readme-2026-12-03.txt`. The current shipped guide is longer. Rebuilding a later OS image may change its boot-image hash, so use the recorded hashes to identify the measured build. Adding tools does not rewrite these historical results.
+
 ## Workloads and timing boundaries
 
 Each command sequence runs twice in one session. A transient marker starts the first timer before application loading; the next marker stops it after returning through the CCP and starts the second timer. Times include program/source loading, overlays, actual output/file operations, normal warm return, SUBMIT/CCP processing and loading the ending marker. Boot, initial command injection and human typing delays are excluded. A first run is cold with respect to the application, after the application drive's directory was logged in by the start marker. A repeated run keeps the OS/drive caches and filesystem state left by the first command; it is not guaranteed to be faster. Rotational position, command loading and cache eviction still matter.

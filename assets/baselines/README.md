@@ -6,3 +6,5 @@
 - `zpm.d81`: the independent `Commodore_ZPM_System` distribution from the Zimmers CP/M system archive. This is the reference ZPM system used in the comparison; it is distinct from XmikeX's 16 MiB REU boot configuration.
 
 The same application D81 on unit 9 is used for each operating system. The native reference boot disks remain on unit 8. This retains the original systems while matching application bytes, disk layout and drive hardware.
+
+`application-readme-2026-12-03.txt` preserves the guide used for the published application benchmark. The harness converts it to CP/M CRLF/EOF and validates the original application's file set against the recorded result hashes. Later release-toolkit additions are excluded from that benchmark's application disk.
