@@ -7,6 +7,11 @@ Hardware options are selected when building the disk, not by this document.
 
 GETTING STARTED
 ---------------
+The boot unit becomes A: by swapping its assignment with IEC unit 8.
+Boot from #8:  A:=#8,  B:=#9, C:=#10, D:=#11.
+Boot from #10: A:=#10, B:=#9, C:=#8,  D:=#11.
+Absent units are not skipped: without #9, B: still refers to #9.
+
 DIR                 List files on the current disk.
 SHOW                Report disk and system information.
 HELP                Read the CP/M help database.
@@ -131,6 +136,15 @@ QTERM               Serial terminal on ACIA-enabled images.
 INITACIA            Enable the selected SwiftLink-compatible interface.
 INITACIA OFF        Drop DTR on that interface.
 QTERM and INITACIA match the ACIA address selected for this disk build.
+Original CMD SwiftLink defaults to DE00; DF00 is an alternative setting.
+For D700, the interface hardware must actually decode D700.
+Build matching images on Linux (all three media formats are produced):
+make image ACIA=y ACIA_ADDR=de00  -> build/standard-de00.d81
+make image ACIA=y ACIA_ADDR=df00  -> build/standard-df00.d81
+make image ACIA=y ACIA_ADDR=d700  -> build/standard-d700.d81
+Add BANK23=y for expanded hardware, ZCCP=y for Z-System.
+The build sets software addresses; it does not relocate the hardware.
+Plain standard/expanded images have ACIA disabled.
 The default serial setting is 9600 baud, 8 data bits, no parity, 1 stop bit.
 In this C128 QTERM version, press CTRL+O, release CTRL, then:
 ?                   Show command help.

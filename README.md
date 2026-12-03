@@ -43,6 +43,15 @@ For example: `standard.d81` or `expanded-d700-zccp.d71`. An external REU alone u
 
 Select the **80-column display**, mount the disk and enter `BOOT` in BASIC 7.0, or `BOOT U10` for unit 10. Use `DIR [SYS]` to list system utilities. Startup is hardware-confirmed on unit 8; other units have emulator coverage.
 
+The BIOS swaps the boot unit with #8; it does not shift the other devices or skip absent ones:
+
+| Boot command | A: | B: | C: | D: |
+| --- | --- | --- | --- | --- |
+| `BOOT` (unit 8) | #8 | #9 | #10 | #11 |
+| `BOOT U10` | #10 | #9 | #8 | #11 |
+
+For example, without a device #9, B: still refers to #9.
+
 ## Tools and RAM disks
 
 **D81** includes Turbo Pascal 3.00A, WordStar 3.00, BASIC-80 (`MBASIC`), VDE, text/archive/transfer utilities and a `README.TXT` guide. Serial builds include QTERM. **D71** carries the system utilities; **D64** is the smaller core set. Run `TYPE README.TXT [NOPAGE]` on D81 for the full tool guide.
@@ -70,7 +79,17 @@ Turbo Pascal's **Ctrl-K D only returns to the menu**; use **S** to save. VDE's C
 
 ### ACIA / SwiftLink essentials
 
-Use an image built for your interface address: `-d700` images are ready-made; build DE00/DF00 variants with `ACIA=y ACIA_ADDR=de00` (or `df00`). The driver expects the SwiftLink double-speed crystal. With REU use DE00 or D700; with GeoRAM use D700. DF00 disables REU M:.
+The original **CMD SwiftLink-232 defaults to $DE00**; $DF00 is its alternative hardware setting. Match the image to the address actually decoded by your interface:
+
+| ACIA address | Build command | Example output |
+| --- | --- | --- |
+| **$DE00** (original SwiftLink default) | `make image ACIA=y ACIA_ADDR=de00` | `build/standard-de00.d81` |
+| **$DF00** (relocated interface) | `make image ACIA=y ACIA_ADDR=df00` | `build/standard-df00.d81` |
+| **$D700** (C128-specific relocation/internal interface) | `make image ACIA=y ACIA_ADDR=d700` | `build/standard-d700.d81` |
+
+Add `BANK23=y` for expanded hardware or `ZCCP=y` for Z-System. Each command produces all three disk formats; `-d700` variants are also in the ready-made family. `make image ACIA=y` selects DE00; plain `standard`/`expanded` images have **ACIA disabled**.
+
+The build configures the BIOS, QTERM and INITACIA together; it does **not** change the hardware address. D700 requires an interface already decoding D700 (a hardware modification on an original SwiftLink). The driver expects the SwiftLink double-speed crystal. With REU use DE00 or D700; with GeoRAM use D700. DF00 disables REU M:. [CMD hardware instructions](https://retro-bobbel.de/zimmers/cbm/manuals/cmd/CMD-SwiftLink-232.pdf#page=4) · [D700 developer notes](https://groups.google.com/g/comp.sys.cbm/c/38bqCri1DqQ).
 
 Run **`QTERM`** for the serial terminal. In this C128 version, commands start with **Ctrl-O**, followed by:
 
