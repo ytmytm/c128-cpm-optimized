@@ -8,24 +8,27 @@ Install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers,
 
 ```sh
 make help
-make -j2                      # all six default boot disks in build/
-make -j2 family               # complete eight-variant family, 24 boot disks
+make -j2                      # default family: 36 boot disks in build/
+make -j2 family               # same twelve-variant family, 36 boot disks
+make -j2 all                  # both profiles with selected configuration flags
 make image                    # standard profile, all three disk formats
 x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
 ```
 
 Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LINK, GENCPM and ADDBIOS toolchain via `bios/CZ.SUB`. The build installs the resulting `CPM+.SYS` into the FastCPM template and generates the other two media. The standalone system file and build log are in each profile's build directory.
 
-`make family` builds the complete release family below. Each name has `.d64`, `.d71` and `.d81` versions in `build/` (24 disks total):
+`make family` builds the complete release family below. Each name has `.d64`, `.d71` and `.d81` versions in `build/` (36 disks total):
 
 | Hardware | FastCPM CCP + ZPM3 | ZCCP/Z-System + ZPM3 |
 | --- | --- | --- |
 | Stock C128, REU M: | `standard` | `standard-zccp` |
+| Stock C128, REU M:, SwiftLink at DE00 | `standard-de00` | `standard-de00-zccp` |
 | Stock C128, REU M:, SwiftLink at D700 | `standard-d700` | `standard-d700-zccp` |
 | 256 KiB C128, REU M:, internal N: | `expanded` | `expanded-zccp` |
+| 256 KiB C128, REU M:, internal N:, SwiftLink at DE00 | `expanded-de00` | `expanded-de00-zccp` |
 | 256 KiB C128, REU M:, internal N:, SwiftLink at D700 | `expanded-d700` | `expanded-d700-zccp` |
 
-The family target selects these fixed variants, with the default 58K layout and REU driver. Use `make image` for other configurations. Every ZCCP disk includes the ZCPR 3.3-compatible command processor, environment installer, startup alias, LOADSEG and the C128 terminal definition; D81 also supplies DIFF and SETPTH10. `make test-family` boots all 24 disks and checks the installed terminal record and Z-System CPU-speed field on the ZCCP variants. Plain `make` continues to build both profiles with the selected configuration flags.
+The family target selects these fixed variants, with the default 58K layout and REU driver. Use `make image` for other configurations. Every ZCCP disk includes the ZCPR 3.3-compatible command processor, environment installer, startup alias, LOADSEG and the C128 terminal definition; D81 also supplies DIFF and SETPTH10. `make test-family` boots all 36 disks and checks the installed terminal record and Z-System CPU-speed field on the ZCCP variants. Plain `make` builds this family. Use `make all` to build both profiles with selected configuration flags, or `make image` for the selected hardware profile.
 
 ## Configure an image
 
@@ -99,6 +102,6 @@ On an empty disk the Commodore layout offers 790 KiB. GP formats 6.5% sooner in 
 
 ## Verification
 
-GitHub Actions only builds the 24-image family and uploads disk images with SHA-256 checksums. It does not install emulators, use private ROMs or run tests.
+GitHub Actions only builds the 36-image family and uploads disk images with SHA-256 checksums. It does not install emulators, use private ROMs or run tests.
 
 Local verification remains available through `make help`, including `make test`, `make test-boot`, `make test-reu`, `make test-georam` and `make test-ramcache`. Emulator tests operate on temporary media and require the appropriate C128 and drive ROMs. [Application workloads](application-testing.md), [startup and hardware reports](cpu-startup.md) and [optimization acceptance results](bios-optimization-integration.md) describe their scope.
