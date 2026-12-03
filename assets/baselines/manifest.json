@@ -1,0 +1,14 @@
+[
+  {
+    "file": "stock-1581.d81",
+    "url": "https://www.zimmers.net/anonftp/pub/cbm/demodisks/c128/cpm.622-5002336.d81.gz",
+    "sha256": "5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819",
+    "size": 819200
+  },
+  {
+    "file": "zpm.d81",
+    "url": "https://www.zimmers.net/anonftp/pub/cpm/sys/c128/system/Commodore_ZPM_System.d81.gz",
+    "sha256": "404d03ec390627eaec79231f6791d1ee4b7e0dbeafcbe29f3d4acd2a41df2fe5",
+    "size": 819200
+  }
+]

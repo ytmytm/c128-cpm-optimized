@@ -10,3 +10,8 @@ bios/*.DAT text eol=lf
 archive/cxrom/*.ASM -text
 archive/cxrom/*.LIB -text
 archive/cxrom/*.SUB -text
+*.d81 binary
+*.OVR binary
+*.DTA binary
+*.MSG binary
+assets/d81/README.TXT text eol=lf

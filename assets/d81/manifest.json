@@ -1,0 +1,72 @@
+[
+  {
+    "file": "TURBO.COM",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "5a85eff39073af091f3b9391f5f644f33648591040c6523192dc0c6249c32dca"
+  },
+  {
+    "file": "TURBO.MSG",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "b252e3b86080936a814c7ce3d3d14874dede662b5dc6e824c4931726e2fe0b2c"
+  },
+  {
+    "file": "TURBO.OVR",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "34a6ee6e5247828917ced2357696435b86419512c072ea8712777ead2cdbee81"
+  },
+  {
+    "file": "TURBOMSG.OVR",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "5b19ba411ade267cc05e85884909d0609ebbf2cb798209ce54df67538ea0239c"
+  },
+  {
+    "file": "TINST.COM",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "4a39b7ccf6d0f35cecdbac57dfc78bf8d3d9547ab06f1d9429db7ff6621bfbe7"
+  },
+  {
+    "file": "TINST.DTA",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "8315874175d3f497591049ca6100c96f6b0b76d3fbb767da92d1b0cc6fd1afb0"
+  },
+  {
+    "file": "TINST.MSG",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "0a6f253064e0cfe09d21c3321bd94a79258c858dba85509d1f7bd5ff966e7d0f"
+  },
+  {
+    "file": "TINSTMSG.OVR",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "b5d396210392059f9bba4444f59a6df8924f20da4253a22fefcfdd673dfc5aef"
+  },
+  {
+    "file": "TLIST.COM",
+    "source": "attic/c128cpm/turbo.d64",
+    "sha256": "77ebcd4533f9d398d56f524656fc6c4c3ac8eee9d128a17adfa1c3b52352db5c"
+  },
+  {
+    "file": "WS.COM",
+    "source": "attic/c128cpm/ws.d64",
+    "sha256": "14b27188e5b7394fc46870736ec817dc2b7b9f0d4ebaf4ed658d517bf6dcc436"
+  },
+  {
+    "file": "WSMSGS.OVR",
+    "source": "attic/c128cpm/ws.d64",
+    "sha256": "55e6dfa52161d292739dc76b49e2e04c4e2b04c860e4d61646a5667307c480a9"
+  },
+  {
+    "file": "WSOVLY1.OVR",
+    "source": "attic/c128cpm/ws.d64",
+    "sha256": "00bf1d3f02639afa54362314a461b8c17a64f948c2a51b8254e14ee9561db120"
+  },
+  {
+    "file": "MAILMRGE.OVR",
+    "source": "attic/c128cpm/ws.d64",
+    "sha256": "f631fe5f3ab16085bbf996ad8c665b0a1e26d7f943777b6fb3860fb0b73b33db"
+  },
+  {
+    "file": "MBASIC.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "4deccfc2cfd2af553cd15ff6ef21d11b97a23b50999d35d4d9cbb4db270fe91f"
+  }
+]

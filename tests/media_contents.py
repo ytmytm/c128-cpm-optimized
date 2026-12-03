@@ -34,16 +34,22 @@ def contents(path):
     return files, free_kib, slots
 
 
-image = Path(sys.argv[1])
-source, free71, slots71 = contents(image)
-target, free81, slots81 = contents(image.with_suffix('.d81'))
-for key, data in source.items():
-    assert target.get(key) == data, ('D81 file changed or missing', key)
-if (0, b'QTERM   COM') not in source:
-    raise SystemExit('QTERM packaging check requires ACIA=y')
-qterm = source[(0, b'QTERM   COM')]
-assert qterm[0x1bb:0x1bf] == bytes.fromhex('21 ba fd 00'), 'Unpatched QTERM IRQ destination'
-assert source[(0, b'INITACIACOM')], 'INITACIA missing'
-print(f'{image.stem}: QTERM {len(qterm)} bytes; all {len(source)} D71 files verified byte-for-byte on D81')
-print(f'D71: {free71} KiB free, {slots71}/128 directory entries used')
-print(f'D81: {free81} KiB free, {slots81}/128 directory entries used')
+if __name__ == '__main__':
+    image = Path(sys.argv[1])
+    source, free71, slots71 = contents(image)
+    target, free81, slots81 = contents(image.with_suffix('.d81'))
+    for key, data in source.items():
+        assert target.get(key) == data, ('D81 file changed or missing', key)
+    if (0, b'QTERM   COM') not in source:
+        raise SystemExit('QTERM packaging check requires ACIA=y')
+    qterm = source[(0, b'QTERM   COM')]
+    assert qterm[0x1bb:0x1bf] == bytes.fromhex('21 ba fd 00'), 'Unpatched QTERM IRQ destination'
+    assert source[(0, b'INITACIACOM')], 'INITACIA missing'
+    from d81 import toolkit_files
+    for name, data in toolkit_files():
+        stem, ext = name.split('.')
+        key = (0, (stem.ljust(8)+ext.ljust(3)).encode())
+        assert target[key][:len(data)] == data, ('D81 addition changed or missing', name)
+    print(f'{image.stem}: QTERM {len(qterm)} bytes; all {len(source)} D71 files verified byte-for-byte on D81')
+    print(f'D71: {free71} KiB free, {slots71}/128 directory entries used')
+    print(f'D81: {free81} KiB free, {slots81}/128 directory entries used')
