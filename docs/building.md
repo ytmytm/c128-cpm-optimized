@@ -60,6 +60,8 @@ VDE 2.66 uses WordStar-style commands: **Ctrl-K S** saves and continues editing,
 
 **Serial.** GeoRAM occupies both cartridge I/O regions, so use `d700` for a simultaneous ACIA. Use `de00` or `d700` with an REU. The `df00` ACIA build omits REU M:. All addresses assume the SwiftLink double-speed crystal. The BIOS starts at 9600 baud, 8N1. Use `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551` for CP/M AUX, or run `QTERM` directly. ACIA-enabled D71 and D81 images include the corrected QTERM and INITACIA for the selected address. The QTERM receive hook also supports the lower TPA left by SUBMIT. `INITACIA OFF` drops DTR and `INITACIA` enables the interface again. [QTERM manual](QTERM.DOC) · [Chat scripts](QTCHAT.DOC)
 
+The C128 QTERM installation uses **Ctrl-O** as its command prefix, overriding the generic manual's Ctrl-backslash default: Ctrl-O ? opens help, Ctrl-O B sets baud/format, Ctrl-O Q returns to CP/M and Ctrl-O comma briefly drops DTR. See the [C128 patch source](../assets/programs/QT-C128X.Z).
+
 **Transient program space.** The 60K configuration gives a program starting at $0100 61,184 bytes below resident BDOS. With ZCCP the installed environment takes another 1 KiB. The default layout offers better compatibility for programs that access BIOS data directly. [60K compatibility and measurements](mw09.md#60-kib-tpa)
 
 ## Select runtime optimizations

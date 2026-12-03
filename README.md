@@ -68,6 +68,21 @@ Press **Ctrl-K**, release Ctrl, then press the second letter.
 
 Turbo Pascal's **Ctrl-K D only returns to the menu**; use **S** to save. VDE's Ctrl-K D saves and loads another file.
 
+### ACIA / SwiftLink essentials
+
+Use an image built for your interface address: `-d700` images are ready-made; build DE00/DF00 variants with `ACIA=y ACIA_ADDR=de00` (or `df00`). The driver expects the SwiftLink double-speed crystal. With REU use DE00 or D700; with GeoRAM use D700. DF00 disables REU M:.
+
+Run **`QTERM`** for the serial terminal. In this C128 version, commands start with **Ctrl-O**, followed by:
+
+| Key | Action |
+| --- | --- |
+| `?` | Show help |
+| `B` | Set baud/format, e.g. `9600 8N1` |
+| `Q` | Return to CP/M |
+| `,` | Hang up by briefly dropping DTR |
+
+For CP/M programs using AUX, run `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551`; the BIOS defaults to **9600 baud, 8N1**. `INITACIA` enables the interface; `INITACIA OFF` drops DTR. QTERM uses its own serial driver. [Serial setup](docs/building.md#configure-an-image) · [QTERM commands](docs/QTERM.DOC).
+
 ## Build on Linux
 
 Install GNU Make ≥4.3, C/C++ compilers, ncurses headers, ACME, GNU binutils, Git and Python ≥3.9. On Debian/Ubuntu:

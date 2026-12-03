@@ -132,6 +132,17 @@ INITACIA            Enable the selected SwiftLink-compatible interface.
 INITACIA OFF        Drop DTR on that interface.
 QTERM and INITACIA match the ACIA address selected for this disk build.
 The default serial setting is 9600 baud, 8 data bits, no parity, 1 stop bit.
+In this C128 QTERM version, press CTRL+O, release CTRL, then:
+?                   Show command help.
+B                   Set baud/format; for example, enter 9600 8N1.
+Q                   Return to CP/M.
+,                   Hang up by briefly dropping DTR.
+For CP/M programs using AUX, run these commands at the CP/M prompt:
+DEVICE AUXIN:=6551
+DEVICE AUXOUT:=6551
+QTERM uses its own driver and does not require this AUX routing.
+Use DE00 or D700 with REU; use D700 with GeoRAM. DF00 disables REU M:.
+The interface must use the SwiftLink double-speed crystal.
 
 PRELOADING PROGRAMS INTO RAM
 ---------------------------
