@@ -26,6 +26,8 @@ Times are seconds, including program loading and I/O. Speedups compare against o
 
 Measured in emulated PAL time on VICE x128 3.8 r44935, 80 columns, 16 KiB VDC and matched true-drive 1581s. These are workload-specific emulator results. [Method, cycles, ZPM comparison and paired-ROM results](docs/bios-optimization-integration.md). The optional [optimized C128 ROM](https://github.com/ytmytm/c128-z80-rom-optimized) provides a separate improvement, particularly for screen output.
 
+![C128 CP/M: D81 boot, REU preload, Pascal, WordStar and SwiftLink](docs/images/c128-cpm-demo.gif)
+
 ## Install and boot
 
 Use release images or download `c128-cpm-disk-images` from a successful GitHub Actions build.
