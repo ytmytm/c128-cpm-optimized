@@ -67,6 +67,8 @@ The curated XmikeX import adds seventeen original utility files for text, checks
 
 The existing `ZCCP=y` environment implements ZCPR 3.3 for CP/M Plus; [Winchester's original description and the local startup](mw09.md#z-system-startup) distinguish it from the ZPM3 BDOS replacement. ZCCP-enabled D81 images now conditionally ship DIFF 3.0 from XmikeX's disk, identical to the archived zpmmin binary. It occupies 4 KiB and one directory entry. `make test-diff ZCCP=y` verifies identical-file output, four exact differing offsets/byte values, and return to CCP on both hardware profiles. [Origin and loader requirements](../assets/d81/ORIGINS.md#conditional-diff)
 
+The owner-requested [VDC demo slideshow](demo.md) is a presentation artifact, separate from performance measurements. `make demo-gif` captures eight actual VDC frames from a disposable D81 with REU and D700 ACIA, using the normal BIOS keyboard queue. Pascal compilation/execution, WordStar editing and QTERM's ATDT transmit stream are exercised with original and optimized ROMs. The local modem simulator makes no external connection. Each frame lasts three seconds.
+
 ## Comparison material
 
 The [application inventory and regression](application-testing.md) uses Microsoft BASIC-80 5.21 from XmikeX's 2018 reference disk against our BIOS, with synthetic arithmetic and file write/readback. It passes both hardware profiles and both TPA layouts with the original ROM. The timed matrix now covers Turbo Pascal 3.00A and WordStar 3.00 as well. These applications and MBASIC are included on D81 at the owner's request. dBASE and TE_C128 remain candidates for subsequent workloads; personal data stays outside tests and releases.

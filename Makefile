@@ -125,6 +125,7 @@ help:
 	@echo 'make test-bank23-full Fill N: from D71, verify disk-full and physical RAM/readback (REU off)'
 	@echo 'make benchmark-mw MW_DIR=path Run the standalone BMARK and IOMARK programs'
 	@echo 'make benchmark-ram Compare Z80 and 8502 sector transfers'
+	@echo 'make demo-gif Record VDC boot/apps/REU/ACIA slideshow (requires Python Pillow)'
 	@echo 'make clean    Remove generated files'
 build/RunCPM: $(wildcard tools/runcpm/*.h) tools/runcpm/main.c
 	@mkdir -p build
@@ -296,3 +297,8 @@ benchmark-optimizations:
 .PHONY: test-build-branches
 test-build-branches: build/RunCPM
 	python3 -B tests/build_branch_guard.py
+
+.PHONY: demo-gif
+DEMO_IMAGE ?= build/standard-d700.d81
+demo-gif: $(DEMO_IMAGE)
+	python3 -B tools/demo_gif.py $(DEMO_IMAGE)

@@ -11,7 +11,7 @@ Compared with Commodore's CP/M and the older FastCPM/R6/ZPM releases, this integ
 - Both **Commodore and Gene Pizzetta 1581 formats**, PCW 720K support and disk/interrupt/banking fixes.
 - Optional **ZCCP/Z-System**, plus a D81 toolkit and scripts to run frequently used programs from RAM.
 
-[Release notes](RELEASE-NOTES.md) · [Every improvement, its source and verification](docs/improvements.md)
+[Release notes](RELEASE-NOTES.md) · [Every improvement, its source and verification](docs/improvements.md) · [VDC demo slideshow](docs/demo.md)
 
 ## Measured speedups
 
