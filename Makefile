@@ -80,6 +80,8 @@ help:
 	@echo 'make benchmark-apps APP_WORKLOADS="basic pascal wordstar type"  Compare stock/ZPM/ours on 1581s'
 	@echo 'ROM_PROJECT=../c128-z80-rom-optimized; TYPE_ROM_PAIR=y adds a TYPE-only optimized-ROM comparison'
 	@echo 'make test-app-basic D81=path BANK23=y|n TPA60=y|n  Run archived BASIC-80 with synthetic file I/O'
+	@echo 'ZCCP=y       CP/M Plus command processor with ZCPR 3.3 compatibility; D81 also includes DIFF'
+	@echo 'make test-diff ZCCP=y BANK23=y|n  Verify equal/different files with DIFF on D81'
 	@echo 'make test-toolkit BANK23=y|n ZCCP=y|n  Verify D81 text/archive/uu utilities with synthetic files'
 	@echo 'make test-media-contents ACIA=y ACIA_ADDR=d700  Verify QTERM/all D71 files on D81 and report space'
 	@echo 'make test-qterm-irq ACIA=y ACIA_ADDR=de00|df00|d700  Verify QTERM receive banking'
@@ -233,3 +235,8 @@ benchmark-apps: build/standard.d81
 .PHONY: test-toolkit
 test-toolkit: $(selected) $(selected:.d71=.d81)
 	python3 -B tests/toolkit.py $(selected)
+
+.PHONY: test-diff
+test-diff: $(selected) $(selected:.d71=.d81)
+	@test "$(ZCCP)" = y || { echo 'DIFF requires ZCCP=y'; exit 1; }
+	python3 -B tests/diff.py $(selected)

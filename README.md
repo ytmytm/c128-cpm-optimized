@@ -33,7 +33,7 @@ Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LI
 | `BANK23=y` | Build the expanded profile. The 8502 uses its remapped stack page to transfer N: sectors. N: holds 126 KiB of file data and can coexist with M:. |
 | `GEORAM=y` | Use a 512 KiB, 1 MiB, 2 MiB or 4 MiB GeoRAM for M:. The default M: driver detects REUs from 128 KiB to 16 MiB and triggers DMA on the 8502 at 1 MHz. |
 | `ACIA=y ACIA_ADDR=de00` | Include the SwiftLink-compatible 6551 driver, QTERM and INITACIA. Select `de00` (default), `df00` or `d700`. |
-| `ZCCP=y` | Boot the ZCPR-compatible command processor, load the C128 terminal definition and run PROFILE.SUB. The default uses the FastCPM command processor. Both use ZPM3 BDOS. |
+| `ZCCP=y` | Boot the ZCPR 3.3-compatible ZCCP, load the C128 terminal definition and run PROFILE.SUB. D81 also includes DIFF 3.0. The default uses the FastCPM command processor. Both use ZPM3 BDOS. |
 | `REU_MOVE=y` | Experimental REU-assisted interbank MOVE, disabled by default. Fresh REUs of at least 512 KiB reserve 64 KiB outside M:. Incompatible with GeoRAM and ACIA at DF00. |
 | `TPA60=y` | Select the 60K GENCPM layout. The default 58K layout has a faster common-memory console path and more floppy data buffers. |
 
@@ -90,7 +90,7 @@ Further physical reports can validate file transfers through M:/N:, GeoRAM persi
 
 For an independent CPU-handoff check, use `make test-startup-kernal64 KERNAL64_LIB=/path/to/kernal64/lib` or `make test-startup-z64k Z64K_JAR=/path/to/Z64K.jar`. These use the local private C128 ROM and Servant menu boot. [Emulator setup and scope](docs/cpu-startup.md#alternative-emulator-startup-checks)
 
-`make benchmark-apps TYPE_ROM_PAIR=y` times BASIC-80, Turbo Pascal, WordStar and TYPE on stock Commodore CP/M, reference ZPM and our BIOS; the optional ROM pair applies only to TYPE. `make test-toolkit` checks text processing, checksum output, stored ZIP extraction and PMA/uu round trips on temporary D81s. `make test-media-contents ACIA=y ACIA_ADDR=d700` verifies D71/D81 file preservation, application additions and free space. `make test-app-basic D81=/path/to/zpm3.16mREU.zip` runs BASIC-80 arithmetic and disk write/readback against our BIOS. [Application inventory and results](docs/application-testing.md) · [D81 toolkit and application TODO](TODO.md)
+`make benchmark-apps TYPE_ROM_PAIR=y` times BASIC-80, Turbo Pascal, WordStar and TYPE on stock Commodore CP/M, reference ZPM and our BIOS; the optional ROM pair applies only to TYPE. `make test-diff ZCCP=y` verifies identical files and byte-difference offsets with DIFF. `make test-toolkit` checks text processing, checksum output, stored ZIP extraction and PMA/uu round trips on temporary D81s. `make test-media-contents ACIA=y ACIA_ADDR=d700` verifies D71/D81 file preservation, application additions and free space. `make test-app-basic D81=/path/to/zpm3.16mREU.zip` runs BASIC-80 arithmetic and disk write/readback against our BIOS. [Application inventory and results](docs/application-testing.md) · [D81 toolkit and application TODO](TODO.md)
 
 ROM/VDC regressions run in the companion project. Run `make help` for the remaining targets. VICE tests require C128 and drive ROMs and operate on temporary disk copies. [Performance tests](docs/performance.md) · [ROM companion](docs/z80-rom.md) · [Further Z80 BIOS optimization research](docs/z80-bios-research.md)
 

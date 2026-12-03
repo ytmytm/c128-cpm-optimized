@@ -25,6 +25,8 @@ QTERM.COM contains 16,256 bytes in CP/M records and occupies 16 KiB. Current D70
 
 `make test-toolkit` checks filtering/sorting, word counts, checksum-file creation, stored ZIP extraction and PMA/uu round trips with synthetic data. It passed standard and expanded hardware with both default CCP and ZCCP. The [curation register](../assets/d81/ORIGINS.md#curated-xmikex-utilities) distinguishes tested paths from remaining interactive/format coverage.
 
+With `ZCCP=y`, D81 additionally includes DIFF 3.0. It uses the existing ZCPR 3.3-compatible command environment and occupies 4 KiB plus one directory entry. Standard/expanded D700 ZCCP images retain 64/62 KiB free and use 84/128 directory entries. `make test-diff ZCCP=y` verifies identical-file reporting and the exact offsets and byte values of differences. The ordinary-CCP images omit DIFF.
+
 ## Archival applications
 
 Source disks under `attic/c128cpm/` remain read-only. Personal Pascal sources, databases and WordStar documents are excluded from published images and test data.

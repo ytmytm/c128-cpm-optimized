@@ -33,6 +33,14 @@ Seventeen additional files are imported byte for byte from the same original D81
 | RDCBM.COM | Rob Tillotson's RDCBM 2.1, TurboPenguin Software; Commodore DOS/GEOS to CP/M transfer |
 | TRANS128.COM | C128/1571 MS-DOS/CP/M transfer utility |
 
-The original BIOS/CCP, fixed-16-MiB REU startup, serial programs, formatters and DISKINFO are not imported over the project versions. DIFF explicitly requires ZCPR 3.3 or later and is omitted. ZDT12+ is a Z-System **Day Timer**, not a debugger. The archive's SORT.DOC describes a different PCW sorting interface; it is not shipped with this SORT.COM. Other omitted programs remain available on the original XmikeX disk; no second project tools disk is produced.
+The original BIOS/CCP, fixed-16-MiB REU startup, serial programs, formatters and DISKINFO are not imported over the project versions. DIFF explicitly requires ZCPR 3.3 or later and is included only in ZCCP-enabled D81 builds. ZDT12+ is a Z-System **Day Timer**, not a debugger. The archive's SORT.DOC describes a different PCW sorting interface; it is not shipped with this SORT.COM. Other omitted programs remain available on the original XmikeX disk; no second project tools disk is produced.
 
 `make test-toolkit` verifies synthetic text filtering/sorting, WC output, checksum-file creation, stored ZIP extraction, PMA creation/extraction and uuencode/decode data. Both hardware profiles passed with the default CCP and with ZCCP. Interactive VDE/SUPERZAP operation, the other archive compression methods and actual RDCBM/TRANS128 media transfers are outside this automated test's coverage. No new terminal patches are applied to these utility inputs.
+
+## Conditional DIFF
+
+`DIFF.COM` is DIFF 3.0 from XmikeX's disk (user area 1); it also matches `attic/c128cpm/releases/zpmmin/diff.com` byte for byte. Its author is not identified in the embedded banner. SHA-256: `d4b722201add299f33a3cb57937743ca01508ef6ad6992e945fa79296708f11e`.
+
+This is a Z-System type-3 program loaded at 6000h, not an ordinary COM loaded unchanged at 0100h. The existing ZCCP loader handles it. The manifest's `requires: zccp` keeps it off ordinary-CCP disks; the D81 packer recognizes the ZCCP startup files in the source D71. It occupies 3,712 bytes, one directory entry and 4 KiB of allocation space.
+
+`make test-diff ZCCP=y` compares identical files, then checks the exact offsets and hex/decimal byte values for four differences. Both standard and expanded D700 builds passed and returned to CP/M. This is a byte comparison tool, useful for checking binary copies and locating changed bytes; `/I` ignores timestamps and `/V` enables verbose results.

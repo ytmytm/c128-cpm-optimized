@@ -15,10 +15,12 @@ def sectors(source):
             offset += count * width
 
 
-def toolkit_files():
+def toolkit_files(zccp=False):
     directory = Path(__file__).resolve().parents[1] / "assets/d81"
     files = []
     for item in json.loads((directory / "manifest.json").read_text()):
+        if item.get("requires") == "zccp" and not zccp:
+            continue
         data = (directory / item["file"]).read_bytes()
         if hashlib.sha256(data).hexdigest() != item["sha256"]:
             raise ValueError(f"D81 tool checksum mismatch: {item['file']}")
@@ -64,7 +66,9 @@ def pack(source, system_track, additions=None):
                 raise ValueError('D81 directory full')
             disk[slot * 32:(slot + 1) * 32] = header + alloc
             slot += 1
-    for name, data in toolkit_files() if additions is None else additions:
+    zccp = any(logical[p] == 0 and bytes(c & 127 for c in logical[p+1:p+12]) == b'STARTZPMCOM'
+               for p in range(0, 4096, 32))
+    for name, data in toolkit_files(zccp=zccp) if additions is None else additions:
         stem, ext = name.upper().split('.')
         key = stem.ljust(8).encode() + ext.ljust(3).encode()
         if len(key) != 11 or any(disk[p] == 0 and bytes(c & 127 for c in disk[p+1:p+12]) == key

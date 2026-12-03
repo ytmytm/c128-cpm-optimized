@@ -153,5 +153,11 @@
     "file": "PMEXT.COM",
     "source": "https://csdb.dk/release/?id=171699",
     "sha256": "3c5626f2629a82c3d214b6c1a88d28f4f411bd1801ac6b7cc8640cebbd9990f7"
+  },
+  {
+    "file": "DIFF.COM",
+    "source": "https://csdb.dk/release/?id=171699",
+    "sha256": "d4b722201add299f33a3cb57937743ca01508ef6ad6992e945fa79296708f11e",
+    "requires": "zccp"
   }
 ]

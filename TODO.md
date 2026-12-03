@@ -7,6 +7,7 @@
 - [x] Curate seventeen additional XmikeX utility files for text, checksums, archives, uuencoding and Commodore/MS-DOS transfer. Preserve project BIOS/loader/serial/disk fixes. Omitted tools stay available on the original XmikeX disk; do not make a second project tools disk.
 - [x] Verify text processing, checksum output, stored ZIP extraction and PMA/uu round trips with both hardware profiles and both command processors.
 - [ ] Extend interactive VDE/SUPERZAP tests, legacy archive-method coverage and actual RDCBM/TRANS128 media transfer tests.
+- [x] Include DIFF 3.0 conditionally on ZCCP-enabled D81 images; verify identical files and differing offsets on standard/expanded hardware. The existing ZCCP supplies ZCPR 3.3 compatibility.
 - [ ] Consider an optional development toolkit with MAC/RMAC/LINK and system-generation tools. Preserve our corrected QTERM, INITACIA, FORMAT81 and DISKINFO when importing tools from reference disks. Check all ACIA address variants and directory capacity after additions.
 
 ## Application compatibility

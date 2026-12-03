@@ -82,6 +82,9 @@ WC file.txt         Count lines, words and characters.
 CRCK file.txt       Calculate the legacy CP/M checksum.
 CRCK file.txt F     Also write checksums to CRCKLIST.CRC.
 CRCK.DOC           Describes the checksum utility.
+DIFF is included only in images built with ZCCP=y (ZCPR 3.3 compatible).
+DIFF LEFT.TXT RIGHT.TXT /IV   Compare bytes, show offsets, ignore dates.
+DIFF LEFT.TXT RIGHT.TXT /IQ uses quiet output; run DIFF without arguments for its options.
 
 PMARC SAVE FILE.TXT              Create/update SAVE.PMA.
 PMEXT SAVE                      List members of SAVE.PMA.

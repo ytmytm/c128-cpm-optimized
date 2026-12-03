@@ -46,7 +46,9 @@ if __name__ == '__main__':
     assert qterm[0x1bb:0x1bf] == bytes.fromhex('21 ba fd 00'), 'Unpatched QTERM IRQ destination'
     assert source[(0, b'INITACIACOM')], 'INITACIA missing'
     from d81 import toolkit_files
-    for name, data in toolkit_files():
+    zccp = (0, b'STARTZPMCOM') in source
+    assert ((0, b'DIFF    COM') in target) == zccp, 'DIFF must follow ZCCP availability'
+    for name, data in toolkit_files(zccp=zccp):
         stem, ext = name.split('.')
         key = (0, (stem.ljust(8)+ext.ljust(3)).encode())
         assert target[key][:len(data)] == data, ('D81 addition changed or missing', name)
