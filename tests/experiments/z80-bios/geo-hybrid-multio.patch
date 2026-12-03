@@ -60,11 +60,11 @@
 +	ora	a
 +	jz	legacy$read
 +	jmp	legacy$write
-+; Each announced page adds 256 bytes. Exclude low-page and I/O buffers.
++; I/O-visible low TPA includes color RAM at 1000-13FF; stage below 1400.
 +direct$range:
 +	lhld	@dma
 +	mov	a,h
-+	cpi	2
++	cpi	14h
 +	jc	native$staged
 +	add	e
 +	jc	native$staged

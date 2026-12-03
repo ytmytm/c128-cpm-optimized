@@ -23,15 +23,19 @@ def scripts(available):
     for name, (drive, block, budget, selection) in PROFILES.items():
         names = ([n for n in selection if n in available] if selection is not None
                  else [n for n in available if n not in BOOT_FILES])
+        # Bootstrap once from disk, including the full-toolkit profile.
+        names.remove('PIP.COM')
+        names.insert(0, 'PIP.COM')
         allocated = sum((available[n]+block-1)//block*block for n in names)
         if allocated > budget*1024:
             raise ValueError(f'{name} exceeds its {budget} KiB cache budget: {allocated} bytes')
         # USER 0 is a documented precondition. A: follows the boot device;
         # no physical IEC unit is hard-coded. Only the listed names are updated.
-        lines = [f'A:PIP {drive}:=A:{n}[ORW]' for n in names]
+        lines = [f'A:PIP {drive}:=A:PIP.COM[ORW]']
+        lines += [f'{drive}:PIP {drive}:=A:{n}[ORW]' for n in names[1:]]
         if 'SETPTH10.COM' in available:
             # SUBMIT turns $$$$ into the literal $$ (current drive/user).
-            lines.append(f'A:SETPTH10 /C {drive}0 $$$$ A0')
-        lines.append(f'A:SETDEF {drive}:,*,A:')
+            lines.append(f'{drive}:SETPTH10 /C {drive}0 $$$$ A0')
+        lines.append(f'{drive}:SETDEF {drive}:,*,A:')
         result.append((name, ('\r\n'.join(lines)+'\r\n\x1a').encode('ascii')))
     return result

@@ -140,6 +140,9 @@ utilities and the selected serial tools. RAMBIG adds installer files,
 manuals, MailMerge and the remaining system/disk utilities.
 Optional programs such as QTERM and DIFF are copied only when installed.
 
+Each script first copies PIP from A:, then runs M:PIP (or N:PIP) for
+the remaining files. SETDEF/SETPTH10 also run from their copied RAM files.
+Explicit RAM prefixes work before the final search-path setup.
 Each script updates its explicit list of tool files in RAM user area 0.
 PIP [ORW] copies system/binary files and replaces read-only cached copies.
 No format or wildcard erase is performed; other RAM files are retained.

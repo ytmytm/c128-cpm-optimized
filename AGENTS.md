@@ -31,3 +31,5 @@
 
 - Production OPT_* switches stage patches in a private build copy. Use build/<variant>/CXEQU.LIB when assembling address-sensitive guests; bios/CXEQU.LIB is the unpatched baseline. Record build/<variant>/optimizations.json. Flag changes reuse output names and invalidate the configuration stamp: do not build different OPT_* settings concurrently in one checkout; preserve immutable images for paired comparisons.
 - The build validates Z80 JR/DJNZ operands against emitted PRN bytes and normalized 16-character SYM names. `make test-build-branches` recreates the old overflowing LDI exits in an isolated source copy and must reject them before disk installation. Retain the actual private-build listings when extending conditional code.
+
+- GeoRAM's native Z80 engine uses an I/O-visible bank-1 map: 1000-13FF is color RAM. Stage low TPA buffers below 1400 through the established I/O-hidden copy. A successful transfer at 4800 does not prove a COM loader works. PATH_MODE=1 tests low/interior/crossing buffers after the timed loop; test-ramcache must actually launch M:PIP. Clear reused monitor/screen artifacts between cold boots so an earlier DONE cannot hide a failed run.

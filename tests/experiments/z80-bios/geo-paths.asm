@@ -73,6 +73,9 @@ pairs:  push psw
         jnz pairs
         call 5f02h
         call verify
+        if dmabank
+        call lowtests
+        endif
         if nativelayout
         lxi b,0ff00h
         mvi a,12
@@ -104,6 +107,77 @@ check:  mov a,l
         sta bank$1
         ei
         ret
+; Program loaders use low TPA buffers. With I/O visible the Z80 maps
+; 1000-13FF to color RAM, so this must use staging rather than native I/O.
+lowtests:
+        lxi b,25
+        mvi a,10
+        call bios
+        lxi h,lowlist
+        shld lowitem
+        mvi a,4
+lowcase:
+        sta lowleft
+        lhld lowitem
+        mov e,m
+        inx h
+        mov d,m
+        inx h
+        shld lowitem
+        xchg
+        shld lowptr
+        lxi b,256
+lowfill:
+        mov a,h
+        xra l
+        xri 5ah
+        mov m,a
+        inx h
+        dcx b
+        mov a,b
+        ora c
+        jnz lowfill
+        lbcd lowptr
+        mvi a,12
+        call bios
+        mvi a,14
+        call bios
+        ora a
+        jnz 5f04h
+        lhld lowptr
+        lxi b,256
+lowwipe:
+        mvi m,0
+        inx h
+        dcx b
+        mov a,b
+        ora c
+        jnz lowwipe
+        mvi a,13
+        call bios
+        ora a
+        jnz 5f04h
+        lhld lowptr
+        lxi b,256
+lowcheck:
+        mov a,h
+        xra l
+        xri 5ah
+        cmp m
+        jnz 5f04h
+        inx h
+        dcx b
+        mov a,b
+        ora c
+        jnz lowcheck
+        lda lowleft
+        dcr a
+        jnz lowcase
+        ret
+lowlist: dw 0f80h,1080h,1380h,1480h
+lowitem: dw 0
+lowptr:  dw 0
+lowleft: db 0
 bios:   sta params
         sbcd params+2
         lxi d,params

@@ -354,6 +354,8 @@ geo$input:
 </td></tr></tbody>
 </table>
 
+A subsequent RAM-preload improvement exposed a low-TPA hole that the original 4800h DMA guest missed. Under the native engine's I/O-visible map, 1000–13FF accesses color RAM. Both GeoRAM patch variants now use `CPI 14h` instead of `CPI 2` for the lower bound, routing low buffers through I/O-hidden staging. The instruction still costs 7 T and has the same size; ordinary-buffer timings below retain their original scope. The new guest verifies 0F80, 1080, 1380 and 1480 write/wipe/readback outside its timed loop, and the preload regression actually loads PIP from M:.
+
 Each native page expands to 64 groups of four `OUTI/INI + INR B + INR C`, followed by JR NZ: **6,907 T per 256-byte port loop**, excluding selection/setup. B is restored after every block instruction; C steps across the cartridge page. An uncorrected OTIR/INIR would change the decoded high port address. Interrupts remain enabled in the loop; it does not remap stack page 1.
 
 | Measured workload | Existing staging | All-Z80 + MULTIO | Hybrid |

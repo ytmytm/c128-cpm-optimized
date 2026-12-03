@@ -120,8 +120,12 @@ bank cpu
               'forward' if physical == expected else 'reversed', 'byte order')
     elif geo:
         assert chip.read_bytes()[24*256:25*256] == bytes(i ^ 0xa5 for i in range(256))
+        if dmabank:
+            low = bytes((((i >> 8) ^ i) ^ 0x5a) & 255 for i in range(0x1480,0x1580))
+            assert chip.read_bytes()[25*256:26*256] == low
         print(image.stem, f'64 public BIOS GeoRAM write/read pairs, DMA bank {dmabank}:',
-              cycles, 'cycles; wipe/readback and physical cartridge bytes verified')
+              cycles, 'cycles; wipe/readback and physical cartridge bytes verified',
+              '; low-TPA crossing/interior/boundary buffers verified' if dmabank else '')
     elif acia:
         print(image.stem, '4096 empty public AUXIST calls:', cycles,
               'cycles; DI and bank restoration verified')

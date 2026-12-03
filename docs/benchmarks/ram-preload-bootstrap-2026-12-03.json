@@ -1,0 +1,374 @@
+{
+  "scope": "RAM-prefixed preload tools and GeoRAM low-TPA correctness regression; no measured overall SUBMIT speedup claim.",
+  "date": "2026-12-03",
+  "emulator": "VICE x128 3.8 SVN r44935",
+  "machine": "PAL C128, 80 columns, 16 KiB VDC; standard and expanded banks 2/3 as selected",
+  "drives": {
+    "preload": "1581 true-drive OS on 8, 1571 working B: on 9",
+    "runtime": "1571 true-drive emulation"
+  },
+  "roms": {
+    "original": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "optimized": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1"
+  },
+  "source_sha256": {
+    "tools/ramcache.py": "303cf99c6d4a51029eab3412519dd6eb9f48697a32f01ca4f669777b03555be9",
+    "tests/ramcache.py": "7c7220ce36c4c129cb5e190e3851a4a59b8f5d93c86b2ada6ad7cb7e013602b0",
+    "tests/experiments/z80-bios/geo-hybrid-multio.patch": "42e3419c5362c736c2cbeaf73017fc2cf74888c3e7dfc113df031ae8b02555b7",
+    "tests/experiments/z80-bios/geo-native-multio.patch": "b8761a0f9d2d49c42180d84c67153495e756cab27ce806534d350a426dc3c350",
+    "tests/experiments/z80-bios/geo-paths.asm": "5cdaa925f7160ea082cf812bdb21fb00908bf2f402a1a2596d4bc64071de9e94"
+  },
+  "configuration": "All seven recommended OPT_* flags y, ACIA=y ACIA_ADDR=d700, REU_MOVE=n; CCP n/y and expansion selected per case.",
+  "preload_command": "make test-ramcache ACIA=y ACIA_ADDR=d700 ZCCP=n|y RAMCACHE=reu512|reu1m|geo512|geo1m|n128 GEORAM=n|y BANK23=n|y TEST_ROM=<original|optimized>",
+  "preload": [
+    {
+      "name": "n-reu512-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700 reu512 RAM512 36 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "09791b831dfd10ab48983a5a3bbf69ed669ea2615130e1dd5f386b02ee2e137d"
+    },
+    {
+      "name": "n-reu512-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700 reu512 RAM512 36 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "09791b831dfd10ab48983a5a3bbf69ed669ea2615130e1dd5f386b02ee2e137d"
+    },
+    {
+      "name": "n-reu1m-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700 reu1m RAMBIG 67 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "107085e397fd541d3595051e5cb0f7b433f00c7895a8712ac98abcb1b71e3df8"
+    },
+    {
+      "name": "n-reu1m-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700 reu1m RAMBIG 67 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "107085e397fd541d3595051e5cb0f7b433f00c7895a8712ac98abcb1b71e3df8"
+    },
+    {
+      "name": "n-geo512-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo geo512 RAM512 36 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "f2d3b8c62bb7a2bd4b437d3163075e8960cec95f1aecd0890db5ac9caaf640b5"
+    },
+    {
+      "name": "n-geo512-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo geo512 RAM512 36 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "f2d3b8c62bb7a2bd4b437d3163075e8960cec95f1aecd0890db5ac9caaf640b5"
+    },
+    {
+      "name": "n-geo1m-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo geo1m RAMBIG 68 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "76e7edee15eba37e86cf928b8cb5e8f130f1f32d8211472bdf5ecef8985a0d5f"
+    },
+    {
+      "name": "n-geo1m-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo geo1m RAMBIG 68 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "76e7edee15eba37e86cf928b8cb5e8f130f1f32d8211472bdf5ecef8985a0d5f"
+    },
+    {
+      "name": "n-n128-original",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700 n128 RAMN128 11 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "6f15fd2a27f19158ebf783f0e8db3e229e5f8299f3e8fbb677cc11379dc396f8"
+    },
+    {
+      "name": "n-n128-optimized",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700 n128 RAMN128 11 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "6f15fd2a27f19158ebf783f0e8db3e229e5f8299f3e8fbb677cc11379dc396f8"
+    },
+    {
+      "name": "y-reu512-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-zccp reu512 RAM512 38 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "e2f785da0e184fe7ef0f2abbc3ae455feac154acad5868d00b1d1d6e87f84b6c"
+    },
+    {
+      "name": "y-reu512-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-zccp reu512 RAM512 38 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "e2f785da0e184fe7ef0f2abbc3ae455feac154acad5868d00b1d1d6e87f84b6c"
+    },
+    {
+      "name": "y-reu1m-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-zccp reu1m RAMBIG 67 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "8928c2d663296ee66988fa5325c38c083b0513a1b4ad16b5f54d134cf1783b88"
+    },
+    {
+      "name": "y-reu1m-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-zccp reu1m RAMBIG 67 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "8928c2d663296ee66988fa5325c38c083b0513a1b4ad16b5f54d134cf1783b88"
+    },
+    {
+      "name": "y-geo512-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo-zccp geo512 RAM512 38 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "797ed94319b151b810be5d69aec26733f2782a1347ef198abef99c33853a4754"
+    },
+    {
+      "name": "y-geo512-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo-zccp geo512 RAM512 38 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "797ed94319b151b810be5d69aec26733f2782a1347ef198abef99c33853a4754"
+    },
+    {
+      "name": "y-geo1m-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo-zccp geo1m RAMBIG 68 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "38e9a6392ba6f8dac0dcbfbe0778c20db6aa25b419a6bfc2017ee3ec3bf59f73"
+    },
+    {
+      "name": "y-geo1m-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo-zccp geo1m RAMBIG 68 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "38e9a6392ba6f8dac0dcbfbe0778c20db6aa25b419a6bfc2017ee3ec3bf59f73"
+    },
+    {
+      "name": "y-n128-original",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700-zccp n128 RAMN128 13 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "ce8b4c6555f28ef4249c11c1a7dceb42fd83d76ac9b774eaebbd7a5a54004a68"
+    },
+    {
+      "name": "y-n128-optimized",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700-zccp n128 RAMN128 13 files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified."
+      ],
+      "log_sha256": "ce8b4c6555f28ef4249c11c1a7dceb42fd83d76ac9b774eaebbd7a5a54004a68"
+    }
+  ],
+  "regressions": [
+    {
+      "name": "geo-fix-test-original",
+      "exit_code": 0,
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1855400 6359840 1673453 25246902 7950283",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1855691 6376021 1674095 25246805 7950320",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1855691 6376021 1674095 25246805 7950320"
+      ],
+      "log_sha256": "8c19e274aef9f9872a6a3d3f1f8333a7e5f350de0473768d7d764c51f119740f"
+    },
+    {
+      "name": "geo-fix-test-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1811761 6403225 1674086 25246535 7950309",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1811251 6420475 1674103 25246814 7950311",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1811251 6420475 1674103 25246814 7950311"
+      ],
+      "log_sha256": "ac23417207806be861eafeb41949559fb9dd211b1315b325fc4f192c4a196caf"
+    },
+    {
+      "name": "geo-fix-persistence-original",
+      "exit_code": 0,
+      "results": [
+        "512 KiB: automatic format verified, M: usable on first boot, file survived a cold boot.",
+        "1024 KiB: automatic format verified, M: usable on first boot, file survived a cold boot.",
+        "2048 KiB: automatic format verified, M: usable on first boot, file survived a cold boot.",
+        "4096 KiB: automatic format verified, M: usable on first boot, file survived a cold boot."
+      ],
+      "log_sha256": "7fdf4df1c9731c52dc31e911f761eb42cd562a613f743233f3e10146140ded59"
+    },
+    {
+      "name": "geo-fix-persistence-optimized",
+      "exit_code": 0,
+      "results": [
+        "512 KiB: automatic format verified, M: usable on first boot, file survived a cold boot.",
+        "1024 KiB: automatic format verified, M: usable on first boot, file survived a cold boot.",
+        "2048 KiB: automatic format verified, M: usable on first boot, file survived a cold boot.",
+        "4096 KiB: automatic format verified, M: usable on first boot, file survived a cold boot."
+      ],
+      "log_sha256": "1fe4406d85436dcc88d523fa857a67d3f248b8c3a5b0ca25b9a3edb9e28b6732"
+    },
+    {
+      "name": "geo-fix-benchmark-original",
+      "exit_code": 0,
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1855491 9935603 10049509 25724987 17369897",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1855283 9937048 10048703 25724245 17370368"
+      ],
+      "log_sha256": "a6f8f41faf321dba9a3a01781cbbac40bd6d1bd64d38afcbcc857b98058df481"
+    },
+    {
+      "name": "geo-fix-benchmark-optimized",
+      "exit_code": 0,
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2631075 10098870 9654189 25191042 22088975",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1810918 9980477 10048879 25724942 17370227",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1811711 9980698 10048702 25724190 17370424"
+      ],
+      "log_sha256": "9478fa07f352e9024bb350ed66e4507be49bf88d43ae01063d1b4231bf7ceae4"
+    },
+    {
+      "name": "geo-fix-low-standard-original",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 673583 cycles; wipe/readback and physical cartridge bytes verified ; low-TPA crossing/interior/boundary buffers verified"
+      ],
+      "log_sha256": "0c1ac77befe54038940575e37c3880c741a51528ab07c42d51abfc448421ba7d"
+    },
+    {
+      "name": "geo-fix-low-standard-optimized",
+      "exit_code": 0,
+      "results": [
+        "standard-d700-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 673613 cycles; wipe/readback and physical cartridge bytes verified ; low-TPA crossing/interior/boundary buffers verified"
+      ],
+      "log_sha256": "d932b6444ec0989b947a8d8b3cb2d53ef13e4d40dc5f31cc985d6d357fb256c2"
+    },
+    {
+      "name": "geo-fix-low-expanded-original",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 673575 cycles; wipe/readback and physical cartridge bytes verified ; low-TPA crossing/interior/boundary buffers verified"
+      ],
+      "log_sha256": "524fd9439ccee1387ad5977ad8ef268f20faee822ee1a23f4004bb8937acef62"
+    },
+    {
+      "name": "geo-fix-low-expanded-optimized",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 673583 cycles; wipe/readback and physical cartridge bytes verified ; low-TPA crossing/interior/boundary buffers verified"
+      ],
+      "log_sha256": "29d17fc8a2af7338522c861f18d0127345afb8b4b6800b30a73343481dc9ea58"
+    },
+    {
+      "name": "geo-fix-multio-standard-original",
+      "exit_code": 0,
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12107 6245 12190 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6928 6909 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2463 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 212223 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6400 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12676 12510 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 569267 555095 cycles"
+      ],
+      "log_sha256": "234941496d29fbaa5124c26e7ec32f8b25c1217fc9630f8c76ce817227021d1a"
+    },
+    {
+      "name": "geo-fix-multio-standard-optimized",
+      "exit_code": 0,
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 11813 6562 11873 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6928 6909 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2463 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 212223 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6650 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12624 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 568980 555095 cycles"
+      ],
+      "log_sha256": "2c4114594d40742b008b294961678aafba4f0623069ab341464e6105e3eabebc"
+    },
+    {
+      "name": "geo-fix-multio-expanded-original",
+      "exit_code": 0,
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12144 6237 12115 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6928 6909 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2463 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 211823 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6408 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12677 12237 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 568950 555472 cycles"
+      ],
+      "log_sha256": "13ba138c8a5d689dcf7ffab472c42ccfb1744f06c23ad3de9e98eb9e47276580"
+    },
+    {
+      "name": "geo-fix-multio-expanded-optimized",
+      "exit_code": 0,
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12166 6230 12130 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6928 6909 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2463 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 212148 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6378 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12669 12237 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 568950 555412 cycles"
+      ],
+      "log_sha256": "1770672cb7da7a8e060d2b4cb8e86ddd9a3b4290e407858b0f2555a103d376bf"
+    },
+    {
+      "name": "n-low-original",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700-geo 64 public BIOS N: write/read pairs, DMA bank 1: 631720 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ],
+      "log_sha256": "dbc232fed337f8473fe4b18d2bafd23a58b2d6e18787da7d50d513fdb5371ec2"
+    },
+    {
+      "name": "n-low-optimized",
+      "exit_code": 0,
+      "results": [
+        "expanded-d700-geo 64 public BIOS N: write/read pairs, DMA bank 1: 631720 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ],
+      "log_sha256": "4b7dd5194c0a82bbec85d7d571b20539f88f56d3929b8b76b3b8e13f927a81e0"
+    }
+  ],
+  "regression_commands": "make test; make test-georam; make benchmark; make benchmark-bios-paths PATH_MODE=1; make test-multio. All use GEORAM=y ACIA=y ACIA_ADDR=d700 and each ROM. Last two targets cover BANK23=n/y. Additional PATH_MODE=n1 uses BANK23=y with both ROMs.",
+  "reproduction": {
+    "old_guard": "CPI 2: new low-TPA guest reaches failure 5F04 after timed loop.",
+    "fixed_guard": "CPI 14h: passes 0F80, 1080, 1380, 1480 write/wipe/readback outside timed loop.",
+    "matched_standard_geo_no_acia_cycles": {
+      "before_failed_untimed_check": 673553,
+      "after_passed_untimed_check": 673553
+    },
+    "logs_sha256": {
+      "geo-low-before.log": "d2d350ab17747d732a4fb69b385b4dde5c52b8672b190aa8309f3e7aece610d3",
+      "geo-low-after.log": "ef82f3bd3369b42ee5c1f81c415f04ad99542e05bd0de4c86ef78106644a9c9b",
+      "base-benchmark.log": "c57fa69675350485b405d316d67ff5fc844e2fd415ebf4427b56719db4f4909c"
+    }
+  },
+  "host_checks": [
+    "make -j2 family (24 images)",
+    "make test-media-contents ACIA=y ACIA_ADDR=d700 ZCCP=n|y",
+    "make test-build-branches",
+    "git diff --check"
+  ],
+  "local_logs": "build/ram-pip-validation/"
+}

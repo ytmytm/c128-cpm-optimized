@@ -33,9 +33,10 @@ def program(message):
 
 for name,data in [('SEED.BIN',program(b'RAMCACHE PATH OK')),
                   ('FALLSEED.BIN',program(b'FLOPPY FALLBACK OK')),
+                  ('WORKSEED.BIN',program(b'WORKING DRIVE SEARCH OK')),
                   ('RAMPROBE.COM',program(b'FLOPPY PRIORITY WRONG'))]:
     (work/name).write_bytes(data)
-subprocess.run([ctools,staged,'p',*[work/n for n in ('SEED.BIN','FALLSEED.BIN','RAMPROBE.COM')]],check=True,capture_output=True)
+subprocess.run([ctools,staged,'p',*[work/n for n in ('SEED.BIN','FALLSEED.BIN','WORKSEED.BIN','RAMPROBE.COM')]],check=True,capture_output=True)
 staged.with_suffix('.d81').write_bytes(pack(staged.read_bytes(),(root/'assets/1581-system-track.bin').read_bytes()))
 scratch = work/'scratch.d71'
 scratch.unlink(missing_ok=True)
@@ -54,14 +55,19 @@ monitor = ('break 1234 if HL == $1234\ng\nr\nbank vdc\n'
            'bsave "bank2" 0 0000 ffff\nbank ram03\n'
            'bsave "bank3" 0 0000 ffff\nquit\n') if mode == 'n128' else (
            'break 1234 if HL == $1234\ng\nr\nbank vdc\nbsave "screen" 0 0000 07cf\nquit\n')
-commands = ['A:PIP B:RAMPROBE.COM=A:RAMPROBE.COM[ORW]', 'B:',f'A:SUBMIT A:{script}', 'A:SETDEF',
-            f'A:PIP {drive}:RAMPROBE.COM=A:SEED.BIN[ORW]',
-            'A:PIP A:FALLBACK.COM=A:FALLSEED.BIN[ORW]',
-            'RAMPROBE','FALLBACK']
+commands = ['A:PIP B:RAMPROBE.COM=A:RAMPROBE.COM[ORW]',
+            'A:PIP B:WORKONLY.COM=A:WORKSEED.BIN[ORW]', 'B:',f'A:SUBMIT A:{script}',
+            f'{drive}:PIP {drive}:RAMPROBE.COM=A:SEED.BIN[ORW]',
+            f'{drive}:PIP A:FALLBACK.COM=A:FALLSEED.BIN[ORW]', 'A:SETDEF',
+            'RAMPROBE','WORKONLY','FALLBACK']
 if geo:
+    for name in ('screen','monitor'):
+        (work/name).unlink(missing_ok=True)
     # Seed a non-cache file, then exercise the script again after a cold boot.
     boot(work,staged,8,'d81',['pip m:keep.bin=a:seed.bin[orw]', 'pip m:pip.com=a:pip.com[orw]', 'set m:pip.com[ro]'],extra,monitor)
     signature = chip.read_bytes()[:16]
+for name in ('screen','monitor'):
+    (work/name).unlink(missing_ok=True)
 boot(work,staged,8,'d81',commands,extra,monitor)
 source,_,_ = contents(work/'boot.d81')
 def source_file(name):
@@ -87,8 +93,11 @@ for p in range(0,directory,32):
     key=bytes(c&127 for c in e[1:12])
     files.setdefault(key,[]).append((extent&~exm,payload))
 files={key:b''.join(data for _,data in sorted(parts)) for key,parts in files.items()}
-plan=re.findall(rb'A:PIP [MN]:=A:([^\r\n]+)\[ORW\]',source_file(script+'.SUB'))
-for name in plan:
+plan=re.findall(rb'([AMN]):PIP ([MN]):=A:([^\r\n]+)\[ORW\]',source_file(script+'.SUB'))
+assert plan[0] == (b'A',drive.encode(),b'PIP.COM'), 'Bootstrap PIP must be first and loaded from A:'
+assert all(exe == target == drive.encode() for exe,target,_ in plan[1:]), 'Subsequent PIP loads must use RAM'
+assert source_file(script+'.SUB').rstrip(b'\x1a').splitlines()[-1] == f'{drive}:SETDEF {drive}:,*,A:'.encode()
+for _,_,name in plan:
     name=name.decode();stem,ext=name.split('.')
     actual=files[(stem.ljust(8)+ext.ljust(3)).encode()]
     expected=source_file('SEED.BIN' if name == 'RAMPROBE.COM' else name)
@@ -99,9 +108,10 @@ assert re.search(rb'1st Drive + - '+drive.encode()+rb':', screen)
 assert re.search(rb'2nd Drive + - Default', screen)
 assert re.search(rb'3rd Drive + - A:', screen)
 assert b'1 RAMCACHE PATH OK' in screen, 'RAM copy did not win program lookup, or working drive changed'
+assert b'1 WORKING DRIVE SEARCH OK' in screen, 'Working-drive command fallback failed'
 assert b'1 FLOPPY FALLBACK OK' in screen, 'A: fallback failed, or working drive changed'
 assert b'FLOPPY PRIORITY WRONG' not in screen
 if geo:
     assert chip.read_bytes()[:16] == signature
     assert files[b'KEEP    BIN']==source_file('SEED.BIN'), 'Persistent GeoRAM data was lost'
-print(image.stem,mode,script,len(plan),'files verified; RAM-first lookup, A: fallback and B: working drive preserved.')
+print(image.stem,mode,script,len(plan),'files verified; RAM PIP loads, RAM-first lookup, B:/A: fallback and working drive verified.')
