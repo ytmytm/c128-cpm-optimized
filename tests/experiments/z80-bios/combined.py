@@ -17,6 +17,8 @@ inputs = [*original, root/'tools/build.py', *(root/'tests/experiments/z80-bios')
 
 
 def run(name, args):
+    if args[0] == 'make':
+        args = [*args, 'REU_MOVE=n']
     print(name, flush=True)
     with (out / ('combined-' + name + '.log')).open('w') as log:
         subprocess.run(args, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)

@@ -16,11 +16,16 @@ profile = parts.pop(0)
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
     parts.pop(0)
+reu_move = parts[:1] == ['reumove']
+if reu_move:
+    parts.pop(0)
 port = '-'.join(parts)
 if profile not in ('standard', 'expanded') or port not in ('', 'de00', 'df00', 'd700'):
     sys.exit('Unknown hardware profile')
 if geo and port in ('de00', 'df00'):
     sys.exit('GeoRAM and SwiftLink overlap unless ACIA_ADDR=d700')
+if reu_move and (geo or port == 'df00'):
+    sys.exit('REU MOVE requires REU support')
 output = root / 'build' / variant
 output.mkdir(exist_ok=True)
 log = output / 'build.log'
@@ -33,7 +38,13 @@ with tempfile.TemporaryDirectory() as tmp:
     drive.mkdir(parents=True)
     for src in (root / 'tools/cpm').iterdir():
         shutil.copyfile(src, drive / src.name.upper())
-    for src in (root / 'bios').iterdir():
+    sources = root / 'bios'
+    if reu_move:
+        sources = work / 'sources/bios'
+        shutil.copytree(root / 'bios', sources)
+        subprocess.run(['git', 'apply', str(root/'tests/experiments/z80-bios/reu-move.patch')],
+                       cwd=sources.parent, check=True)
+    for src in sources.iterdir():
         data = src.read_bytes()
         if src.suffix != '.SPR':
             if src.name == 'CZ.SUB' and profile == 'standard':

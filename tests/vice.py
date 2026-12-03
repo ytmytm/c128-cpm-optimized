@@ -51,7 +51,7 @@ def test(image, profile, work, kib=12, benchmark=False):
     (work / 'DONE.COM').write_bytes(done)
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    addr = os.getenv('PROFILE_SUFFIX', '').removeprefix('-tpa60').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
+    addr = os.getenv('PROFILE_SUFFIX', '').removeprefix('-tpa60').removeprefix('-reumove').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
     geo_active = not benchmark and image.stem.removesuffix('-zccp').endswith('-geo')
     reu = profile == 'expanded' and not benchmark and addr != 'df00' and not geo_active
     test_ram_drives = full_banks and not benchmark

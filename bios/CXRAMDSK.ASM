@@ -188,6 +188,7 @@ RMdma:
 	dseg
 RM$init:
 	xra	a
+	sta	move$layout
 	sta	@cnt
 	lxi	b,VIC$speed
 	xra	a
@@ -220,9 +221,18 @@ test$device$present:
 	jrz	legacy
 checkext:
 	lxi	h,@buffer
+	lxi	d,move$signature
+	call	matchlabel
+	jrnz	checkold
+	mvi	a,1
+	sta	move$layout
+	jr	checkindex
+checkold:
+	lxi	h,@buffer
 	lxi	d,extlabel
 	call	matchlabel
 	jrnz	no$match
+checkindex:
 	lda	@buffer+11		; the last character records the geometry
 	sui	'0'
 	cpi	8
@@ -410,6 +420,21 @@ setsize: mov	l,a
 	lxi	d,rmdpb
 	lxi	b,17
 	ldir
+	lda	move$layout
+	ora	a
+	rz
+	lda	rmdpb+2
+	mov	b,a
+	lxi	h,512
+move$blocks:
+	srlr	h
+	rarr	l
+	djnz	move$blocks
+	xchg
+	lhld	rmdpb+5
+	ora	a
+	dsbc	d
+	shld	rmdpb+5
 RM$login:
 	ret
 
@@ -445,3 +470,7 @@ geoms:
 	ramdpb	7,15,255,255,80h
 	ramdpb	7,7,511,255,80h
 	ramdpb	7,7,1023,255,80h
+
+; Reserved-layout compatibility also applies when DMA MOVE is disabled.
+move$layout:	db	0
+move$signature:	db	' C128MOVE  '

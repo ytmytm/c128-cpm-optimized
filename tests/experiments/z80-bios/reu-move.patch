@@ -145,36 +145,16 @@
  	extrn	?fun65
  	extrn	?dkmov
  
-@@ -188,6 +189,9 @@
+@@ -188,6 +189,8 @@
  	dseg
  RM$init:
  	xra	a
 +	sta	reu$move$bank
 +	call	reu$setup
-+	sta	move$requested
+ 	sta	move$layout
  	sta	@cnt
  	lxi	b,VIC$speed
- 	xra	a
-@@ -220,9 +224,18 @@
- 	jrz	legacy
- checkext:
- 	lxi	h,@buffer
-+	lxi	d,move$signature
-+	call	matchlabel
-+	jrnz	checkold
-+	mvi	a,1
-+	sta	move$requested
-+	jr	checkindex
-+checkold:
-+	lxi	h,@buffer
- 	lxi	d,extlabel
- 	call	matchlabel
- 	jrnz	no$match
-+checkindex:
- 	lda	@buffer+11		; the last character records the geometry
- 	sui	'0'
- 	cpi	8
-@@ -232,9 +245,17 @@
+@@ -242,9 +245,17 @@
  	mov	b,a
  	pop	psw
  	cmp	b
@@ -183,7 +163,7 @@
 +	jmp	offline
 +mountsize:
 +	mov	c,a
-+	lda	move$requested
++	lda	move$layout
 +	ora	a
 +	mov	a,c
  	jz	setsize
@@ -194,7 +174,7 @@
  legacy:	lxi	b,RM$status
  	inp	a
  	ani	10h
-@@ -276,6 +297,7 @@
+@@ -286,6 +297,7 @@
  ;
  device$is$present:
  	call	measure
@@ -202,7 +182,7 @@
  	push	psw
  	call	setsize
  	call	init$buffer
-@@ -284,6 +306,11 @@
+@@ -294,6 +306,11 @@
  	lxi	b,32
  	ldir
  	pop	psw
@@ -214,7 +194,7 @@
  	; Keep the original label on the two historical capacities.
  	ora	a
  	jrz	formatdir
-@@ -292,6 +319,12 @@
+@@ -302,6 +319,12 @@
  	adi	'0'
  	sta	@buffer+11
  	lxi	h,extlabel
@@ -227,33 +207,11 @@
  	lxi	d,@buffer
  	lxi	b,11
  	ldir
-@@ -410,6 +443,21 @@
- 	lxi	d,rmdpb
- 	lxi	b,17
- 	ldir
-+	lda	reu$move$bank
-+	ora	a
-+	rz
-+	lda	rmdpb+2
-+	mov	b,a
-+	lxi	h,512
-+move$blocks:
-+	srlr	h
-+	rarr	l
-+	djnz	move$blocks
-+	xchg
-+	lhld	rmdpb+5
-+	ora	a
-+	dsbc	d
-+	shld	rmdpb+5
- RM$login:
- 	ret
- 
-@@ -445,3 +493,23 @@
- 	ramdpb	7,15,255,255,80h
+@@ -471,6 +494,24 @@
  	ramdpb	7,7,511,255,80h
  	ramdpb	7,7,1023,255,80h
-+
+ 
+-; Reserved-layout compatibility also applies when DMA MOVE is disabled.
 +; A is the mounted/detected capacity exponent. Keep old volumes intact.
 +claim$move:
 +	cpi	2
@@ -267,10 +225,12 @@
 +	dcr	a
 +	sta	reu$move$bank
 +	call	reu$setup
++	mvi	a,1
++	sta	move$layout
 +	pop	psw
 +	ret
-+move$requested:	db	0
-+move$signature:	db	' C128MOVE  '
+ move$layout:	db	0
+ move$signature:	db	' C128MOVE  '
 +	cseg
 +reu$move$bank:	db	0
 --- a/bios/CXGEO.ASM

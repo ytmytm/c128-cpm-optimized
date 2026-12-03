@@ -34,9 +34,10 @@ Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LI
 | `GEORAM=y` | Use a 512 KiB, 1 MiB, 2 MiB or 4 MiB GeoRAM for M:. The default M: driver detects REUs from 128 KiB to 16 MiB and triggers DMA on the 8502 at 1 MHz. |
 | `ACIA=y ACIA_ADDR=de00` | Include the SwiftLink-compatible 6551 driver, QTERM and INITACIA. Select `de00` (default), `df00` or `d700`. |
 | `ZCCP=y` | Boot the ZCPR-compatible command processor, load the C128 terminal definition and run PROFILE.SUB. The default uses the FastCPM command processor. Both use ZPM3 BDOS. |
+| `REU_MOVE=y` | Experimental REU-assisted interbank MOVE, disabled by default. Fresh REUs of at least 512 KiB reserve 64 KiB outside M:. Incompatible with GeoRAM and ACIA at DF00. |
 | `TPA60=y` | Select the 60K GENCPM layout. The default 58K layout has a faster common-memory console path and more floppy data buffers. |
 
-The five switches default to `n`. For example, these commands build a stock SwiftLink system and a four-bank system with battery-backed GeoRAM, serial and ZCCP.
+The six switches default to `n`. For example, these commands build a stock SwiftLink system and a four-bank system with battery-backed GeoRAM, serial and ZCCP.
 
 ```sh
 make image ACIA=y                         # build/standard-de00.d64, .d71, .d81
@@ -45,6 +46,8 @@ make image BANK23=y GEORAM=y ACIA=y ACIA_ADDR=d700 ZCCP=y
 ```
 
 **RAM disks.** On GeoRAM, startup formats the directory of a cartridge with a missing or mismatched signature. A recognized signature preserves the volume across cold boots, including an existing 512 KiB layout on a larger cartridge. Internal N: preserves a recognized directory on reinitialization and loses its contents when power goes away. The standard and expanded default profiles both use two floppy directory buffers and twenty data buffers. [Buffer tuning and RAM transfer measurements](docs/performance.md)
+
+**Optional REU MOVE.** Use `make image REU_MOVE=y` (or add `BANK23=y`) to build `standard-reumove` / `expanded-reumove` images. Normal builds retain full M: capacity on fresh media and include no REU MOVE acceleration code. The benefit depends on the program: sequential 128-byte reads use MOVE often, whereas PIP's grouped transfers largely bypass it. Existing full-capacity volumes are never shrunk. Both builds recognize an existing reserved-layout volume and preserve its files and smaller geometry; turning the option off does not automatically reclaim its 64 KiB. Older BIOS releases may not recognize this experimental label. [Frequency and measured benefit](docs/bios-path-research.md#reu-move-frequency-and-default-policy)
 
 **Serial.** GeoRAM occupies both cartridge I/O regions, so use `d700` for a simultaneous ACIA. Use `de00` or `d700` with an REU. The `df00` ACIA build omits REU M:. All addresses assume the SwiftLink double-speed crystal. The BIOS starts at 9600 baud, 8N1. Use `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551` for CP/M AUX, or run `QTERM` directly. The QTERM receive hook also supports the lower TPA left by SUBMIT. `INITACIA OFF` drops DTR and `INITACIA` enables the interface again. [QTERM manual](docs/QTERM.DOC) · [Chat scripts](docs/QTCHAT.DOC)
 

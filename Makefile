@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := all
 BANK23 ?= n
 GEORAM ?= n
+REU_MOVE ?= n
 TPA60 ?= n
 ZCCP ?= n
 ACIA ?= n
@@ -29,8 +30,19 @@ endif
 ifeq ($(call valid,$(TPA60),y n),)
 $(error TPA60 must be y or n)
 endif
+ifeq ($(call valid,$(REU_MOVE),y n),)
+$(error REU_MOVE must be y or n)
+endif
+ifeq ($(REU_MOVE),y)
+ifeq ($(GEORAM),y)
+$(error REU_MOVE requires REU support and cannot be combined with GEORAM=y)
+endif
+ifeq ($(ACIA)$(ACIA_ADDR),ydf00)
+$(error REU_MOVE requires REU support and cannot be combined with ACIA at df00)
+endif
+endif
 zsuffix := $(if $(filter y,$(ZCCP)),-zccp)
-suffix := $(if $(filter y,$(TPA60)),-tpa60)$(if $(filter y,$(ACIA)),-$(ACIA_ADDR))$(if $(filter y,$(GEORAM)),-geo)$(zsuffix)
+suffix := $(if $(filter y,$(TPA60)),-tpa60)$(if $(filter y,$(REU_MOVE)),-reumove)$(if $(filter y,$(ACIA)),-$(ACIA_ADDR))$(if $(filter y,$(GEORAM)),-geo)$(zsuffix)
 standard_disk := build/standard$(suffix).d71
 expanded_disk := build/expanded$(suffix).d71
 .PHONY: image
@@ -43,6 +55,8 @@ expanded: $(expanded_disk) $(expanded_disk:.d71=.d64) $(expanded_disk:.d71=.d81)
 help:
 	@echo 'make [all]    Build bootable D64, D71 and D81 images for both profiles'
 	@echo 'make image BANK23=y|n GEORAM=y|n ZCCP=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, n, de00)'
+	@echo 'REU_MOVE=y    Experimental interbank DMA; reserves 64 KiB on fresh REU volumes >=512 KiB (default n)'
+	@echo 'make trace-bios-paths REU_MOVE=y TRACE_WORKLOAD=file  Count actual REU-assisted moves during a 20 KiB PIP round trip'
 	@echo 'TPA60=y       Bank BIOS routines for a 60K GENCPM TPA (default n)'
 	@echo 'make standard Build for a stock C128 with optional REU (M:)'
 	@echo 'make expanded Build for a 256 KiB C128 with N: and optional REU'
@@ -55,7 +69,7 @@ help:
 	@echo 'make research-qterm-burst Compare original/fixed QTERM unpaced echo on a FastCPM reference disk'
 	@echo 'make research-combined Test the selected runtime prototypes together and restore sources/images'
 	@echo 'make research-series EXPERIMENTS="baseline const ldi gcr directory printer"  Test independent prototypes with raw logs'
-	@echo 'make trace-bios-paths Count BIOS calls and CPU handoffs during PIP through N: and M:'
+	@echo 'TRACE_WORKLOAD=file|seq|seq-a|ramcopy  Use BANK23=y for the historical N:/M: trace'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
 	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8, 9 and 10'
@@ -85,7 +99,7 @@ build/%.d64: build/%.d71 tools/d64.py tools/d81.py
 	python3 -B tools/d64.py $< $@
 build/%.d81: build/%.d71 assets/1581-system-track.bin tools/d81.py
 	python3 tools/d81.py $< assets/1581-system-track.bin $@
-build/%.d71: build/1571.bin tools/build.py assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
+build/%.d71: build/1571.bin tools/build.py $(if $(filter y,$(REU_MOVE)),tests/experiments/z80-bios/reu-move.patch) assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
 	python3 tools/build.py $*
 test: all
 	PROFILE_SUFFIX="$(suffix)" python3 tests/vice.py
@@ -99,10 +113,11 @@ benchmark: all
 
 .PHONY: benchmark-bios-paths trace-bios-paths
 PATH_MODE ?= const
+TRACE_WORKLOAD ?= file
 benchmark-bios-paths: $(selected)
 	python3 -B tests/experiments/z80-bios/paths.py $< $(PATH_MODE)
-trace-bios-paths: build/expanded.d71
-	python3 -B tests/experiments/z80-bios/trace.py
+trace-bios-paths: $(selected)
+	python3 -B tests/experiments/z80-bios/trace.py $< $(TRACE_WORKLOAD)
 test-1581: standard
 	PROFILE_SUFFIX="$(suffix)" TEST_D81="$(D81)" python3 tests/vice.py 1581
 
@@ -129,9 +144,10 @@ test-bank23-full: $(expanded_disk)
 	python3 -B tests/bank23_full.py $(expanded_disk)
 
 .PHONY: test-reu
-test-reu: build/standard.d71
-	@set -e; for kib in 128 256 512 1024 2048 4096 8192 16384; do python3 -B tests/reu.py $$kib; done
-	python3 -B tests/reu.py 512 --legacy
+test-reu: $(standard_disk)
+	@set -e; for kib in 128 256 512 1024 2048 4096 8192 16384; do PROFILE_SUFFIX="$(suffix)" python3 -B tests/reu.py $$kib; done
+	PROFILE_SUFFIX="$(suffix)" python3 -B tests/reu.py 512 --legacy
+	PROFILE_SUFFIX="$(suffix)" python3 -B tests/reu.py 512 --reserved
 
 .PHONY: test-interrupts
 test-interrupts: $(selected)

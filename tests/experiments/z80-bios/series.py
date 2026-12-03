@@ -11,6 +11,8 @@ original = {p: p.read_bytes() for p in files if p.is_file()}
 
 
 def run(label, args):
+    if args[0] == 'make':
+        args = [*args, 'REU_MOVE=n']
     print(label, flush=True)
     with (out / (label + '.log')).open('w') as log:
         subprocess.run(args, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)

@@ -35,6 +35,8 @@ The tables describe the BIOS and boot images built by this repository. Commit ID
 | Faster same-bank XMOVE | MW0.9 reported faster block moves. Our implementation uses one Z80 LDIR when the source and destination banks match. [XMOVE measurements](mw09.md#same-bank-xmove) | Commit `a2c264e`. `make test-multio` checks all four source/destination bank combinations. |
 | Direct inter-bank XMOVE under DI | Maciej suggested using the N: driver's MMU page-one technique for bank-0/1 copies after reviewing MW0.9. [Design and A/B measurements](mw09.md#inter-bank-xmove-through-mmu-page-one) | The disk BIOS maps the bank-0 operand one page at a time. The guest compares both directions with staged MOVE and verifies unaligned transfers, interrupt state and fallback cases. |
 
+The optional REU-assisted interbank MOVE is built with `REU_MOVE=y` and defaults to off. This is the locally measured runtime prototype, with a private 64 KiB bank on fresh REUs of at least 512 KiB. The ordinary driver also recognizes its reserved-volume label, preserving files when returning to a disabled build. Both modes pass all eight capacities and legacy/reserved mounts. The [frequency measurements and policy](bios-path-research.md#reu-move-frequency-and-default-policy) distinguish sequential record reads from PIP's grouped DMA path; scratch space is not shared with a cache.
+
 ## 1581 and foreign disks
 
 | Improvement | Origin | Implementation and verification |

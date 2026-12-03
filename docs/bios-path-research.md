@@ -120,7 +120,7 @@ that a successful generation proves every configuration safe.
 
 ## Trace actual operations before choosing the next change
 
-`make trace-bios-paths` boots an expanded system with a disposable 512 KiB REU,
+`make trace-bios-paths BANK23=y TRACE_WORKLOAD=ramcopy` boots an expanded system with a disposable 512 KiB REU,
 then arms tracing at a guest checkpoint. It copies A:HELP.HLP to N:HELP.BIN and
 then N:HELP.BIN to M:COPY.BIN. Initial boot is excluded; command loading, output
 and CCP reloads between commands remain included.
@@ -625,7 +625,9 @@ continuous receive throughput or a QTERM file-transfer benchmark.
 
 ### REU-assisted interbank MOVE
 
-`reu-move.patch` reserves the final 64 KiB of a newly initialized REU of at
+`make image REU_MOVE=y` stages `reu-move.patch` in a temporary source copy.
+The option defaults to `n`; ordinary images contain no acceleration code.
+When enabled, it reserves the final 64 KiB of a newly initialized REU of at
 least 512 KiB. It labels that layout ` C128MOVE  ` plus the capacity digit.
 Recognized historical labels retain their full M: geometry and disable this
 optimization, avoiding silent loss of existing files in the former last bank.
@@ -656,6 +658,74 @@ capacities, checks the mounted DPB, reads a file after a fresh boot and writes
 near the new M: upper limit. The historical 512 KiB label is also mounted with a patterned final 64 KiB.
 Eligible EI moves leave that entire tail intact, the mounted DPB retains its
 full size, and file readback and a high-address write pass.
+
+### REU MOVE frequency and default policy
+
+The 4x kernel result does not predict an application's speedup. Measurements
+on the standard profile, original ROM, PAL VICE 3.8 r44935, 80 columns, 1571
+and a fresh 512 KiB REU show two quite different access patterns. Boot and
+file preparation are excluded. Sequential reads check every returned byte.
+The PIP trace includes command loading and warm reloads and verifies the
+returned 20 KiB file.
+
+| Workload | Public MOVE calls | REU-assisted calls | Bytes through scratch |
+| --- | ---: | ---: | ---: |
+| PIP 20 KiB A: to M: and back to A: | 9 | 8 | 1,024 |
+| Two sequential 20 KiB M: reads, 128-byte BDOS requests | 320 | 320 | 40,960 |
+| Two sequential 20 KiB A: reads, 128-byte BDOS requests | 320 | 320 | 40,960 |
+
+Every observed MOVE in these traces is 128 bytes. PIP announces grouped
+transfers and ordinarily uses the REU disk driver's direct DMA; its main
+payload does not need the extra interbank scratch route. Sequential record
+reads copy each buffered record from bank 0 to the transient in bank 1.
+
+| Timed workload | Disabled | Enabled |
+| --- | ---: | ---: |
+| PIP round trip, total cycles | 47,453,007 | 47,452,649 |
+| Two sequential M: reads, total cycles | 3,466,121 | 3,017,098 |
+| A: first sequential read | 8,722,077 | 8,710,547 |
+| A: reopened sequential read | 2,267,857 | 2,053,548 |
+
+PIP has no material whole-command gain. Sequential reads from M: take about
+13.0% fewer cycles; the reopened A: read takes about 9.5% fewer. The first
+floppy read remains dominated by drive timing. These measurements establish
+usefulness for some record-at-a-time programs, not a universal loading gain.
+
+The 64 KiB reservation costs 12.5% of a 512 KiB REU, versus about 0.39% of a
+16 MiB REU. Therefore **`REU_MOVE=n` remains the default**. With the feature
+off, fresh media use the existing full-capacity format and the original MOVE
+path, with no acceleration code or per-MOVE ownership test. Enabled builds
+use the separate `-reumove` image suffix and still require at least 512 KiB.
+Older full-capacity volumes are never shrunk to make room.
+
+The ordinary REU driver recognizes ` C128MOVE  ` volumes even with the feature
+off. It retains their reserved geometry, does not reformat their directory,
+and does not use scratch DMA. Recovering that already-reserved space requires
+recreating the RAM disk after preserving any files. This avoids silent data
+loss when alternating enabled and disabled images. Both builds pass all eight
+REU sizes, legacy-label mounts, and a preformatted reserved-volume test.
+
+The bank is scratch space: MOVE overwrites the requested prefix, which may be
+much larger than the 128-byte copies observed here. It cannot simultaneously
+hold a persistent read cache without explicit ownership and invalidation.
+No cache sharing is implemented, and no cache benefit is claimed. A smaller
+scratch allocation with a software fallback for large MOVE requests is a
+separate possible experiment.
+
+```sh
+make image REU_MOVE=y
+make test REU_MOVE=y
+make test-reu REU_MOVE=n
+make test-reu REU_MOVE=y
+make trace-bios-paths REU_MOVE=y TRACE_WORKLOAD=file
+make trace-bios-paths REU_MOVE=y TRACE_WORKLOAD=seq
+make trace-bios-paths REU_MOVE=y TRACE_WORKLOAD=seq-a
+```
+
+Compare each trace against `REU_MOVE=n`. The tracer counts the actual DMA
+helper, not just public MOVE entries, and logs elapsed cycles separately from
+entry counts. Research runners force the build switch off while applying
+the patch directly, so an outer `REU_MOVE=y` cannot apply it twice.
 
 ## Combined runtime measurements
 

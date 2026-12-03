@@ -1,5 +1,6 @@
 """Check REU geometry detection, first-boot file I/O, and a second mount."""
 import subprocess
+import os
 import re
 import sys
 import tempfile
@@ -10,24 +11,27 @@ from bootmedia import boot, root
 kib = int(sys.argv[1])
 scale = (kib // 128).bit_length() - 1
 legacy = sys.argv[2:] == ['--legacy']
-assert not sys.argv[2:] or legacy
-assert not legacy or kib == 512
+reserved_seed = sys.argv[2:] == ['--reserved']
+assert not sys.argv[2:] or legacy or reserved_seed
+assert not (legacy or reserved_seed) or kib == 512
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
     chip = work / 'reu.bin'
     initial = bytearray(1024 * kib)
-    if legacy:
-        initial[:12] = b' ERTWINE VON'
+    if legacy or reserved_seed:
+        initial[:12] = b' C128MOVE  2' if reserved_seed else b' ERTWINE VON'
         initial[32:4096] = bytes([0xe5]) * (4096-32)
         initial[-65536:] = bytes(range(256)) * 256
     chip.write_bytes(initial)
     extra = ['-reu', '-reusize', str(kib), '-reuimage', chip, '-reuimagerw']
-    image = root / 'build/standard.d71'
-    system = (root/'build/standard/CPM+.SYS').read_bytes()
+    stem = 'standard'+os.getenv('PROFILE_SUFFIX', '')
+    image = root/'build'/(stem+'.d71')
+    system = (root/'build'/stem/'CPM+.SYS').read_bytes()
     memory = b''.join(reversed([system[i:i+128] for i in range(0, len(system), 128)]))
     vectors, = re.finditer(rb'(?:\xc3..){30,}', memory, re.S)
     cross, = re.finditer(rb'\xed\x57\xea(..)\x78\xb7\xc2', memory, re.S)
     default_path = cross.group(1)
+    helper_present = bytes.fromhex('f5 32 03 ff 01 30 d0 af ed 79 01 02 df ed 69') in memory
     # Banked and resident images omit the gap between the banked top
     # and resident BDOS. The MOVE branch belongs to banked BIOS code.
     gap = (system[0]-system[1]-system[2])*256
@@ -59,7 +63,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not reserved or kib >= 512
     move_path = (work/'move-path').read_bytes()
     assert move_path[:3] == bytes.fromhex('ed 57 ea'), move_path.hex()
-    assert (move_path[3:] != default_path) == bool(reserved), 'MOVE dispatch disagrees with scratch ownership'
+    assert (move_path[3:] != default_path) == (bool(reserved) and helper_present), 'MOVE dispatch disagrees with scratch ownership'
+    if reserved_seed:
+        assert reserved == 65536
+        if not helper_present:
+            assert saved[-65536:] == initial[-65536:], 'Disabled MOVE touched reserved RAM'
+        print('Recognized reserved volume preserved across the selected build profile.')
     if legacy:
         assert not reserved and saved[-65536:] == initial[-65536:]
         print('Recognized legacy volume retained its final 64 KiB across EI MOVE.')
