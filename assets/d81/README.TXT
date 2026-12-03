@@ -31,9 +31,15 @@ TURBO PASCAL 3.00A
 TURBO               Start the Pascal editor/compiler (ADM-31 terminal).
 W                   Select the work file from the main menu.
 E                   Edit the selected source file.
+Ctrl-K D            Leave the editor and return to the main menu.
+S                   Save the work file to disk (from the main menu).
+E                   Resume editing after saving.
 C                   Compile; R compiles and runs the program.
 O                   Select compilation options, including COM output.
 Q                   Return to CP/M from the main menu.
+To save and quit: Ctrl-K D, then S, then Q.
+For Ctrl-K D: hold CTRL and press K, release CTRL, then press D.
+Ctrl-K D alone keeps edits in memory; it does not save to disk.
 TINST               Configure the compiler/editor terminal installation.
 TLIST               List Pascal source with formatting.
 Keep TURBO.MSG, TURBO.OVR and TURBOMSG.OVR beside TURBO.COM.
