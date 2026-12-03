@@ -2,6 +2,8 @@
 
 The tables describe the BIOS and boot images built by this repository. Commit IDs in the implementation column belong to this repository. The starting BIOS was Maciej Witkowiak's 2022 integration, which combined Commodore's May 1987 system, Randy Winchester's BIOS R6 release 2 and Linards Ticmanis's FastCPM. [Historical integration at ea765e4](https://github.com/ytmytm/c128cpm/tree/ea765e4fe82b642e70150e95e604432875f88224)
 
+Before first publication, release-note files were removed from Git history. Earlier commit IDs in this register and archived measurements can be resolved through the [publication commit map](publication-commit-map.txt); the underlying code and recorded benchmark data were retained.
+
 ## Boot and system configuration
 
 | Improvement | Origin | Implementation and verification |
