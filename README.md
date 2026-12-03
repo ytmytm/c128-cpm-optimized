@@ -34,12 +34,14 @@ Choose `.d64` for a 1541, `.d71` for a 1571, or `.d81` for a 1581. Write the ima
 
 | Machine | Image name, before the extension |
 | --- | --- |
-| Stock 128 KiB C128, with or without REU | `standard` |
-| 256 KiB C128 with internal MMU banks 2/3 | `expanded` |
+| Stock 128 KiB C128, optional REU/GeoRAM M: | `standard` |
+| 256 KiB C128, internal banks 2/3 as N:, optional REU/GeoRAM M: | `expanded` |
 | Either profile with SwiftLink at DE00 or D700 | Add `-de00` or `-d700` |
 | Any of these with ZCCP/Z-System | Add `-zccp` after any address suffix |
 
-For example: `standard.d81` or `expanded-d700-zccp.d71`. An external REU alone uses **standard**; **expanded** dedicates internal banks 2/3 to N:.
+For example: `standard.d81` or `expanded-d700-zccp.d71`.
+
+**M:** uses either **REU or GeoRAM**. The default family supports REU; for GeoRAM build with `make image GEORAM=y` (image names include `-geo`). **Expanded** additionally provides **N:** using internal banks 2/3 on a **256 KiB C128**. This does not exclude REU/GeoRAM: **M: and N: can be used together**. Add `BANK23=y` to a GeoRAM build for both disks. An external REU/GeoRAM alone does not require expanded. [Build options and compatible ACIA addresses](docs/building.md#configure-an-image).
 
 Select the **80-column display**, mount the disk and enter `BOOT` in BASIC 7.0, or `BOOT U10` for unit 10. Use `DIR [SYS]` to list system utilities. Startup is hardware-confirmed on unit 8; other units have emulator coverage.
 
