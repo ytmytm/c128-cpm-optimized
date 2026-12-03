@@ -32,20 +32,29 @@ Cycles are **first / repeated**; speedup is stock time divided by our time. Ever
 | WordStar edit/save | 40,399,910 / 45,380,022 | 39,948,525 / 44,452,116 | 32,709,330 / 36,137,570 | 1.24x / 1.26x |
 | TYPE README.TXT [NOPAGE] | 41,760,598 / 44,319,046 | 38,208,759 / 40,517,701 | 26,030,095 / 26,058,892 | 1.60x / 1.70x |
 
-PAL-time equivalents in seconds:
+PAL-time equivalents in seconds, **first / repeated**. Empty cells indicate combinations that were not measured.
 
-| Workload | Commodore seconds | ZPM seconds | Our seconds | Our speedup over stock |
+| Workload | Stock CP/M | Reference ZPM | Our CP/M | Our CP/M + optimized ROM |
 | --- | ---: | ---: | ---: | ---: |
-| BASIC-80 file I/O | 22.91 / 25.41 | 22.77 / 24.99 | 20.02 / 20.42 | 1.14x / 1.24x |
-| Turbo Pascal compile/run | 21.05 / 23.51 | 20.87 / 23.03 | 17.70 / 18.02 | 1.19x / 1.30x |
-| WordStar edit/save | 41.00 / 46.06 | 40.55 / 45.12 | 33.20 / 36.68 | 1.24x / 1.26x |
-| TYPE README.TXT [NOPAGE] | 42.39 / 44.98 | 38.78 / 41.12 | 26.42 / 26.45 | 1.60x / 1.70x |
+| BASIC-80 file I/O | 22.91 / 25.41 | 22.77 / 24.99 | 20.02 / 20.42 |  |
+| Turbo Pascal compile/run | 21.05 / 23.51 | 20.87 / 23.03 | 17.70 / 18.02 |  |
+| WordStar edit/save | 41.00 / 46.06 | 40.55 / 45.12 | 33.20 / 36.68 |  |
+| TYPE README.TXT [NOPAGE] | 42.39 / 44.98 | 38.78 / 41.12 | 26.42 / 26.45 | 25.54 / 25.51 |
+
+Speedup relative to stock CP/M, **first / repeated**, calculated from the recorded cycles as stock time divided by the tested system's time. The optimized-ROM column includes both the OS and ROM gains; it is separate from the OS-only comparison.
+
+| Workload | Stock CP/M | Reference ZPM | Our CP/M | Our CP/M + optimized ROM |
+| --- | ---: | ---: | ---: | ---: |
+| BASIC-80 file I/O | 1.00x / 1.00x | 1.01x / 1.02x | 1.14x / 1.24x |  |
+| Turbo Pascal compile/run | 1.00x / 1.00x | 1.01x / 1.02x | 1.19x / 1.30x |  |
+| WordStar edit/save | 1.00x / 1.00x | 1.01x / 1.02x | 1.24x / 1.26x |  |
+| TYPE README.TXT [NOPAGE] | 1.00x / 1.00x | 1.09x / 1.09x | 1.60x / 1.70x | 1.66x / 1.76x |
 
 These are results for the stated workloads and 1581 setup. They do not establish the same speedups on every application, RAM disk, 1541/1571 or physical machine. Application I/O remains part of the measured task: the BASIC/Pascal results are not interpreter/compiler CPU-only measurements.
 
 ## Separate optimized-ROM pair
 
-Only TYPE is repeated with the companion's optimized U35 318020-05. The OS disk, application disk and hardware remain identical; the ROM is the single changed factor. These gains are excluded from every stock-vs-our-CP/M speedup above.
+Only TYPE is repeated with the companion's optimized U35 318020-05. The OS disk, application disk and hardware remain identical; the ROM is the single changed factor. These gains are excluded from the OS-only speedup figures above; the explicitly labeled optimized-ROM column includes them.
 
 Original ROM: **26,030,095 / 26,058,892 cycles**. Optimized ROM: **25,165,134 / 25,131,297 cycles**, or 25.54 / 25.51 seconds. This reduces this command's time by 3.3% / 3.6%.
 
