@@ -1,0 +1,102 @@
+# Building and configuring C128 CP/M
+
+See the [project README](../README.md) for choosing and booting a disk. This guide covers build options, applications, serial setup and 1581 formatting.
+
+## Build on Linux
+
+Install GNU Make 4.3 or later, C and C++ compilers, ncurses development headers, ACME, GNU objcopy and Python 3.9 or later. The disk build runs offline with the source tree and its bundled tools.
+
+```sh
+make help
+make -j2                      # all six default boot disks in build/
+make -j2 family               # complete eight-variant family, 24 boot disks
+make image                    # standard profile, all three disk formats
+x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
+```
+
+Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LINK, GENCPM and ADDBIOS toolchain via `bios/CZ.SUB`. The build installs the resulting `CPM+.SYS` into the FastCPM template and generates the other two media. The standalone system file and build log are in each profile's build directory.
+
+`make family` builds the complete release family below. Each name has `.d64`, `.d71` and `.d81` versions in `build/` (24 disks total):
+
+| Hardware | FastCPM CCP + ZPM3 | ZCCP/Z-System + ZPM3 |
+| --- | --- | --- |
+| Stock C128, REU M: | `standard` | `standard-zccp` |
+| Stock C128, REU M:, SwiftLink at D700 | `standard-d700` | `standard-d700-zccp` |
+| 256 KiB C128, REU M:, internal N: | `expanded` | `expanded-zccp` |
+| 256 KiB C128, REU M:, internal N:, SwiftLink at D700 | `expanded-d700` | `expanded-d700-zccp` |
+
+The family target selects these fixed variants, with the default 58K layout and REU driver. Use `make image` for other configurations. Every ZCCP disk includes the ZCPR 3.3-compatible command processor, environment installer, startup alias, LOADSEG and the C128 terminal definition; D81 also supplies DIFF and SETPTH10. `make test-family` boots all 24 disks and checks the installed terminal record and Z-System CPU-speed field on the ZCCP variants. Plain `make` continues to build both profiles with the selected configuration flags.
+
+## Configure an image
+
+| Make option | Effect |
+| --- | --- |
+| `BANK23=y` | Build the expanded profile. The default hybrid N: driver uses the 8502 for bank-0 buffers and Z80 copies for eligible bank-1 buffers. N: holds 126 KiB of file data and can coexist with M:. |
+| `GEORAM=y` | Use a 512 KiB, 1 MiB, 2 MiB or 4 MiB GeoRAM for M:. The default M: driver detects REUs from 128 KiB to 16 MiB and triggers DMA on the 8502 at 1 MHz. |
+| `ACIA=y ACIA_ADDR=de00` | Include the SwiftLink-compatible 6551 driver, QTERM and INITACIA. Select `de00` (default), `df00` or `d700`. |
+| `ZCCP=y` | Boot the ZCPR 3.3-compatible ZCCP, load the C128 terminal definition and run PROFILE.SUB. D81 also includes DIFF 3.0. The default uses the FastCPM command processor. Both use ZPM3 BDOS. |
+| `REU_MOVE=y` | Experimental REU-assisted interbank MOVE, disabled by default. Fresh REUs of at least 512 KiB reserve 64 KiB outside M:. Incompatible with GeoRAM and ACIA at DF00. |
+| `TPA60=y` | Select the 60K GENCPM layout. The default 58K layout has a faster common-memory console path and more floppy data buffers. |
+
+The six switches default to `n`. For example, these commands build a stock SwiftLink system and a four-bank system with battery-backed GeoRAM, serial and ZCCP.
+
+```sh
+make image ACIA=y                         # build/standard-de00.d64, .d71, .d81
+make image BANK23=y GEORAM=y ACIA=y ACIA_ADDR=d700 ZCCP=y
+# build/expanded-d700-geo-zccp.d64, .d71, .d81
+```
+
+**D81 applications.** The 1581 images additionally include Turbo Pascal 3.00A with its compiler/installer files, WordStar 3.00 with overlays, Microsoft BASIC-80 5.21, selected XmikeX utilities and `README.TXT`. Turbo Pascal and WordStar are configured for C128 ADM-31 output. Run `TYPE README.TXT [NOPAGE]` for the tool guide and a repeatable text/scrolling workload. D64/D71 retain their smaller utility sets. The additional tools cover text search/sorting, checksums, legacy archives, uuencoding and Commodore/MS-DOS file transfer. [Application origins](../assets/d81/ORIGINS.md)
+
+In the Turbo Pascal editor, press **Ctrl-K, then D** to return to its main menu, **S** to save the source to disk, and **Q** to exit to CP/M (**E** resumes editing). Ctrl-K D alone leaves the edits in memory without saving them. [Turbo Pascal 3.0 manual, editor commands](https://bitsavers.trailing-edge.com/pdf/borland/turbo_pascal/Turbo_Pascal_Version_3.0_Reference_Manual_1986.pdf#page=44)
+
+VDE 2.66 uses WordStar-style commands: **Ctrl-K S** saves and continues editing, **Ctrl-K X** saves and exits to CP/M, **Ctrl-K Q** quits without saving, and **Ctrl-K D** saves and loads another file. Press Ctrl-K, release Ctrl, then press the second letter. [VDE 2.66 quick reference](https://www.vektor-06c.ru/upload/iblock/1eb/vovcxalwulizp61m63kjg2ip995326z7/VDE266.QRF)
+
+**RAM disks.** On GeoRAM, startup formats the directory of a cartridge with a missing or mismatched signature. A recognized signature preserves the volume across cold boots, including an existing 512 KiB layout on a larger cartridge. Internal N: preserves a recognized directory on reinitialization and loses its contents when power goes away. The standard and expanded default profiles both use two floppy directory buffers and twenty data buffers. [Buffer tuning and RAM transfer measurements](performance.md)
+
+**Optional REU MOVE.** Use `make image REU_MOVE=y` (or add `BANK23=y`) to build `standard-reumove` / `expanded-reumove` images. Normal builds retain full M: capacity on fresh media and include no REU MOVE acceleration code. The benefit depends on the program: sequential 128-byte reads use MOVE often, whereas PIP's grouped transfers largely bypass it. Existing full-capacity volumes are never shrunk. Both builds recognize an existing reserved-layout volume and preserve its files and smaller geometry; turning the option off does not automatically reclaim its 64 KiB. Older BIOS releases may not recognize this experimental label. [Frequency and measured benefit](bios-path-research.md#reu-move-frequency-and-default-policy)
+
+**RAM preload scripts on D81.** From user 0, run `SUBMIT RAM512` for a 512 KiB REU/GeoRAM, `SUBMIT RAMBIG` for a volume of at least 1 MiB, or `SUBMIT RAMN128` for internal N:. The scripts copy selected programs from A:, then use `SETDEF M:,*,A:` (or N:) to search RAM before the current drive and A:. ZCCP builds also set their Z-System path with SETPTH10. The working drive stays unchanged. Scripts refresh named files and preserve other GeoRAM files; they require enough free space and never format the volume. [Contents, capacity and overlay handling](ram-cache.md)
+
+**Serial.** GeoRAM occupies both cartridge I/O regions, so use `d700` for a simultaneous ACIA. Use `de00` or `d700` with an REU. The `df00` ACIA build omits REU M:. All addresses assume the SwiftLink double-speed crystal. The BIOS starts at 9600 baud, 8N1. Use `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551` for CP/M AUX, or run `QTERM` directly. ACIA-enabled D71 and D81 images include the corrected QTERM and INITACIA for the selected address. The QTERM receive hook also supports the lower TPA left by SUBMIT. `INITACIA OFF` drops DTR and `INITACIA` enables the interface again. [QTERM manual](QTERM.DOC) · [Chat scripts](QTCHAT.DOC)
+
+**Transient program space.** The 60K configuration gives a program starting at $0100 61,184 bytes below resident BDOS. With ZCCP the installed environment takes another 1 KiB. The default layout offers better compatibility for programs that access BIOS data directly. [60K compatibility and measurements](mw09.md#60-kib-tpa)
+
+## Select runtime optimizations
+
+The recommended runtime paths default to `y`. Each accepts `y` or `n`:
+
+| Switch | Enabled path | Conditions |
+| --- | --- | --- |
+| `OPT_CONST` | Common keyboard state and empty-poll shortcut | All profiles; KEYFIG/CONF compatibility checked |
+| `OPT_AUXIST` | Direct status dispatch for an ACIA-only AUX vector | ACIA builds; mixed vectors retain scanning |
+| `OPT_GEORAM` | Direct 8502 bank-0 and native Z80 bank-1/MULTIO | GeoRAM builds; 60K omits the native common engine |
+| `OPT_BANK23` | Hybrid N: with forward sectors | Expanded builds; 60K retains forward 8502 transfers |
+| `OPT_MOVE_LDI` | Bank-1 staged copies in sixteen-LDI bursts | 58K only; 60K retains LDIR to preserve resident space |
+| `OPT_ADM31` | Literal-base default terminal entry | The general public ADM31 entry remains available |
+| `OPT_PRINTER` | Shorter dispatch to the IEC printers | Removes thirteen banked code bytes |
+
+For example, `make family OPT_MOVE_LDI=n` rebuilds the release family without that helper. Flags stage selected patches into private build sources; they do not edit `bios/`. Changing them rebuilds the existing image names. Each build records requested flags and applied patches in `build/<variant>/optimizations.json`, effective equates in `CXEQU.LIB`, and assembler listings in `listings/`. Keep different configuration builds sequential and copy images before comparative tests.
+
+`REU_MOVE` remains a separate opt-in, default `n`, reserving 64 KiB on eligible fresh REUs. GCR endpoints, OUTI, fixed-sector LDI, twenty-buffer GeoRAM, UART bypass, directory initialization and boot packing remain outside the selected defaults. [Before/after code and cycle costs](bios-optimization-changes.md)
+
+`make test-optimizations` runs the functional matrix with the original and public optimized U35 ROM from the companion project. `make benchmark-optimizations OPT_STATE=on` (then `off`) measures both configurations with both ROMs; preserve results under `build/optimization-validation/`. `make benchmark-apps` now pairs every BASIC/Pascal/WordStar/TYPE workload and each OS with both ROMs (`ROM_PAIR=n` selects only the original). `TEST_ROM=/path/to/U35.bin` selects a ROM for individual VICE test/benchmark targets; explicitly selected fixture ROMs take precedence.
+
+## Formatting a 1581 disk
+
+Both formatters and DISKINFO.COM are on every system disk. With the boot disk in IEC device 8 and a writable work disk in device 9, use one of these procedures. Formatting replaces the contents of the selected disk.
+
+| Layout | CP/M procedure |
+| --- | --- |
+| Commodore | Run `FORMAT`, select drive B: and **Commodore 1581 (Double Sided)**, then confirm with `$`. If B: is already current, run `A:FORMAT`. |
+| Gene Pizzetta | Run `FORMAT81 B:` and confirm with `$`. At the BIOS format prompt, select **1581 GP** with the horizontal cursor keys and press Return. Ctrl+Return locks the selection for that drive. |
+
+The Commodore layout reserves space for its DOS structures. GP has 796 KiB for CP/M files. The BIOS distinguishes foreign MFM media at login and offers geometry choices when two formats match. The build patches FORMAT81 v1.1 to open the target drive's command channel before formatting and preserve the other drives' fast-mode flags.
+
+On an empty disk the Commodore layout offers 790 KiB. GP formats 6.5% sooner in the measured VICE setup, while the Commodore layout completed the 32 KiB PIP write 4.1% sooner. For Amstrad PCW 720K media, select **PCW 720K** in the BIOS geometry selector (Right from Slicer). [1581 format measurements](performance.md#commodore-and-gene-pizzetta-1581-formats) · [PCW interoperability test](improvements.md#1581-and-foreign-disks)
+
+## Verification
+
+GitHub Actions only builds the 24-image family and uploads disk images with SHA-256 checksums. It does not install emulators, use private ROMs or run tests.
+
+Local verification remains available through `make help`, including `make test`, `make test-boot`, `make test-reu`, `make test-georam` and `make test-ramcache`. Emulator tests operate on temporary media and require the appropriate C128 and drive ROMs. [Application workloads](application-testing.md), [startup and hardware reports](cpu-startup.md) and [optimization acceptance results](bios-optimization-integration.md) describe their scope.

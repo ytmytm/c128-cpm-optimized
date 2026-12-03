@@ -1,0 +1,42 @@
+name: Build disk images
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential libncurses-dev acme binutils git python3
+
+      - name: Build all 24 disk images
+        run: make -j2 family
+
+      - name: Create checksums
+        working-directory: build
+        run: sha256sum *.d64 *.d71 *.d81 > SHA256SUMS
+
+      - name: Upload disk images
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c128-cpm-disk-images
+          if-no-files-found: error
+          path: |
+            build/*.d64
+            build/*.d71
+            build/*.d81
+            build/SHA256SUMS
