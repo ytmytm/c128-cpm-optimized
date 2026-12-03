@@ -1,5 +1,10 @@
 # Further Z80 optimizations in the disk BIOS
 
+For the current branch status and a complete merge decision, see the
+[technical review](bios-optimization-review.md) and
+[side-by-side assembly with cycle counts](bios-optimization-changes.md).
+This page retains the earlier isolated instruction audit and its measurements.
+
 Research branch: `research/z80-bios-optimizations`. Baseline: `ef04972`.
 This audit examines the current integrated BIOS, rather than the original
 Commodore BIOS. The production assembly sources remain unchanged. The

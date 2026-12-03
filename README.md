@@ -2,6 +2,8 @@
 
 Boot a Commodore 128 into an 80-column CP/M system with Linards Ticmanis's FastCPM console improvements, Randy Winchester's R6 disk support and Simeon Cran's ZPM3 BDOS. The disks run with the stock C128 ROM. The separate [ROM companion](https://github.com/ytmytm/c128-z80-rom-optimized) accelerates the 80-column terminal further. [First release notes](RELEASE-NOTES.md) · [Improvements and their origins](docs/improvements.md)
 
+For the optimization research branch, read the [technical merge review](docs/bios-optimization-review.md) and [before/after assembly with cycle counts](docs/bios-optimization-changes.md). They distinguish shipped fixes, the optional REU accelerator and research-only patches.
+
 ## Choose a boot disk
 
 | C128 hardware | 1541, single-sided | 1571, double-sided | 1581, 3½-inch |

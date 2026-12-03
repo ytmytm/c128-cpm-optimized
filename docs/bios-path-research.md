@@ -5,9 +5,13 @@ production BIOS at `c1668f4`. The first audit was too narrow to establish that
 the system had no further worthwhile optimizations. This pass follows complete
 operations across BDOS, BIOS dispatch, banking, staging and device code.
 
-The patches in `tests/experiments/z80-bios/` are separate experiments. None is
-applied to the production BIOS or default configuration. Measurements below
-test each change independently; their speedups cannot simply be added.
+The patches in `tests/experiments/z80-bios/` are separate experiments. The
+REU MOVE patch is also available through the opt-in `REU_MOVE=y` production
+build; it remains off by default. The other performance patches are not
+applied to ordinary images. Measurements below test changes independently;
+their speedups cannot simply be added. The [technical merge review](bios-optimization-review.md)
+and [before/after code comparisons](bios-optimization-changes.md) describe
+the current status, cycle costs and a defect found in the retained directory prototype.
 
 ## Measured opportunities
 
@@ -315,9 +319,11 @@ sweep this version saves 464 ROM calls, before accounting for its new dispatch
 and derivation code. Whole-workload results determine whether that tradeoff
 is worthwhile.
 
-The directory prototype fills the E5 buffer once after writing the label and
-reuses it for subsequent writes. The printer prototype removes two indirect
-calls to an empty routine. It leaves the existing byte-output protocol in
+The directory prototype was intended to fill the E5 buffer once after writing
+the label and reuse it for subsequent writes. The later merge review found
+that its retained REU backedge jumps to `dirfirst`, resetting the track to 1;
+its historical pass reports below do not qualify that exact patch for integration.
+The printer prototype removes two indirect calls to an empty routine. It leaves the existing byte-output protocol in
 place and saves thirteen assembled code bytes. The ACIA prototype guards the complete AUX input vector before using the
 existing bank/stack wrapper to call the 6551 status handler. Mixed vectors
 retain the generic scan. The fixed-sector prototype
@@ -521,7 +527,9 @@ its measurements and compatibility limits are recorded below.
 
 ## Native RAM-driver and reserved REU experiments
 
-These are independent research patches, not yet enabled in shipped images.
+These are independent research patches. REU MOVE is available in explicitly
+selected `REU_MOVE=y` images; the N:/GeoRAM performance backends remain
+research-only and the default family enables none of them.
 Measurements below use VICE 3.8 r44935, the original C128 ROM, 80-column
 mode and a 1571 boot disk. Counts are emulated cycles. These incremental
 comparisons use this branch's existing BIOS, not official Commodore CP/M;

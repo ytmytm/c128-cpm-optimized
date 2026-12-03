@@ -1,0 +1,1585 @@
+{
+  "purpose": "Historical BIOS research results retained for merge review; no workloads rerun for this writeup.",
+  "reviewed_commit": "73fef1ae775b9b52b4a45769eeacf9df60c839bd",
+  "units": "VICE system cycles unless a line explicitly says otherwise; not nominal Z80 T-states.",
+  "environment": "VICE x128 3.8 SVN r44935, PAL C128, original ROM, 80-column VDC, true-drive 1571 unless workload says 1541/1581.",
+  "provenance_limit": "series.py overwrites revision.log when rerun. Its last revision is not a per-log source revision. See the historical reports for baseline context; combined-inputs records the combined run inputs. Results are not a benchmark of current default images or a measured combined application matrix.",
+  "last_series_revision": "21f7f5b45388cd87cfacf459bbeafe837c73ff44",
+  "combined_input_hashes": {
+    "bios/CZ.SUB": "b56b59db6388f214d561933c8c3fe726d8189c98ba59732d588c9452f3f08397",
+    "bios/CXKYCODE.ASM": "59c6d31b8e8a28b53591b66e0245eb4aea8f6928b7adeafed68e2ff007350a33",
+    "bios/CPM3.LIB": "794ae03b76baf6a8b5306f1dbd0b2057a01bbfaae763c87a6da8e3b9b61aefb4",
+    "bios/GENCPM.DAT": "b92b168a7efbf52acc3c91ad2d21c4d8384d342807ca7e9a6caaa570f9b7dcf0",
+    "bios/CXRAM23D.ASM": "88009e143c5b176da2adc023f026cb3fba1f7442a9482838bb70fc8e68fd83b5",
+    "bios/CXSCB.ASM": "92f7bc2f692877e3bae579478bd26120e119caed57d3deb9d42ac7b667cec565",
+    "bios/CXIO.ASM": "0434b701f986ad179fca0eca0eba4792d6badc48a534659213a1ecee0beb0266",
+    "bios/CXKRNL.ASM": "ea17beb4d89d3741b8af2a1e075564d0e183484937e5fbbeac5130c4a44e9f11",
+    "bios/RESBDOS3.SPR": "8db1316df7ba3e3ccfd1e76113a6845164ee8a8b3af0bfc2b2c9c58a1ba991e9",
+    "bios/BNKBDOS3.SPR": "974711103bef5a74fbda0957fb313d7a219913f407082fd2b5cd49f6352ada1f",
+    "bios/CXINTR.ASM": "b9341f6721bc69776baddc2405991021b2b8400a495bec8ce58dbcc73b94fb38",
+    "bios/CXEQU.LIB": "232a1901286888b791ee281f019c6fc39ba71f1c6b7c31f04baf51cf05500d00",
+    "bios/GEOINIT.ASM": "2a63ef5b1130e2c68d357a15e8b6d1c58dc1c7e4a34b935bf225ba56e1b2a156",
+    "bios/CX80.ASM": "49edfdfcb9e60e74850220dbc21325bdd2d9057d66bdb03e5700eb60f11fde17",
+    "bios/CXKEY.ASM": "8d91a73580b007a4c8ed69feb2df5a2551b54f7854a81b543c72ac0544ed1660",
+    "bios/CXDISK.ASM": "2899a1163c4a38f4b673935e31afa50f751173c3014726a0127b36426813a1fa",
+    "bios/X6502.LIB": "8134adbcb64d0009e0a3d7f5d565511dc81c196ec1b648c0f3b4ee1da229045f",
+    "bios/FAST8502.ASM": "9f4570a606a450ab78fc6dd183be35e7d858523117214a95ae3a2bf375120e54",
+    "bios/CXEXT.ASM": "c7da7484e9899b26c54a68884781e6d639deb80696c81cb9e2a598fe050543f0",
+    "bios/CXGEO.ASM": "506e1b5f01101d8f4a99a1a28cf3b148e03f9d48156a0610b8c982f3bb7e0561",
+    "bios/CXRAMDSK.ASM": "29ee6c0964e431fcc9a07a321dfb8b5f3bb66e83e2918e4dad55d4b8caa0b92b",
+    "bios/CXVT.ASM": "89838ead03ee9fcd166c65e4e93c8e5f3682a3b827ebb737c7045e986b94d0d8",
+    "bios/CXPRINTE.ASM": "d3aa18e381cee2683c0c5968fbdf6bb9c8303028f8a8d3328c524c33c7d39a84",
+    "bios/MODEBAUD.LIB": "81be83d10aef605f470d3a2d5fbc5592faf86a173e98ff340d2a2eba807c9dd2",
+    "bios/Z80.LIB": "dc203c70ef262e604bf5a0fa7789927eb4b52f3e76d858d6c6f3330b9164f997",
+    "bios/CXEM.ASM": "f0f7d29897e502db58af71284b7606baf25b01b38e071388b1b8102668656c8a",
+    "bios/QTERMIRQ.ASM": "78477db38b3f34aef69d9f4b414061c250796fbe8afdcb9e653695df934c9dbf",
+    "tools/build.py": "e21648a9f3d4504923fa5596811d476476be8c9e2713ae326dd0ffa81e50fb2d",
+    "tests/experiments/z80-bios/acia-status.patch": "ac347f196904bff3b05f9605121fc48cb52cab94e824d27741a08d8c391780fe",
+    "tests/experiments/z80-bios/geo-direct.patch": "e092d1ef221a26ce14b6a03249c2bb2caba8c2d8f4a919c2974cec92762dbd52",
+    "tests/experiments/z80-bios/printer-short.patch": "31d3019d8861f23fb6e5c0bc5f9b93f5a3761f96f730779e89d50723afbb7c01",
+    "tests/experiments/z80-bios/n-hybrid.patch": "8c3737dc5ac0fcc3c7328de0c97565cc6b3ba75584c29f748fb102ec4a005e70",
+    "tests/experiments/z80-bios/adm31-base.patch": "6eee8e90b4c825c9e3ff1a6061556ef54dc6ad4e378216f1dffb2946a9d3d916",
+    "tests/experiments/z80-bios/geo-native-multio.patch": "0959d1c4e2b2a87d402a1d6a8cf5a8c0f500254deee51b0784f9f7ff2197226c",
+    "tests/experiments/z80-bios/geo-cache20.patch": "c3fc1201a7794fc58bc88e46d4f852c5ef7a97cdca872a7599beecb3fd97dd47",
+    "tests/experiments/z80-bios/sector-ldi.patch": "a423b7264123e00232c3cbcbc7dda4555392fc7afcc147c1e942410af2db3834",
+    "tests/experiments/z80-bios/uart-off.patch": "6b341e21d526ad16e5327b38c91dfe49b0d9da38548d6d541da4dc1c8597da08",
+    "tests/experiments/z80-bios/outi.patch": "22b601bd06a08daa5b43d29c4dc40a061f02c4ade67ea81b9656ad56b4ce6322",
+    "tests/experiments/z80-bios/geo-hybrid-multio.patch": "365dae32a39f966ecd6e81c84932256ed0d358fc76720fc4a028e8f9ea8e025a",
+    "tests/experiments/z80-bios/gcr-endpoints.patch": "b6f546422ca0c59222e53ed83a624f3df6ff75bc1578551a394dba1a45516b70",
+    "tests/experiments/z80-bios/slow-stage.patch": "42c61ff7ee4bf7ce3f0c33535f46e3d33e0a34c303d9abb1962557254cc9a8ae",
+    "tests/experiments/z80-bios/const-empty.patch": "ed3481b26957e986338669810a4c518af06e92ab5627d0b09e186e5fbc2396ce",
+    "tests/experiments/z80-bios/n-native.patch": "6eed7405c42950d915c1b171da23c55feddf502e3f808461b1b0f61c841dc080",
+    "tests/experiments/z80-bios/bank1-ldi.patch": "6489bd72db2bdf160faf297ba4d85d1e4eb20218ffba6021ea730aa34e87bc82",
+    "tests/experiments/z80-bios/reu-move.patch": "3aa5474e73783b321049b3053f8766c38b859de921463ac8f6c79bd7290f790b",
+    "tests/experiments/z80-bios/ram-directory.patch": "8036ba3ec6e65b6ef28ce718481122e3168fdb5bc95a24ed6b8229d9cf982837"
+  },
+  "reviewed_patch_sha256": {
+    "acia-status.patch": "ac347f196904bff3b05f9605121fc48cb52cab94e824d27741a08d8c391780fe",
+    "adm31-base.patch": "6eee8e90b4c825c9e3ff1a6061556ef54dc6ad4e378216f1dffb2946a9d3d916",
+    "bank1-ldi.patch": "6489bd72db2bdf160faf297ba4d85d1e4eb20218ffba6021ea730aa34e87bc82",
+    "const-empty.patch": "ed3481b26957e986338669810a4c518af06e92ab5627d0b09e186e5fbc2396ce",
+    "gcr-endpoints.patch": "b6f546422ca0c59222e53ed83a624f3df6ff75bc1578551a394dba1a45516b70",
+    "geo-cache20.patch": "c3fc1201a7794fc58bc88e46d4f852c5ef7a97cdca872a7599beecb3fd97dd47",
+    "geo-direct.patch": "e092d1ef221a26ce14b6a03249c2bb2caba8c2d8f4a919c2974cec92762dbd52",
+    "geo-hybrid-multio.patch": "365dae32a39f966ecd6e81c84932256ed0d358fc76720fc4a028e8f9ea8e025a",
+    "geo-native-multio.patch": "0959d1c4e2b2a87d402a1d6a8cf5a8c0f500254deee51b0784f9f7ff2197226c",
+    "n-hybrid.patch": "8c3737dc5ac0fcc3c7328de0c97565cc6b3ba75584c29f748fb102ec4a005e70",
+    "n-native.patch": "6eed7405c42950d915c1b171da23c55feddf502e3f808461b1b0f61c841dc080",
+    "outi.patch": "22b601bd06a08daa5b43d29c4dc40a061f02c4ade67ea81b9656ad56b4ce6322",
+    "printer-short.patch": "31d3019d8861f23fb6e5c0bc5f9b93f5a3761f96f730779e89d50723afbb7c01",
+    "ram-directory.patch": "8036ba3ec6e65b6ef28ce718481122e3168fdb5bc95a24ed6b8229d9cf982837",
+    "reu-move.patch": "62eeb0b5a3604fa5708f17d71d7b185e13e26b3396fead1d68486534386c546c",
+    "sector-ldi.patch": "a423b7264123e00232c3cbcbc7dda4555392fc7afcc147c1e942410af2db3834",
+    "slow-stage.patch": "42c61ff7ee4bf7ce3f0c33535f46e3d33e0a34c303d9abb1962557254cc9a8ae",
+    "uart-off.patch": "6b341e21d526ad16e5327b38c91dfe49b0d9da38548d6d541da4dc1c8597da08"
+  },
+  "logs": {
+    "acia-baseline-benchmark.log": {
+      "sha256": "5b031767146808aeb5647854e01fc07b1684982248e6060811fc8c600b825127",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011688 9977024 2216949 25084430 17355144",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011482 9978448 2215858 25083872 17356767"
+      ]
+    },
+    "acia-baseline-expanded.log": {
+      "sha256": "48c598ac1d1ef9cbf8e7473f5e92993f50006e32af92bacf1fda2e3c6cfd27c7",
+      "results": [
+        "expanded-d700 4096 empty public AUXIST calls: 2215956 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-baseline-standard.log": {
+      "sha256": "e90aa8c2c1209a812e32c5ca428150f920ec75f3d176e72c5536e5fe030be488",
+      "results": [
+        "standard-d700 4096 empty public AUXIST calls: 2215956 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-benchmark-1.log": {
+      "sha256": "97d1f7be6cd13bdced8f3b19733fd6a8bd30bf99d474c343207b811856f207c0",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011701 9977026 2216938 25084433 17355141",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011417 9978520 2215913 25083833 17356735"
+      ]
+    },
+    "acia-benchmark-2.log": {
+      "sha256": "4ff4fec27571f32f4ac211c19d8072f838460b182d8e8c6a34208bf3846350b9",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011701 9977026 2216938 25084433 17355141",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011417 9978520 2215913 25083833 17356735"
+      ]
+    },
+    "acia-d700-expanded.log": {
+      "sha256": "79e64f57a96d9791ae0db4bbea302963a7d105b65118944ffa2a20343c42187b",
+      "results": [
+        "expanded-d700 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-d700-standard.log": {
+      "sha256": "4205ddbfa5c7455c63d63d627cfeddf14776c4b1666e5c7ac03a1a0f29ecf873",
+      "results": [
+        "standard-d700 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-d700-test.log": {
+      "sha256": "4079449c35f1f819c29d5b82fee333361b3a3786a994892b2b3a31ab832591c7",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012355 6398649 1680606 25239467 7939977",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012234 6416628 1681189 25239132 7940328",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6416644 1681258 25239074 7940326"
+      ]
+    },
+    "acia-de00-expanded.log": {
+      "sha256": "0f25564896a40d8434a728cf61a01d4653264e3baac536856e6e79a53080da9d",
+      "results": [
+        "expanded-de00 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-de00-standard.log": {
+      "sha256": "2e2021b9b7e65679549bbb7a995d41b45069f02d6b74b9e433ba60eb6d98e7b9",
+      "results": [
+        "standard-de00 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-de00-test.log": {
+      "sha256": "18eacc20cc5c889f937e5d5205e6dc55c7518244f76211107dbe1ea7064ad5a9",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012355 6398649 1680606 25239471 7939973",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012238 6416636 1681246 25239073 7940330",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012363 6416534 1681239 25239075 7940330"
+      ]
+    },
+    "acia-df00-expanded.log": {
+      "sha256": "d8ae6736e7add6101a6accd4b1a9cba8929c4586231d921c228ffd110775af69",
+      "results": [
+        "expanded-df00 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-df00-standard.log": {
+      "sha256": "4bf515ffe5e6bf54f913ad0bb91c0252c50245667aa424f5586e2ad18af28303",
+      "results": [
+        "standard-df00 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-df00-test.log": {
+      "sha256": "27d18342e5ab279ba57648fdd678281d666fb1ea83dded4f4f1cdfa9d08a1daf",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010981 6400082 1680853 25238883 7940304",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012402 6415756 1680595 25239125 7940327",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012402 6415756 1680595 25239125 7940327"
+      ]
+    },
+    "acia-expanded-poll.log": {
+      "sha256": "b33f4d9d765bd223331f19bb6161fcb0fbdb2ebb7668c893c0992b301d0322ba",
+      "results": [
+        "expanded-d700 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-standard-poll.log": {
+      "sha256": "d3ddc3b179f28e8c064347deaeb965ad31238767181a4add0ca6fcd93070a553",
+      "results": [
+        "standard-d700 4096 empty public AUXIST calls: 892948 cycles; DI and bank restoration verified"
+      ]
+    },
+    "acia-test.log": {
+      "sha256": "36225afc4d874aecbb2cbec83c983482cce5d33b18ebf249c08f28b4ef9ad4fa",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012355 6398649 1680606 25239471 7939973",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012238 6416636 1681246 25239073 7940330",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012363 6416534 1681239 25239075 7940330"
+      ]
+    },
+    "adm31-benchmark-1.log": {
+      "sha256": "604054c402db732974e9eb65cc61a943203a68fa3cf5d4c5df8e999ce1a3ac0f",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2007119 10126750 1687562 25084438 17367700",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2007852 10126507 1687381 25083997 17368795"
+      ]
+    },
+    "adm31-benchmark-2.log": {
+      "sha256": "87cf9de2c1ea42b4114b8ba86a22cf9e7606461da5bd35c0cce60c39f9e6fb7c",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2007119 10126750 1687562 25084438 17367700",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2007852 10126507 1687381 25083997 17368795"
+      ]
+    },
+    "adm31-test.log": {
+      "sha256": "de6736b0a78fdc2389742a994204f7c49147be11d9715032d6ffd121fb778585",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2007921 6888701 1205057 25239258 7929766",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2007911 6905500 1204948 25239498 7930024",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2007874 6905539 1204978 25239460 7930024"
+      ]
+    },
+    "baseline-acia-benchmark-1.log": {
+      "sha256": "d6408be07fe0070542d1bbd4f6a1386b5c5b0d4fde6a1c24fcf2571e55730818",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011688 9977024 2216949 25084434 17355140",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011417 9978520 2215913 25083833 17356735"
+      ]
+    },
+    "baseline-acia-benchmark-2.log": {
+      "sha256": "f4e7dc46b59ba0b259ad5ccab800e2e23973d4bb30f73779e9494f8dbdf98383",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011688 9977024 2216949 25084434 17355140",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011417 9978520 2215913 25083833 17356735"
+      ]
+    },
+    "baseline-acia-expanded-poll.log": {
+      "sha256": "10fd16944dc06a53e3bedb65519aae5a6cc3e329f39e84c54a2f73e7a5c86d93",
+      "results": [
+        "expanded-d700 4096 empty public AUXIST calls: 2215956 cycles; DI and bank restoration verified"
+      ]
+    },
+    "baseline-acia-standard-poll.log": {
+      "sha256": "99b4eed41837946c0641934399dc5d6e10e57ce97bfed314fba6efb88eef79a0",
+      "results": [
+        "standard-d700 4096 empty public AUXIST calls: 2215956 cycles; DI and bank restoration verified"
+      ]
+    },
+    "baseline-acia-test.log": {
+      "sha256": "da836c38cbcc3fccff7d3b9c8bb3ed2c187e35ec507b95a283ca97cd0e9128f2",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011189 6399786 1680592 25239474 7939977",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012238 6416636 1681246 25239073 7940330",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012363 6416534 1681239 25239068 7940333"
+      ]
+    },
+    "baseline-benchmark-1.log": {
+      "sha256": "e41b2b371ad38a911d00536e093991c0cf6dd04c3433b588f787aac95e192e62",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "baseline-benchmark-2.log": {
+      "sha256": "e41b2b371ad38a911d00536e093991c0cf6dd04c3433b588f787aac95e192e62",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "baseline-expanded-const.log": {
+      "sha256": "7762fc86739695b2d7eb5fa51668cb67baaed004fa3b066469100cab911b9318",
+      "results": [
+        "expanded 4096 empty CONST calls: 1060116 cycles; cached/macro/raw keys, vector, DI and mapping checks passed"
+      ]
+    },
+    "baseline-expanded-exhaustive.log": {
+      "sha256": "8275bea3e30ffbd9aff58e3de425047913c2362b41faac4f0d6d6a3eb78b955c",
+      "results": [
+        "expanded 340 GCR blocks, all 1360 track/sector pairs match original ROM; 1188698 verification cycles; 574810 setup-only cycles"
+      ]
+    },
+    "baseline-expanded-idle.log": {
+      "sha256": "fb338a5c19d740a2fa1e5831c1d370256f7575f5ee0a8bf58cf34615f7d54259",
+      "results": [
+        "expanded identical 65536-iteration loop, DI / EI: 786452 843699 cycles"
+      ]
+    },
+    "baseline-expanded-multio.log": {
+      "sha256": "1b2421739b3489151f5ff7b4046ba2ab37f825ca2bc1060258bb36eba776df09",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12432 6560 12198 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217276 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6702 6708 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12367 12510 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390600 352296 cycles"
+      ]
+    },
+    "baseline-expanded-startup.log": {
+      "sha256": "e7fa77dae22bd405c496bc0854ae95506b88402b474a174dcc20fdb500b4dc3d",
+      "results": [
+        "expanded reset to PROFILE.SUB/DONE with fresh 512 KiB REU: 35124814 cycles; includes loader, disk rotation and CCP"
+      ]
+    },
+    "baseline-geo-benchmark-1.log": {
+      "sha256": "2a3d6bf651f9ad7522c4e2ab8d4331e2bc361bbca283fb0bc1ce919caacd35e1",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011305 8171784 8276708 25198603 17380015",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010911 8172068 8276855 25198196 17380136"
+      ]
+    },
+    "baseline-geo-benchmark-2.log": {
+      "sha256": "2a3d6bf651f9ad7522c4e2ab8d4331e2bc361bbca283fb0bc1ce919caacd35e1",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011305 8171784 8276708 25198603 17380015",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010911 8172068 8276855 25198196 17380136"
+      ]
+    },
+    "baseline-geo-expanded-0.log": {
+      "sha256": "6e0279d336a3e54b086f75de6a99e6b37457599eacedac7cee1d688900f086df",
+      "results": [
+        "expanded-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 0: 938904 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "baseline-geo-expanded-1.log": {
+      "sha256": "26f0c5d74951a9fcaca311398da794041e2d0fee94884d46f45df03f1870d64a",
+      "results": [
+        "expanded-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 934116 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "baseline-geo-expanded-app.log": {
+      "sha256": "ea2a41fde6f4576ed437a22875ec209cb3b87a230b884d64eaaa05cb209ff8db",
+      "results": [
+        "expanded-geo 20 KiB BDOS GeoRAM first / repeated read: 2141096 2147196 cycles; every byte verified"
+      ]
+    },
+    "baseline-geo-standard-0.log": {
+      "sha256": "950f7a3b3dc33f36c9297318166200bf128fbaa7c476eb4f2797436dc5878ac9",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 0: 935193 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "baseline-geo-standard-1.log": {
+      "sha256": "5db142ac8fbd85d74732aa83c477e22e6af8aadeb2591d129c7abd9aa745ddc1",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 934731 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "baseline-geo-standard-app.log": {
+      "sha256": "ca4587875495a6fd427ff46020c16006695c2e125faab1880878db3b83428619",
+      "results": [
+        "standard-geo 20 KiB BDOS GeoRAM first / repeated read: 2146786 2145874 cycles; every byte verified"
+      ]
+    },
+    "baseline-geo-test.log": {
+      "sha256": "46705085e015764d076f1857d5563e4271cc49d081850fad1dfa7ee61365a015",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012195 5006542 1138697 25239441 7939785",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010994 5024162 1138609 25239527 7939436",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010994 5024162 1138609 25239527 7939436"
+      ]
+    },
+    "baseline-standard-const.log": {
+      "sha256": "7cd86a4a6f37a8820945ca38a599c18e625de8d272dadd2dcf1a14f7b0dbaadd",
+      "results": [
+        "standard 4096 empty CONST calls: 1060116 cycles; cached/macro/raw keys, vector, DI and mapping checks passed"
+      ]
+    },
+    "baseline-standard-exhaustive.log": {
+      "sha256": "857ded858c420c032b30902e680d888c5321a020420b9e286a831a64ee21f791",
+      "results": [
+        "standard 340 GCR blocks, all 1360 track/sector pairs match original ROM; 1188698 verification cycles; 574810 setup-only cycles"
+      ]
+    },
+    "baseline-standard-idle.log": {
+      "sha256": "dea934a74b4fe484e1e647b58e60f391872efc59ad1ca7a7df71a18cd22ab043",
+      "results": [
+        "standard identical 65536-iteration loop, DI / EI: 786452 843390 cycles"
+      ]
+    },
+    "baseline-standard-multio.log": {
+      "sha256": "2d574e48e5c49a31e8e30aa245b3e3be41aaa0489f7d9fcc382bc15115d7f59c",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12515 6243 12485 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217230 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6685 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390638 352387 cycles"
+      ]
+    },
+    "baseline-standard-startup.log": {
+      "sha256": "9e272f1ecb35d10e992e91adfb1d3bcc7123cffe34b76299202dc5f981f44667",
+      "results": [
+        "standard reset to PROFILE.SUB/DONE with fresh 512 KiB REU: 34336696 cycles; includes loader, disk rotation and CCP"
+      ]
+    },
+    "baseline-test.log": {
+      "sha256": "24591cc7f2728f00aa616de17a4a2f9d8ccb4f4ad92756666ec9be2c2ac0baf2",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6884386 1205044 25239224 7929813",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012389 6901025 1204983 25239466 7930020",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012338 6901036 1204981 25239476 7930022"
+      ]
+    },
+    "combined-acia-d700.log": {
+      "sha256": "4ad010481d3f7588c43787e85c6db77441dde9b0e623ad0b93b464ea3f4e96c5",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858264 6357951 1681172 25239376 7940124",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858880 6373872 1697601 25221607 7940089",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1859207 6372534 1681130 25239412 7940145"
+      ]
+    },
+    "combined-acia-de00.log": {
+      "sha256": "5f1339b529c14c4977c2625490a7a6e9610d77639286d1323ea468529418698d",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858264 6357951 1681172 25239376 7940124",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858880 6373872 1697601 25221607 7940089",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1859207 6372534 1681130 25239412 7940145"
+      ]
+    },
+    "combined-acia-df00.log": {
+      "sha256": "c4362471b05c453b7509927c4b1a364847f8df930796ce4af1c03a1127a5b453",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858628 6356673 1680432 25239223 7940192",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1859064 6372374 1681448 25239077 7940408",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1859064 6372374 1681448 25239077 7940408"
+      ]
+    },
+    "combined-benchmark.log": {
+      "sha256": "ab12e534a47aea8a1c80694ef05a8dfc067e3a4c7383b4cdd918b595e8bc3e68",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858763 10275111 1687570 25084092 17368382",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1859010 10275667 1687363 25084273 17368557"
+      ]
+    },
+    "combined-full-tpa60.log": {
+      "sha256": "932ef0ea541b6c5123bda834e3bd4bd9c790695063303b045531b7ce4b94ca99",
+      "results": [
+        "expanded-tpa60-d700: N: filled through bank 3 page FF; 7 files verified in physical RAM and through PIP; disk-full returned to CCP without reset."
+      ]
+    },
+    "combined-full.log": {
+      "sha256": "2ab8d4e83edae00a0c946be8fbff886c7a0a3515af99ac25d8edc120586e77de",
+      "results": [
+        "expanded: N: filled through bank 3 page FF; 7 files verified in physical RAM and through PIP; disk-full returned to CCP without reset."
+      ]
+    },
+    "combined-geo-acia.log": {
+      "sha256": "b2bca526178850a372c47f5eaad6daa24c85192b862f263f9a6be1beb51e6733",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858802 6357844 1681251 25239054 7950294",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858802 6372730 1681542 25239062 7950301",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858802 6372730 1681542 25239062 7950301"
+      ]
+    },
+    "combined-geo-multio-n.log": {
+      "sha256": "cc9e577c9e246f7d90c47cb7324fc8cccec00bed0dcd29a2731956fb02bed1c3",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12432 6243 12515 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 216959 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6400 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12676 12193 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 569267 555095 cycles"
+      ]
+    },
+    "combined-geo-multio-y.log": {
+      "sha256": "9e0ed57b1869cde8b119226fd6d24042ac0c8539ef7c5297374b62ee41d0adeb",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12491 6228 12455 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217193 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6378 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12669 12539 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 569267 555095 cycles"
+      ]
+    },
+    "combined-multio-n.log": {
+      "sha256": "09154de184998753a6b16efb6c2e5c0bccd6fd8797947fa8e336bb9df6143a79",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 2928 6243 2927 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 127417 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390578 352387 cycles"
+      ]
+    },
+    "combined-multio-y.log": {
+      "sha256": "38572561bc6262cd52bc464d5f1c6eee6e0c607e7d165d5b7b07187b6fa6309a",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 2611 6560 2610 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 127417 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6408 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12253 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390615 352961 cycles"
+      ]
+    },
+    "combined-reu-geometries.log": {
+      "sha256": "2cde2110a19ec8480d38b978a552219b329effaa66dbc6d6fecd64af711732a5",
+      "results": [
+        "128 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB",
+        "256 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB",
+        "512 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "1024 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "2048 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "4096 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "8192 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "16384 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "512 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB"
+      ]
+    },
+    "combined-test.log": {
+      "sha256": "cb3a417726ea5f0831e20cd26fa8cafb97b6e74aeb2771ff35df01f7913351fb",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858841 7039364 1204699 25239579 7929497",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858680 7056095 1221388 25221367 7930336",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858986 7054746 1204889 25239175 7930408"
+      ]
+    },
+    "combined-tpa60-acia.log": {
+      "sha256": "ccd56be48cab37146267f99edbc9092f92b3c8b563bf01cf33ab981fbbbf95f8",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2070268 6341686 1689411 25230327 7941081",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2070622 6360274 1705604 25212430 7940950",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2070411 6358856 1689366 25230722 7940721"
+      ]
+    },
+    "combined-tpa60-geo-acia.log": {
+      "sha256": "c4ba26c173199727df2e78766275c34ecfc30460de7409ada81f473fb2118635",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2070714 6340199 1689140 25230520 7951169",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2070576 6359183 1689335 25230438 7950986",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2070576 6359183 1689335 25230438 7950986"
+      ]
+    },
+    "const-benchmark-1.log": {
+      "sha256": "1bf15b67cc1a1d3d0b8ee0e472e4d8d5f44d6db21df5dd1522ecbaf88353cd84",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858303 10275572 1687567 25084401 17367767",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858568 10275795 1687354 25084021 17368789"
+      ]
+    },
+    "const-benchmark-2.log": {
+      "sha256": "06837b540dab9e47d4eded60213ea93907da02675f2f1d959000bc8272da11ff",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858303 10275572 1687567 25084401 17367767",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858568 10275795 1687354 25084021 17368789"
+      ]
+    },
+    "const-compat-benchmark.log": {
+      "sha256": "06837b540dab9e47d4eded60213ea93907da02675f2f1d959000bc8272da11ff",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858303 10275572 1687567 25084401 17367767",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858568 10275795 1687354 25084021 17368789"
+      ]
+    },
+    "const-compat-test.log": {
+      "sha256": "ba5695ee73d8e5d335680b68b0b34c408c109ca8eb54231ae77d8b3c7337bf27",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858635 7039197 1204997 25239306 7929802",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858615 7054812 1204901 25239488 7930094",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858522 7054852 1204928 25239446 7930152"
+      ]
+    },
+    "const-expanded-const.log": {
+      "sha256": "d2b4b9128c5c32357016bd61785c46de0e6ca5d9fcde394359c3b9a3ce6655f5",
+      "results": [
+        "expanded 4096 empty CONST calls: 487444 cycles; cached/macro/raw keys, vector, DI and mapping checks passed"
+      ]
+    },
+    "const-standard-const.log": {
+      "sha256": "622055e6800b2949884000fd552a8a238eea74628782019d9b178d9a4ae3561b",
+      "results": [
+        "standard 4096 empty CONST calls: 487444 cycles; cached/macro/raw keys, vector, DI and mapping checks passed"
+      ]
+    },
+    "const-test.log": {
+      "sha256": "ba5695ee73d8e5d335680b68b0b34c408c109ca8eb54231ae77d8b3c7337bf27",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858635 7039197 1204997 25239306 7929802",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858615 7054812 1204901 25239488 7930094",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1858522 7054852 1204928 25239446 7930152"
+      ]
+    },
+    "directory-benchmark-1.log": {
+      "sha256": "644859a49cddffd967ccff496fe13a3b26d219387c0b3b59877ad392ead277fa",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011540 10122334 1687561 25084123 17368026",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012189 10122215 1687370 25084015 17368799"
+      ]
+    },
+    "directory-benchmark-2.log": {
+      "sha256": "38467f7bb86dab2a9add23eda1388f7564106e9975256513d6133fbd5be2c278",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011540 10122334 1687561 25084123 17368026",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012189 10122215 1687370 25084015 17368799"
+      ]
+    },
+    "directory-expanded-startup.log": {
+      "sha256": "b9e7a45714ecd61faf30b6e7a3d6fd6bb205971910a872fea63a0b106a1c03a1",
+      "results": [
+        "expanded reset to PROFILE.SUB/DONE with fresh 512 KiB REU: 35124738 cycles; includes loader, disk rotation and CCP"
+      ]
+    },
+    "directory-full.log": {
+      "sha256": "aeccef5ba1205c4d7c64ad203bdba51f1043c1e8e5d865a59e5c44903b654d66",
+      "results": [
+        "expanded: N: filled through bank 3 page FF; 7 files verified in physical RAM and through PIP; disk-full returned to CCP without reset."
+      ]
+    },
+    "directory-reu.log": {
+      "sha256": "2d16ccc34d180b607dc97fb48182a8061fdc483935240b7d57babf9110d86e96",
+      "results": [
+        "128 KiB geometry and cross-boot file readback passed",
+        "256 KiB geometry and cross-boot file readback passed",
+        "512 KiB geometry and cross-boot file readback passed",
+        "1024 KiB geometry and cross-boot file readback passed",
+        "2048 KiB geometry and cross-boot file readback passed",
+        "4096 KiB geometry and cross-boot file readback passed",
+        "8192 KiB geometry and cross-boot file readback passed",
+        "16384 KiB geometry and cross-boot file readback passed"
+      ]
+    },
+    "directory-standard-startup.log": {
+      "sha256": "0ab267cde4eddd686a533aab817850865f791425e605a1bf7fa52b0509f23548",
+      "results": [
+        "standard reset to PROFILE.SUB/DONE with fresh 512 KiB REU: 34336700 cycles; includes loader, disk rotation and CCP"
+      ]
+    },
+    "directory-test.log": {
+      "sha256": "4c1b8ba3fab2081105f29dc6be200cf1fc943330abd1ef160930f9fbb7626663",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6884386 1205044 25239224 7929813",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012429 6901024 1204934 25239446 7930106",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012426 6900954 1204881 25239572 7930017"
+      ]
+    },
+    "gcr-benchmark-1.log": {
+      "sha256": "4515bdfd0a6d84b8b26cddc51487ab5d4526e320f154293c0339e18fdc76b154",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011181 10122682 1687557 25084108 17368097",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012044 10122374 1687358 25084005 17368811"
+      ]
+    },
+    "gcr-benchmark-2.log": {
+      "sha256": "c60a1c0731e13914c47f71a1b9dee061002d091d32181c840388b38390972e9b",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011181 10122682 1687557 25084108 17368097",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012044 10122374 1687358 25084005 17368811"
+      ]
+    },
+    "gcr-expanded-exhaustive.log": {
+      "sha256": "140a724c56a2d731af963fa0ca71a8a962b76c0e8e1b246ea4f74d4d104af100",
+      "results": [
+        "expanded 340 GCR blocks, all 1360 track/sector pairs match original ROM; 1028118 verification cycles; 414230 setup-only cycles"
+      ]
+    },
+    "gcr-full.log": {
+      "sha256": "1240f4835f8c9eb455d58a8b831db2c7e0c2109b65ddbc75c7a494da86bb6e09",
+      "results": [
+        "expanded: N: filled through bank 3 page FF; 7 files verified in physical RAM and through PIP; disk-full returned to CCP without reset."
+      ]
+    },
+    "gcr-standard-exhaustive.log": {
+      "sha256": "593366732a859e3cf13af578807b0ecf1d3b0b8e29c372adababe9daf8e36905",
+      "results": [
+        "standard 340 GCR blocks, all 1360 track/sector pairs match original ROM; 1028118 verification cycles; 414230 setup-only cycles"
+      ]
+    },
+    "gcr-test.log": {
+      "sha256": "4ce3054c15fdb40e3fb7918568140696446900e042992c8c82ff610f865f0c17",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012182 6884382 1204976 25239299 7929832",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012303 6901116 1204974 25239396 7930128",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012351 6901037 1204906 25239502 7930060"
+      ]
+    },
+    "geo-acia-baseline.log": {
+      "sha256": "9267b8ba480543e4a50da25a92d3fc5475fbda48fafe2b6b1f4f8f96da9486bf",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011280 6399725 1680856 25238868 7950286",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012221 6415558 1680959 25239158 7950470",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012221 6415558 1680959 25239158 7950470"
+      ]
+    },
+    "geo-cache20-benchmark-1.log": {
+      "sha256": "1aa3dd236c5fe7a1c63590bb2c84eb958123543f6d85bcf054dd41d555092cb0",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011305 8171871 1691130 25084385 17380096",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010950 8172123 1691170 25084135 17380141"
+      ]
+    },
+    "geo-cache20-benchmark-2.log": {
+      "sha256": "d48566474d387d78991df466082d4bb891531941a7b7c47580cac31ccf21535a",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011305 8171871 1691130 25084385 17380096",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010950 8172123 1691170 25084135 17380141"
+      ]
+    },
+    "geo-cache20-test.log": {
+      "sha256": "fe002a0ccb7b5a89ddbf2dfeac09e4818ddd1f925af880db086b19b240d64212",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012281 5006551 1138715 25239460 7939677",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011085 5024172 1138600 25239528 7939357",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011085 5024172 1138600 25239528 7939357"
+      ]
+    },
+    "geo-direct-benchmark-1.log": {
+      "sha256": "d61e801025ce6a8abbe924a1f6daadb3330b7f2c48b45b33a25e62ceafe2fff4",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011562 8171509 8276718 25198270 17380346",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010747 8172242 8276848 25198206 17380135"
+      ]
+    },
+    "geo-direct-benchmark-2.log": {
+      "sha256": "eb60b1b1d57e1d7f19abbe766f4b8c79adf69d051009616b531b07d057a7d20e",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011562 8171509 8276718 25198270 17380346",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010747 8172242 8276848 25198206 17380135"
+      ]
+    },
+    "geo-direct-expanded-0.log": {
+      "sha256": "cc8b37069bdb50f7494e327fa8f25d06ac2b52643122e824183af769753b40a6",
+      "results": [
+        "expanded-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 0: 538740 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-direct-expanded-1.log": {
+      "sha256": "d2b3721cac4a6509263b4b382b56f3884d930fe307f7632ad060ec5964c1a87e",
+      "results": [
+        "expanded-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 941926 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-direct-expanded-app.log": {
+      "sha256": "216f78908a2ffcfcfec1b7029e076f6f875b58de12af8c1ee7db6062f9fdaa0a",
+      "results": [
+        "expanded-geo 20 KiB BDOS GeoRAM first / repeated read: 1912554 1901805 cycles; every byte verified"
+      ]
+    },
+    "geo-direct-standard-0.log": {
+      "sha256": "e73a53c23677d71fcfc7b81470d64ee729e4f9389343b1b8bc0c49944ff1bced",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 0: 539259 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-direct-standard-1.log": {
+      "sha256": "6d3c28db4e755c9bcbbfa65817fcd73862b6e65dc19ade07a87275b2ebb1b97a",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 939700 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-direct-standard-app.log": {
+      "sha256": "5af60dbe5e4a928107653c3744e3cd46156fbf745ad6859fc19a910e93ab0a9c",
+      "results": [
+        "standard-geo 20 KiB BDOS GeoRAM first / repeated read: 1902415 1903853 cycles; every byte verified"
+      ]
+    },
+    "geo-direct-test.log": {
+      "sha256": "d36f7c5c9e1f3a349345e661e9aff056d55a4d6c981b28983cf8d59a3b28a3fd",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012125 5006553 1138376 25239177 7940054",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010994 5024162 1138609 25239527 7939436",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010994 5024162 1138609 25239527 7939436"
+      ]
+    },
+    "geo-hybrid-0.log": {
+      "sha256": "01e22e10e67d5305246f683b8f55bcecb6b8604fcdc01668507f3d18796cab88",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 0: 548092 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-hybrid-1.log": {
+      "sha256": "1506c871dd251449e74c3f1edc0e6b7fce136674818a0251ce98db80907a7a70",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 673530 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-hybrid-acia-diagnostic.log": {
+      "sha256": "25992040be56797466561a42b219748b99db52e316ebf5c63cf09260b30bb607",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011696 6399649 1680616 25239229 7950416",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012260 6417055 1681597 25238751 7950234",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012260 6417055 1681597 25238751 7950234"
+      ]
+    },
+    "geo-hybrid-acia.log": {
+      "sha256": "8415156bdbb62efefb222dd54091af1c5cceba1fa358913d211f470aba602aa4",
+      "results": [
+        "subprocess.TimeoutExpired: Command '['x128', '-default', '-console', '-warp', '+sound', '-80col', '-drive8type', '1571', '-drive8truedrive', '-8', PosixPath('/tmp/tmpwq8tdtw8/boot.d71'), '-iecdevice4', '-device4', '1', '-pr4drv', 'raw', '-pr4output', 'text', '-pr4txtdev', '0', '-prtxtdev1', 'printer.out', '-acia1', '-acia1mode', '1', '-acia1base', '0xd700', '-myaciadev', '0', '-rsdev1', '|tee -a serial.bin', '+c128fullbanks', '+reu', '-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname', 'test.log', '-limitcycles', '600000000']' timed out after 179.99999109993223 seconds"
+      ]
+    },
+    "geo-hybrid-app.log": {
+      "sha256": "593f03404e25aa0d97a9cf9d5bcad950c69b4721fcad1ff46737216ec0be163f",
+      "results": [
+        "standard-geo 20 KiB BDOS GeoRAM first / repeated read: 1904394 1912247 cycles; every byte verified"
+      ]
+    },
+    "geo-hybrid-benchmark.log": {
+      "sha256": "3fd6499bd1c7582bdfbf656b654be2673296163d8eaca702e2d898a69d41b633",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2010962 8172058 8276860 25198231 17380123",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011804 8171219 8276538 25198514 17380152"
+      ]
+    },
+    "geo-hybrid-multiapp.log": {
+      "sha256": "c4c2ab6ecc9269578fdf9a7db5ce2ca3128d277ff221e76ed51e731d9e557178",
+      "results": [
+        "standard-geo 20 KiB BDOS GeoRAM first / repeated read: 1231873 1237593 cycles; every byte verified; multiapp"
+      ]
+    },
+    "geo-hybrid-multio.log": {
+      "sha256": "01a043cd5f3eb8b387b2351139dd3184ea03c983aef5efc2f53953647e7bf9a6",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12440 6243 12515 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 216959 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6393 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12624 12253 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 569267 555095 cycles"
+      ]
+    },
+    "geo-hybrid-test.log": {
+      "sha256": "777da232ef1e30c8efab4968714e53f6671fc89ad072f7f6852defaa370ac926",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012338 5006637 1138342 25239139 7939903",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011974 5023500 1138326 25239182 7940069",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011974 5023500 1138326 25239182 7940069"
+      ]
+    },
+    "geo-multio-baseline.log": {
+      "sha256": "c3ebf8ae5a737bc6a6821be6ad827d3ddf9c1af00882223ff53044a67f2de920",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12198 6560 12198 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217238 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6408 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12390 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 716232 711743 cycles"
+      ]
+    },
+    "geo-native-0.log": {
+      "sha256": "76f2c5c30021bfef17266c9fb9d54bd43d627b9958c8209908b50079233945fe",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 0: 672882 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-native-1.log": {
+      "sha256": "bc98f270b0499df27d61ca41ffa00f110797a3e9cd56f12533ecb33c935a0414",
+      "results": [
+        "standard-geo 64 public BIOS GeoRAM write/read pairs, DMA bank 1: 673394 cycles; wipe/readback and physical cartridge bytes verified"
+      ]
+    },
+    "geo-native-app.log": {
+      "sha256": "555e536bf195f4a94f34987bed8f8fb84c8b6a77eb26b1d933956eab6caf6eb6",
+      "results": [
+        "standard-geo 20 KiB BDOS GeoRAM first / repeated read: 1959249 1965095 cycles; every byte verified"
+      ]
+    },
+    "geo-native-benchmark.log": {
+      "sha256": "96de8adfc9a9194247563cb20c0dd04aa53a6da5ed7e6051edefaae21e3f9d83",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011305 8171800 8276694 25198602 17380014",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011804 8171219 8276538 25198514 17380152"
+      ]
+    },
+    "geo-native-multio.log": {
+      "sha256": "002fa07dd3d971653f4f55a9fd46f91d78fb00ea22873d7f68e562922a1be7eb",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12198 6560 12198 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217238 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6408 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12390 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 568894 555140 cycles"
+      ]
+    },
+    "geo-native-test.log": {
+      "sha256": "8013989d775397cc5620e6c1053ea5656a8094be3c677c47c9027b4fdd3edbc3",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012195 5006542 1138697 25239443 7939783",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011319 5024161 1138307 25239209 7940062",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011319 5024161 1138307 25239209 7940062"
+      ]
+    },
+    "grouped-baseline-geo.log": {
+      "sha256": "164a4641c04aba6eb7e2b88846cecefe662016e7e433f6528a2524ea52cf785b",
+      "results": [
+        "standard-geo 20 KiB BDOS GeoRAM first / repeated read: 1272051 1279793 cycles; every byte verified; multiapp"
+      ]
+    },
+    "grouped-baseline-n.log": {
+      "sha256": "4ec5529321224bf924eed8fdfb3489e47bd3347ad7d84d1542cce4222d61b79b",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 1316937 1325746 cycles; every byte verified; nmultiapp"
+      ]
+    },
+    "grouped-geo-hybrid-multio.log": {
+      "sha256": "e88c838af28586816adf705e77c3d0b471d23c8be3b1eb51ea0cce594c6c157c",
+      "results": [
+        "standard-geo 20 KiB BDOS GeoRAM first / repeated read: 1101592 1107613 cycles; every byte verified; multiapp"
+      ]
+    },
+    "grouped-n-hybrid.log": {
+      "sha256": "b9dba87b1fe69b2bc5759c70a44a1e458d76ad3c5bc0edf57f0c60c01d42f228",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 1098205 1104617 cycles; every byte verified; nmultiapp"
+      ]
+    },
+    "ldi-benchmark-1.log": {
+      "sha256": "12365092a9b712f980f9f677d3bb1b70691e605459896dba9a4966b3a5e5b8d6",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011160 10122269 1675445 25097076 17367803",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012078 10121834 1675222 25096705 17368857"
+      ]
+    },
+    "ldi-benchmark-2.log": {
+      "sha256": "3827718fbbcdd63685bbb5694a85b276b8d721818eaed27b079442235b169199",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011160 10122269 1675445 25097076 17367803",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012078 10121834 1675222 25096705 17368857"
+      ]
+    },
+    "ldi-expanded-multio.log": {
+      "sha256": "c0dc907e2cbd7dcb1aff8807fc3e56aab8f644fc3ce268397007463055b1d09e",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12107 6245 12190 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6928 6909 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2463 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 212223 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6400 6391 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12676 12193 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390608 352605 cycles"
+      ]
+    },
+    "ldi-standard-multio.log": {
+      "sha256": "185802bab29fbf8b2f97f9e689a4da444581ec185a6c5df7d35152b0a1ead16f",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 11873 6524 12159 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6928 6909 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2463 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 212124 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6648 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12532 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390638 352387 cycles"
+      ]
+    },
+    "ldi-test.log": {
+      "sha256": "fd99533ac7b79f8de6b9a1adc063c2fdac257e2fce155364a535ef0d8ee23f02",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012332 6883903 1198229 25246674 7929783",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012389 6900577 1197781 25247184 7930109",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012247 6900690 1197816 25247149 7930113"
+      ]
+    },
+    "n-baseline-app.log": {
+      "sha256": "f0d5295b230a554b68412bbe9de540416e90fcea1a95cf752a3666dcb3553d56",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 1916508 1918158 cycles; every byte verified"
+      ]
+    },
+    "n-baseline-dma0.log": {
+      "sha256": "2d2615470d7f53a0fe79d34b9a3dd3138494d98e443441d6b119e9090af53ca9",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 0: 533819 cycles; wipe/readback and physical bank 2 verified; reversed byte order"
+      ]
+    },
+    "n-baseline-dma1.log": {
+      "sha256": "18e785310cdb05a5e96af49922ecff92e715fc657dea5ea4a40b162ed632a730",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 1: 941166 cycles; wipe/readback and physical bank 2 verified; reversed byte order"
+      ]
+    },
+    "n-baseline-multiapp.log": {
+      "sha256": "b3ddbe9c2e2ef2ca3e8bc23d4ad13722123d9f5e6e466b6774b29976657d60fe",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 1450837 1460786 cycles; every byte verified; nmultiapp"
+      ]
+    },
+    "n-hybrid-benchmark-1.log": {
+      "sha256": "2d4a3a005148c44f85a721dcb5051b29d4126ec318ca03656c8b8b0eb32ecb4a",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012086 10122258 1685632 25085729 17368817"
+      ]
+    },
+    "n-hybrid-benchmark-2.log": {
+      "sha256": "a2071323bc97cf93c27dd3c664ba81f053f698de63082fc653895da0d79127f2",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012086 10122258 1685632 25085729 17368817"
+      ]
+    },
+    "n-hybrid-benchmark.log": {
+      "sha256": "a2071323bc97cf93c27dd3c664ba81f053f698de63082fc653895da0d79127f2",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012086 10122258 1685632 25085729 17368817"
+      ]
+    },
+    "n-hybrid-expanded-multio.log": {
+      "sha256": "620afc2c0e4e2afc1f4c4515d10ca7a7ef0c4cbdf364e2ae7fd759874353fef7",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12432 6560 12198 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217276 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6702 6708 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12367 12510 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390600 352296 cycles"
+      ]
+    },
+    "n-hybrid-full.log": {
+      "sha256": "aba118bac063aeb70fee3fb81882088ca956a56bb6e8ceff0067544fb1e60c2e",
+      "results": [
+        "expanded: N: filled through bank 3 page FF; 7 files verified in physical RAM and through PIP; disk-full returned to CCP without reset."
+      ]
+    },
+    "n-hybrid-multio.log": {
+      "sha256": "3ff0c18f263e38447f751a9aab457a5a5b763b31e7007bdc0df606b2b382c0fe",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12515 6243 12485 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217230 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6685 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390638 352387 cycles"
+      ]
+    },
+    "n-hybrid-n0.log": {
+      "sha256": "b28655b83649e3130a67f192e286a0ee2482145c735d1fdaea66ae1f12c86646",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 0: 488757 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ]
+    },
+    "n-hybrid-n1.log": {
+      "sha256": "ee0085eadd96e2599a8a469cf9e2ee4d5e1865fce8c648c27d8f439295abc663",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 1: 631728 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ]
+    },
+    "n-hybrid-napp.log": {
+      "sha256": "e904619c89fcf84dce493ca97f5ab0564135ec8d8f68b9e2dc7dbf5def12e180",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 1875584 1880034 cycles; every byte verified; napp"
+      ]
+    },
+    "n-hybrid-nmultiapp.log": {
+      "sha256": "83be5338ebc955b13218a0ba7e41235b53fde07e12624dc31e393454cffa3e4e",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 1098205 1104617 cycles; every byte verified; nmultiapp"
+      ]
+    },
+    "n-hybrid-standard-multio.log": {
+      "sha256": "f428a0f51038cca698c39aabc8377302aa3883810dc1d627b13f189e564c2253",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12515 6243 12485 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217230 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6685 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390638 352387 cycles"
+      ]
+    },
+    "n-hybrid-test.log": {
+      "sha256": "08f73ce6434b1ddf8af842864fb8c51260516c82eb3a86e3793692652b9c4b2e",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6884386 1205044 25239224 7929813",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012392 6901009 1204929 25239486 7930053",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012329 6901086 1204981 25239464 7930017"
+      ]
+    },
+    "n-native-app.log": {
+      "sha256": "58735338ecaaf2718630e95042af1becfe6b8589e327a80fc3e214539a5eadbb",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 2187604 2193949 cycles; every byte verified"
+      ]
+    },
+    "n-native-benchmark.log": {
+      "sha256": "0c5eea58f107d36eff50ce5bf764fed0808dc75eeb8a91634491d438b449eebe",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012158 10122226 1687365 25084012 17368799"
+      ]
+    },
+    "n-native-dma0.log": {
+      "sha256": "f450a7bdd52e8c617722eaa00a8e37eac6585405dbbe62d26c35bd247fdf4c4f",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 0: 1030636 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ]
+    },
+    "n-native-dma1.log": {
+      "sha256": "d88eda609493bc3cff2b0bcc84281ce23ddb7eebe5b3e298f4eae2650058d69a",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 1: 634725 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ]
+    },
+    "n-native-final-n0.log": {
+      "sha256": "75951aa943745331d7dc30e3598a8cd79c7a82d3e694102e030d884c04af296f",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 0: 1030252 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ]
+    },
+    "n-native-final-n1.log": {
+      "sha256": "3249aaf6a5a74a7a682f07f235f4fbcdac56317e83b84cee9d6256971b99b097",
+      "results": [
+        "expanded 64 public BIOS N: write/read pairs, DMA bank 1: 630824 cycles; wipe/readback and physical bank 2 verified; forward byte order"
+      ]
+    },
+    "n-native-final-napp.log": {
+      "sha256": "cae0e8f39cd5ce0c40d1dd4122f68856da813486f2788ba4e6ceda2cffc85990",
+      "results": [
+        "expanded 20 KiB BDOS N: first / repeated read: 2187364 2193709 cycles; every byte verified; napp"
+      ]
+    },
+    "n-native-full.log": {
+      "sha256": "ca41fd9ae555aa410ac76351591bab5dc675e55f6dbdc20656f090462ed2d287",
+      "results": [
+        "expanded: N: filled through bank 3 page FF; 7 files verified in physical RAM and through PIP; disk-full returned to CCP without reset."
+      ]
+    },
+    "n-native-multio.log": {
+      "sha256": "160132e0f9363f4fea30cc14dde0f11ecd848e50b09b0da0f91aa34e461bb90d",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12515 6243 12485 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217230 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6685 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390638 352387 cycles"
+      ]
+    },
+    "n-native-test.log": {
+      "sha256": "51ec9b1d379b4c36644a8aedd7dc27bfce6b43c889a378f83877d4f88f3adb5a",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6884386 1205044 25239224 7929813",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012439 6901363 1205006 25239167 7930423",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012369 6901079 1204937 25239432 7930158"
+      ]
+    },
+    "placement-expanded.log": {
+      "sha256": "94917b461eae5ca654efddd94e688410fe546ffff03163553ef790b0646abb05",
+      "results": [
+        "expanded baseline 1 35124814 reset-to-DONE cycles",
+        "expanded baseline 2 35124814 reset-to-DONE cycles",
+        "expanded startup-first 1 32727868 reset-to-DONE cycles",
+        "expanded startup-first 2 32727868 reset-to-DONE cycles"
+      ]
+    },
+    "placement-standard.log": {
+      "sha256": "2e9be8d110ecc42010b3759af37ba449deac45375613670db9c8cc586bcfdadc",
+      "results": [
+        "standard baseline 1 34336696 reset-to-DONE cycles",
+        "standard baseline 2 34336696 reset-to-DONE cycles",
+        "standard startup-first 1 31919825 reset-to-DONE cycles",
+        "standard startup-first 2 31919825 reset-to-DONE cycles"
+      ]
+    },
+    "printer-benchmark-1.log": {
+      "sha256": "b801f5e57e23a1b8b6c3404c177d9be957dec911128cca6352f7e57205bfe281",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "printer-benchmark-2.log": {
+      "sha256": "089c166b0f5b51a901437d65d810c6b0147694b199b09ddb67a9011a011b32c8",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "printer-expanded-startup.log": {
+      "sha256": "9f886c42b4f19bf2d8b745ae149f71dc584785b9724f5204dcf98eed11a12893",
+      "results": [
+        "expanded reset to PROFILE.SUB/DONE with fresh 512 KiB REU: 35124814 cycles; includes loader, disk rotation and CCP"
+      ]
+    },
+    "printer-standard-startup.log": {
+      "sha256": "99446dc54889469617c668e5b6fc5980bf4034f12e4a5def4eb7b495726f51fb",
+      "results": [
+        "standard reset to PROFILE.SUB/DONE with fresh 512 KiB REU: 34336696 cycles; includes loader, disk rotation and CCP"
+      ]
+    },
+    "printer-test.log": {
+      "sha256": "0cdc566ededec4ae40ce83f5cd63471e77e4f607dbd81c811df2bbdc61b9d209",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012220 6884389 1205051 25239252 7929773",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012389 6901029 1204970 25239475 7930020",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012338 6901035 1204990 25239459 7930025"
+      ]
+    },
+    "qterm-exchanges-check.log": {
+      "sha256": "af4b67d39fd4d23d338c8062b9dd5080343b14fe0bc05df84551067337e9fc59",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012355 6398649 1680606 25239467 7939977"
+      ]
+    },
+    "reu-frequency-n-file.log": {
+      "sha256": "b41841266780c62334f39a4125a2a152c7cc64316dc8ea2719a0c8afe12e7432",
+      "results": [
+        "Timed phases (first/repeated for sequential reads): [47453007]",
+        "Whole workload cycles: 47453007"
+      ]
+    },
+    "reu-frequency-n-seq-a.log": {
+      "sha256": "a1e00882ad03a9cc760deccdc3f65ceb4ec55058ef7457674e96278719dcd817",
+      "results": [
+        "Timed phases (first/repeated for sequential reads): [8722077, 2267857]",
+        "Whole workload cycles: 10989934"
+      ]
+    },
+    "reu-frequency-n-seq.log": {
+      "sha256": "31d1197480c2148eb6ea532458522661d836612ccd457f3b498742f5e1b4dd4c",
+      "results": [
+        "Timed phases (first/repeated for sequential reads): [1730121, 1736000]",
+        "Whole workload cycles: 3466121"
+      ]
+    },
+    "reu-frequency-y-file.log": {
+      "sha256": "d1258613a71ec1c36d728e4759cbe2489af422038bd34f20ec7afdf37888dfde",
+      "results": [
+        "REU-assisted MOVE calls: 8 ; copied bytes: 1024",
+        "Timed phases (first/repeated for sequential reads): [47452649]",
+        "Whole workload cycles: 47452649"
+      ]
+    },
+    "reu-frequency-y-seq-a.log": {
+      "sha256": "10c8aef4d46b6860a1b47d07312c967817cb5a279ac7cb7c3bac344feb146143",
+      "results": [
+        "REU-assisted MOVE calls: 320 ; copied bytes: 40960",
+        "Timed phases (first/repeated for sequential reads): [8710547, 2053548]",
+        "Whole workload cycles: 10764095"
+      ]
+    },
+    "reu-frequency-y-seq.log": {
+      "sha256": "43b9ff06ec9f16bb9d3329f85fbcc5a4061589b913514ad09b7c82dcf704cef9",
+      "results": [
+        "REU-assisted MOVE calls: 320 ; copied bytes: 40960",
+        "Timed phases (first/repeated for sequential reads): [1505621, 1511477]",
+        "Whole workload cycles: 3017098"
+      ]
+    },
+    "reu-move-benchmark-1.log": {
+      "sha256": "fee73a2f3aad493da04db17a4b6aa1c12e8a757146a6945cde8fe5ed4e9e8460",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011368 10122741 1694424 25076921 17368422",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012140 10122782 1693910 25077424 17368519"
+      ]
+    },
+    "reu-move-benchmark-2.log": {
+      "sha256": "726f5f4067d95b704806d9f2b67825687b61bc6ac9b789825620843b9092c39c",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011368 10122741 1694424 25076921 17368422",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012140 10122782 1693910 25077424 17368519"
+      ]
+    },
+    "reu-move-benchmark.log": {
+      "sha256": "726f5f4067d95b704806d9f2b67825687b61bc6ac9b789825620843b9092c39c",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011368 10122741 1694424 25076921 17368422",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012140 10122782 1693910 25077424 17368519"
+      ]
+    },
+    "reu-move-expanded-multio.log": {
+      "sha256": "5f133c783bb8b9f093e48aac715748bc6aadd4e115f22903190b2a4309f46693",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 2611 6560 2610 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 127417 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6408 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12253 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390563 353021 cycles"
+      ]
+    },
+    "reu-move-expanded.log": {
+      "sha256": "22256d8bac64ce1c875859f4515fe30bfa07e7a02c70853a9e640aa0e0aa5203",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 2611 6560 2610 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 127417 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6408 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12253 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390563 353021 cycles"
+      ]
+    },
+    "reu-move-geometries.log": {
+      "sha256": "1175a4ab8ec9019100d796658660b566c68e0e149a7c0ae1ebf6d5ebe4dadc0d",
+      "results": [
+        "128 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB",
+        "256 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB",
+        "512 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "1024 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "2048 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "4096 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "8192 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "16384 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB"
+      ]
+    },
+    "reu-move-legacy.log": {
+      "sha256": "eda8e4f3546be6447fea4bd9f51db5acb81521ac01bc7cb6987c651cde56bb30",
+      "results": [
+        "512 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB"
+      ]
+    },
+    "reu-move-multio.log": {
+      "sha256": "53670ad8be15254a5764433a43dbcae814351930f7c39549f5994382da6ebe9c",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 2928 6243 2927 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 127417 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390578 352387 cycles"
+      ]
+    },
+    "reu-move-reu.log": {
+      "sha256": "351740463ac28cf5a166c243c2d47a09481da86d6250a3459528c9aa67fb0fc8",
+      "results": [
+        "128 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB",
+        "256 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB",
+        "512 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "1024 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "2048 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "4096 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "8192 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "16384 KiB geometry and cross-boot file readback passed; 65536 scratch bytes excluded from mounted DPB",
+        "512 KiB geometry and cross-boot file readback passed; 0 scratch bytes excluded from mounted DPB"
+      ]
+    },
+    "reu-move-standard-multio.log": {
+      "sha256": "d383036f2d909f98719254c306fc416e11bb78e17f445b4acb7d0bf18e562702",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 2928 6243 2927 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 127417 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6383 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390578 352387 cycles"
+      ]
+    },
+    "reu-move-test.log": {
+      "sha256": "ad98f659f4973e5cd5cb6627742a22519c06e033ce0c4a2404eb614360e81150",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011735 6885033 1208665 25235319 7929468",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012241 6902512 1221400 25221271 7930430",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012459 6901510 1208902 25234905 7930334"
+      ]
+    },
+    "sector-ldi-benchmark-1.log": {
+      "sha256": "ab35965030c8ab9b1361c1b4e0b97b1673657f76ddf67198f0fd8c6b16256791",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "sector-ldi-benchmark-2.log": {
+      "sha256": "089c166b0f5b51a901437d65d810c6b0147694b199b09ddb67a9011a011b32c8",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "sector-ldi-expanded-multio.log": {
+      "sha256": "e3e3958914151cdb1583d0964b0352cee9dbb228c8e494fcde5322c0c4370fb5",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12432 6560 12198 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217276 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6702 6708 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12367 12510 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390600 352296 cycles"
+      ]
+    },
+    "sector-ldi-standard-multio.log": {
+      "sha256": "44803dc03bb89f0e96a2a88f9de797855aae0ca3eec716cd37e4379a82434576",
+      "results": [
+        "512-byte XMOVE/MOVE (1 to 0 / 0 to 0 / 0 to 1): 12515 6243 12485 cycles",
+        "512-byte unaligned BIOS MOVE under DI (write / read): 6927 6908 cycles",
+        "128-byte unaligned BIOS MOVE under DI (read): 2462 cycles",
+        "64 unaligned 128-byte BIOS transfers under EI (read): 217230 cycles",
+        "512-byte MMU window (write / read), 256-byte bursts: 6725 6685 cycles",
+        "512-byte MMU window (write / read), 16-byte bursts: 12707 12570 cycles",
+        "16 KiB writes via BDOS 50, 64 singles / one MULTIO run: 390638 352387 cycles"
+      ]
+    },
+    "sector-ldi-test.log": {
+      "sha256": "262c3d1bc62ca44eccbc22e05d006a1b3ed492c6453ee607334a6090b475f0f8",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6884386 1205044 25239224 7929813",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012389 6901025 1204983 25239471 7930015",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012338 6901048 1204978 25239472 7930015"
+      ]
+    },
+    "slow-baseline-write-1.log": {
+      "sha256": "2b39a920d07de983ce29d16a019764d2d5e9ebe2401a1dcf10ee873123527ee2",
+      "results": [
+        "standard 1541 PIP DISKINFO.COM to PROOF.COM and return to DONE: 100199191 cycles; copied bytes verified"
+      ]
+    },
+    "slow-baseline-write-2.log": {
+      "sha256": "5f184e33266f00191d14df11dd852bf15590750da9591e1d3dd6e3e2514e7ff9",
+      "results": [
+        "standard 1541 PIP DISKINFO.COM to PROOF.COM and return to DONE: 100199191 cycles; copied bytes verified"
+      ]
+    },
+    "slow-benchmark.log": {
+      "sha256": "8d244b6c80955aafe2090f0f60f96ede1e0d4c1fdfc768a7f6d3ee386d7e31c4",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "slow-fixed-benchmark.log": {
+      "sha256": "d2325211c53d065b67c374dae6d0b84701cefd8129d0a07401d3e8706036e798",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2011342 10122545 1687533 25084442 17367713",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012073 10122279 1687372 25083993 17368811"
+      ]
+    },
+    "slow-fixed-test.log": {
+      "sha256": "24591cc7f2728f00aa616de17a4a2f9d8ccb4f4ad92756666ec9be2c2ac0baf2",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6884386 1205044 25239224 7929813",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012389 6901025 1204983 25239466 7930020",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012338 6901036 1204981 25239476 7930022"
+      ]
+    },
+    "slow-fixed-write-1.log": {
+      "sha256": "d926251915b88f79b5536c123a24af8ac28c0a4b7d44a6d78bcab9287d27590e",
+      "results": [
+        "subprocess.TimeoutExpired: Command '['x128', '-default', '-console', '-warp', '+sound', '-80col', '-drive8type', '1541', '-drive8truedrive', '-8', PosixPath('/tmp/tmp49t0eqt9/boot.d64'), '-moncommands', 'm', '-initbreak', 'reset', '-monlog', '-monlogname', 'monitor', '-limitcycles', '400000000']' timed out after 179.9999828999862 seconds"
+      ]
+    },
+    "slow-staged-write-1.log": {
+      "sha256": "8e9311d2f82457d5f8b30513c4724125fd3f1e00b1e617ee1547199a93eccdf2",
+      "results": [
+        "standard 1541 PIP DISKINFO.COM to PROOF.COM and return to DONE: 100199068 cycles; copied bytes verified"
+      ]
+    },
+    "slow-staged-write-2.log": {
+      "sha256": "43d926de112bd6aeea3874ec3fc38370885408bb78d9f77841546ef5e9790a56",
+      "results": [
+        "standard 1541 PIP DISKINFO.COM to PROOF.COM and return to DONE: 100199068 cycles; copied bytes verified"
+      ]
+    },
+    "slow-test.log": {
+      "sha256": "24591cc7f2728f00aa616de17a4a2f9d8ccb4f4ad92756666ec9be2c2ac0baf2",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012233 6884386 1205044 25239224 7929813",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012389 6901025 1204983 25239466 7930020",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2012338 6901036 1204981 25239476 7930022"
+      ]
+    },
+    "uart-acia-test.log": {
+      "sha256": "4745a0ec3b85b27e1025274d704916f1930539118b9341deca92562955a11e2e",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1969057 6441411 1665616 25255439 7938907",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968927 6261812 1666230 25255334 7939030",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968940 6261803 1469264 25254896 7939313"
+      ]
+    },
+    "uart-invalid-benchmark-1.log": {
+      "sha256": "6e6e350cf2c8b559777d7fe089857b8c04b4be24ea6d063528e4f6195fd49453",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1966604 10166018 1660302 25112707 17367113",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1966883 10166464 1659572 25112944 17367756"
+      ]
+    },
+    "uart-invalid-benchmark-2.log": {
+      "sha256": "60fb55832bea1c3cdb3d7c050b96a6a81a397b9a45f5ed589c52368a85a63c59",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1966604 10166018 1660302 25112707 17367113",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1966883 10166464 1659572 25112944 17367756"
+      ]
+    },
+    "uart-invalid-expanded-idle.log": {
+      "sha256": "66a30000175f8d1bf0eeecc9061387a41a476c69d4845ca8ad2e78045b469588",
+      "results": [
+        "expanded identical 65536-iteration loop, DI / EI: 786452 825361 cycles"
+      ]
+    },
+    "uart-invalid-standard-idle.log": {
+      "sha256": "c95b4993fd152fccf9a6049dfa7fe339c7e7c63274d619fecc977dd4e6227ca1",
+      "results": [
+        "standard identical 65536-iteration loop, DI / EI: 786452 825138 cycles"
+      ]
+    },
+    "uart-invalid-test.log": {
+      "sha256": "4b2e6676a52f40af02edf1a514fecc4aac20a05b02766f1f9fd263f802b2c96d",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1966775 6929221 1189397 25255901 7928562",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1966853 6945487 1189236 25256247 7929078",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1966866 6945561 1189231 25256254 7929079"
+      ]
+    },
+    "uart-off-benchmark-1.log": {
+      "sha256": "02c696ae9ce653ab458a200d675311d65b2dc8719f03385f21f7f9d908278146",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968888 10164049 1661463 25111491 17366938",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968992 10164394 1661224 25111211 17367831"
+      ]
+    },
+    "uart-off-benchmark-2.log": {
+      "sha256": "a17477bf41b43d70f1c28a0385b6d1ff19b908d4680f05527470468f247f9775",
+      "results": [
+        "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+        "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968888 10164049 1661463 25111491 17366938",
+        "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968992 10164394 1661224 25111211 17367831"
+      ]
+    },
+    "uart-off-expanded-idle.log": {
+      "sha256": "00388ce0835bc913d75993a361446e0ed1ec43d8bb12c5faa2dfbc4ba44e0622",
+      "results": [
+        "expanded identical 65536-iteration loop, DI / EI: 786452 826271 cycles"
+      ]
+    },
+    "uart-off-standard-idle.log": {
+      "sha256": "9dba5855f06ab280e45312c7448b59f74e108881933e900c0e6a799200cc4365",
+      "results": [
+        "standard identical 65536-iteration loop, DI / EI: 786452 826103 cycles"
+      ]
+    },
+    "uart-off-test.log": {
+      "sha256": "2e4575c04465dc8fbd1692d64a29f002dff68f61bb8df5720b8e1a53f4205fcf",
+      "results": [
+        "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1969109 6926894 1190217 25255044 7928627",
+        "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968979 6943426 1189997 25255400 7929162",
+        "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1968979 6943421 1190008 25255417 7929141"
+      ]
+    }
+  }
+}
