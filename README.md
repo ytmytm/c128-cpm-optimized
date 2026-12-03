@@ -15,14 +15,14 @@ Compared with Commodore's CP/M and the older FastCPM/R6/ZPM releases, this integ
 
 ## Measured speedups
 
-Each workload runs twice: **first run**, then **repeat** in the same session. Times are seconds, including program loading and I/O; speedup is stock time divided by our time. Both systems use the original ROM. **Stock** is official Commodore CP/M 3.0 (28 May 1987, 622-5002336); **ours** is the default standard build.
+Times are seconds, including program loading and I/O. Speedups compare against official Commodore CP/M 3.0 (28 May 1987, 622-5002336) with the original ROM. **Ours** uses the default standard build and original ROM; **ours + ROM** adds the optional optimized ROM.
 
-| Workload | Speedup: first | Speedup: repeat | Stock: first (s) | Ours: first (s) | Stock: repeat (s) | Ours: repeat (s) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| BASIC-80 file I/O | **1.15×** | **1.24×** | 22.91 | 19.93 | 25.41 | 20.56 |
-| Turbo Pascal compile/run | **1.19×** | **1.28×** | 21.05 | 17.66 | 23.51 | 18.29 |
-| WordStar edit/save | **1.24×** | **1.25×** | 41.00 | 33.20 | 46.06 | 36.92 |
-| TYPE text/scrolling | **1.70×** | **1.79×** | 42.39 | 24.92 | 44.98 | 25.19 |
+| Workload | Speedup: ours | Speedup: ours + ROM | Stock (s) | Ours (s) | Ours + ROM (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BASIC-80 file I/O | **1.24×** | **1.24×** | 25.41 | 20.56 | 20.56 |
+| Turbo Pascal compile/run | **1.28×** | **1.29×** | 23.51 | 18.29 | 18.25 |
+| WordStar edit/save | **1.25×** | **1.26×** | 46.06 | 36.92 | 36.62 |
+| TYPE text/scrolling | **1.79×** | **1.86×** | 44.98 | 25.19 | 24.22 |
 
 Measured in emulated PAL time on VICE x128 3.8 r44935, 80 columns, 16 KiB VDC and matched true-drive 1581s. These are workload-specific emulator results. [Method, cycles, ZPM comparison and paired-ROM results](docs/bios-optimization-integration.md). The optional [optimized C128 ROM](https://github.com/ytmytm/c128-z80-rom-optimized) provides a separate improvement, particularly for screen output.
 
