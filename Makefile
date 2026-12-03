@@ -52,8 +52,18 @@ image: $(selected) $(selected:.d71=.d64) $(selected:.d71=.d81)
 all: standard expanded
 standard: $(standard_disk) $(standard_disk:.d71=.d64) $(standard_disk:.d71=.d81)
 expanded: $(expanded_disk) $(expanded_disk:.d71=.d64) $(expanded_disk:.d71=.d81)
+family_disks := $(addprefix build/,$(addsuffix .d71,standard expanded standard-d700 expanded-d700 \
+	standard-zccp expanded-zccp standard-d700-zccp expanded-d700-zccp))
+.PHONY: family test-family
+family: $(family_disks) $(family_disks:.d71=.d64) $(family_disks:.d71=.d81)
+test-family: family
+	@set -e; for disk in $(family_disks); do \
+		for media in d64 d71 d81; do python3 -B tests/bootmedia.py $$disk 8 $$media; done; \
+	done
 help:
 	@echo 'make [all]    Build bootable D64, D71 and D81 images for both profiles'
+	@echo 'make family   Build 24 disks: standard/expanded, no ACIA/D700, FastCPM CCP/ZCCP'
+	@echo 'make test-family  Boot all 24 family disks and verify the installed ZCCP environment'
 	@echo 'make image BANK23=y|n GEORAM=y|n ZCCP=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, n, de00)'
 	@echo 'REU_MOVE=y    Experimental interbank DMA; reserves 64 KiB on fresh REU volumes >=512 KiB (default n)'
 	@echo 'make trace-bios-paths REU_MOVE=y TRACE_WORKLOAD=file  Count actual REU-assisted moves during a 20 KiB PIP round trip'
