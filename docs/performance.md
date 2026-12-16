@@ -12,7 +12,7 @@ GENCPM reads the counts in hexadecimal. `NDTARECA = 14` requests twenty data buf
 
 BDOS applications read 128-byte logical records. The D71 BIOS presents 1,024-byte records to BDOS and handles the underlying 256-byte drive sectors. Each data buffer can therefore retain eight application records on this format. Sixteen buffers can hold the data for a 12 KiB sequential read. Eight buffers run out before the end. On a second forward pass, fetching early records can evict the late records still in cache. File size, access order and other users of the shared pool all matter.
 
-The D71 has 128 directory entries of 32 bytes each. Its entire 4 KiB directory fits in four 1 KiB directory buffers. The directory hash helps locate a name. A repeated open of the same file touches a much smaller working set than a scan across many names. RAM disks also need deblocking for their 256-byte records, but a missed buffer there incurs a memory copy. Allocating a large private cache to a RAM disk consumes space that could hold floppy data. The BDOS buffer roles and GENCPM questions are described in sections 3.3 and 5.1 of the [Digital Research CP/M 3 System Guide](https://www.bitsavers.org/pdf/digitalResearch/cpm_plus/CPM_Plus_System_Guide_Jan83.pdf).
+The D71 has 128 directory entries of 32 bytes each. Its entire 4 KiB directory fits in four 1 KiB directory buffers. The directory hash helps locate a name. A repeated open of the same file touches a much smaller working set than a scan across many names. RAM disks also need deblocking for their 256-byte records, but a missed buffer there incurs a memory copy. Allocating a large private cache to a RAM disk consumes space that could hold floppy data. The BDOS buffer roles and GENCPM questions are described in sections 3.3 and 5.1 of the [Digital Research CP/M 3 System Guide](https://bitsavers.trailing-edge.com/pdf/digitalResearch/cpm_plus/CPM_Plus_System_Guide_Jan83.pdf).
 
 ## Initial 12 KiB measurements
 
@@ -82,7 +82,7 @@ These counts are emulator system cycles, rounded to the nearest cycle per pair. 
 
 These kernel timings exclude that staging and do not establish the fastest complete BIOS path. The [whole-path follow-up](bios-path-research.md) measures removing the unnecessary bank-0 GeoRAM copy: 42.3% fewer cycles in a public-BIOS sector workload and about 11.4% fewer in a 20 KiB BDOS file read. This remains an experimental patch.
 
-VICE completed a Z80-triggered REU transfer. The REU programming documentation requires 8502 control and 1 MHz for a DMA request. The shipped driver clears $D030 before REU register setup and again on the 8502 before issuing the command. Physical C128 timings have not been measured. [REU operation description](https://manuals.plus/m/f2dc4b4673c215a0de92a9cd082b163905e2f5f92c4971dae3eef70ac39a13e0.pdf)
+VICE completed a Z80-triggered REU transfer. The REU programming documentation requires 8502 control and 1 MHz for a DMA request. The shipped driver clears $D030 before REU register setup and again on the 8502 before issuing the command. Physical C128 timings have not been measured. [Commodore 1700/1750 User’s Guide, §5.4, Important operating notes](https://www.zimmers.net/anonftp/pub/cbm/manuals/peripherals/1700re10.txt) · [Local REU programming notes and register map](references/README.md#reu)
 
 
 ## CPU return at 1 MHz

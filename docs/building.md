@@ -17,9 +17,11 @@ make help
 make -j2                      # default family: 72 boot disks in build/release/
 make -j2 family               # same 24 variants, 72 boot disks
 make -j2 all                  # both profiles with selected configuration flags
-make image                    # standard profile, all three disk formats
-x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
+make image                    # 128 KiB by default, all three disk formats
+x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/release/128k-reu.d71
 ```
+
+**Two naming schemes.** Choose release files by RAM size in `build/release/`. The Make targets, assembler and tests still use `standard` for 128 KiB and `expanded` for 256 KiB. For example, `make image` alone creates `build/standard.d71` and its D64/D81 counterparts. The VICE example above uses the output of `make family`.
 
 Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LINK, GENCPM and ADDBIOS toolchain via `bios/CZ.SUB`. The build installs the resulting `CPM+.SYS` into the FastCPM template and generates the other two media. The standalone system file and build log are in each profile's build directory.
 
@@ -29,7 +31,7 @@ Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LI
 
 1. Choose `128k` for a normal C128, including one fitted with an external RAM cartridge. Choose `256k` to use internal banks 2 and 3 for N:.
 2. Choose a row below for M: and serial I/O. Use `reu` if you have no cartridge. The REU and GeoRAM drivers detect the size of their respective hardware.
-3. Add `-zccp` for ZCCP/Z-System. Omit it for the FastCPM CCP. Both use ZPM3 and the 58 KiB TPA layout.
+3. Add `-zccp` for the enhanced ZCPR 3.3-compatible shell and Z-System applications. Omit it for the classic CP/M shell from FastCPM. Both use the same ZPM3 BDOS and 58 KiB TPA layout.
 4. Choose `.d64` for a 1541, `.d71` for a 1571 or `.d81` for a 1581.
 
 | M: driver | ACIA | 128 KiB, FastCPM CCP, 1581 | 256 KiB, ZCCP, 1571 |
@@ -41,7 +43,7 @@ Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LI
 | GeoRAM | D700 | `128k-georam-d700.d81` | `256k-georam-d700-zccp.d71` |
 | Disabled | DF00 | `128k-no-m-df00.d81` | `256k-no-m-df00-zccp.d71` |
 
-The assembler and custom targets retain the working names `standard` and `expanded` under `build/`. For example, `build/expanded-d700-geo-zccp.d81` and `build/release/256k-georam-d700-zccp.d81` are byte-identical after a family build. Custom builds can overwrite working files. Rebuild the family to refresh the packaged copies.
+For example, `build/expanded-d700-geo-zccp.d81` and `build/release/256k-georam-d700-zccp.d81` are byte-identical after a family build. Custom builds can overwrite working files. Rebuild the family to refresh the packaged copies.
 
 Every ZCCP disk includes the ZCPR 3.3-compatible command processor, environment installer, startup alias, LOADSEG and the C128 terminal definition; D81 also supplies DIFF and SETPTH10. `make test-family` boots all 72 disks and checks the installed terminal record and Z-System CPU-speed field on the ZCCP variants. Plain `make` builds this family. Use `make all` to build both profiles with selected configuration flags, or `make image` for the selected hardware profile.
 
@@ -54,10 +56,10 @@ Pass options on the Make command line as `NAME=y` or `NAME=n`. Use **lowercase**
 | Command | Output | How options apply |
 | --- | --- | --- |
 | `make` or `make family` | Fixed 72-image release family | Both RAM sizes, all six driver/ACIA combinations and both CCPs at 58K. Use `OPT_*` to select runtime paths. |
-| `make image` | One profile, as D64/D71/D81 | All configuration options below; `BANK23` chooses standard or expanded. |
-| `make all` | Both profiles, six images | Shared configuration options; builds standard **and** expanded regardless of `BANK23`. |
-| `make standard` | Standard profile, three images | Shared configuration options; always standard. |
-| `make expanded` | Expanded profile, three images | Shared configuration options; always expanded. |
+| `make image` | One profile, as D64/D71/D81 | All configuration options below; `BANK23` selects 128 or 256 KiB. |
+| `make all` | Both profiles, six images | Shared configuration options; builds both RAM sizes regardless of `BANK23`. |
+| `make standard` | 128 KiB, three images | Shared configuration options; ignores `BANK23`. |
+| `make expanded` | 256 KiB, three images | Shared configuration options; ignores `BANK23`. |
 
 Use **`make image` or `make all` for custom hardware/layout choices**. Adding `GEORAM=y`, `TPA60=y` or another hardware option to the fixed `family` target does not select a custom release family. The individual-image defaults below are distinct from the family, which explicitly builds several hardware and CCP choices at once.
 
@@ -65,30 +67,30 @@ Use **`make image` or `make all` for custom hardware/layout choices**. Adding `G
 
 | Option | Default | With `y` | With `n` |
 | --- | --- | --- | --- |
-| `BANK23` | `n` | For `make image`, select expanded and add N: on internal MMU banks 2/3. Requires a C128 with 256 KiB internal RAM. N: holds 126 KiB of file data. | For `make image`, select standard; no internal N:. An external REU/GeoRAM does not require expanded. |
+| `BANK23` | `n` | For `make image`, select 256 KiB and add N: on internal MMU banks 2/3. Requires a C128 with 256 KiB internal RAM. N: holds 126 KiB of file data. | For `make image`, select 128 KiB without N:. External RAM cartridges work with either profile. |
 | `GEORAM` | `n` | Use GeoRAM on M:, supporting 512 KiB, 1 MiB, 2 MiB and 4 MiB cartridges. Recognized persistent volumes survive cold boots. | Use the REU driver on M:, detecting 128 KiB to 16 MiB. No REU is required to boot. |
 | `ACIA` | `n` | Include the SwiftLink-compatible 6551 BIOS driver, corrected QTERM and INITACIA at `ACIA_ADDR`. | Omit the ACIA software; setting `ACIA_ADDR` alone does not enable it. |
 | `ZCCP` | `n` | Include the ZCPR 3.3-compatible ZCCP and its Z-System environment/startup files. D81 also receives DIFF and SETPTH10. | Use the FastCPM command processor. Both choices use ZPM3 BDOS. |
 | `TPA60` | `n` | Select the 60K GENCPM layout for more transient program space, at the cost of common-memory acceleration and some disk buffers. | Use the recommended 58K layout, with faster common-memory console handling and more disk buffers. |
 | `REU_MOVE` | `n` | Experimental interbank MOVE acceleration. On an eligible fresh REU of at least 512 KiB, reserve 64 KiB outside M: for scratch DMA. | Omit that accelerator; fresh REU volumes retain full capacity. Existing reserved volumes remain recognized. |
 
-**M: and N: are independent.** Expanded can use N: together with either REU M: or GeoRAM M:. There is no separate `REU=y` switch: select REU with `GEORAM=n` (the default), or GeoRAM with `GEORAM=y`. REU and GeoRAM are alternative backends for M:.
+**M: and N: are independent.** A 256 KiB C128 can use N: together with either REU M: or GeoRAM M:. There is no separate `REU=y` switch: select REU with `GEORAM=n` (the default), or GeoRAM with `GEORAM=y`. REU and GeoRAM are alternative backends for M:.
 
 ### ACIA address and allowed combinations
 
-`ACIA_ADDR` is an address choice, not a y/n switch. It accepts exactly `de00` (default), `df00` or `d700`, and is used only when `ACIA=y`. Original CMD SwiftLink hardware defaults to DE00. The selected address must match the hardware; the build configures BIOS, QTERM and INITACIA together but cannot move the interface electrically.
+`ACIA_ADDR` is an address choice, not a y/n switch. It accepts exactly `de00` (default), `df00` or `d700`, and is used only when `ACIA=y`. Original CMD SwiftLink hardware defaults to DE00. An ACIA is optional at boot. To use serial I/O, match the address to the hardware. The build configures BIOS, QTERM and INITACIA together but cannot move the interface electrically.
 
 | Configuration | Allowed ACIA setting | M: |
 | --- | --- | --- |
 | `GEORAM=n`, `ACIA=n` | Address ignored | REU, if detected |
 | `GEORAM=n`, `ACIA=y` | DE00 or D700 | REU, if detected |
-| `GEORAM=n`, `ACIA=y` | DF00 | REU M: disabled because of the I/O address conflict; internal N: is still available in expanded |
+| `GEORAM=n`, `ACIA=y` | DF00 | REU M: disabled because of the I/O address conflict; internal N: is still available on 256 KiB machines |
 | `GEORAM=y`, `ACIA=n` | Address ignored | GeoRAM |
 | `GEORAM=y`, `ACIA=y` | D700 only | GeoRAM |
 
 The Makefile rejects GeoRAM plus ACIA at DE00/DF00. It also rejects `REU_MOVE=y` with GeoRAM or an enabled DF00 ACIA. N: is unaffected by these cartridge I/O conflicts. `TPA60=y` omits the native common-memory GeoRAM/N: engines and the extra LDI helper even when their `OPT_*` switches request `y`, preserving the 60K layout.
 
-### Examples and output names
+### Custom build examples and working filenames
 
 All commands below generate `.d64`, `.d71` and `.d81`; the comments show the shared filename stem:
 
@@ -117,19 +119,30 @@ The installed system, build log and source/listing metadata are under `build/<im
 
 In the Turbo Pascal editor, press **Ctrl-K, then D** to return to its main menu, **S** to save the source to disk, and **Q** to exit to CP/M (**E** resumes editing). Ctrl-K D alone leaves the edits in memory without saving them. [Turbo Pascal 3.0 manual, editor commands](https://bitsavers.trailing-edge.com/pdf/borland/turbo_pascal/Turbo_Pascal_Version_3.0_Reference_Manual_1986.pdf#page=44)
 
-VDE 2.66 uses WordStar-style commands: **Ctrl-K S** saves and continues editing, **Ctrl-K X** saves and exits to CP/M, **Ctrl-K Q** quits without saving, and **Ctrl-K D** saves and loads another file. Press Ctrl-K, release Ctrl, then press the second letter. [VDE 2.66 quick reference](https://www.vektor-06c.ru/upload/iblock/1eb/vovcxalwulizp61m63kjg2ip995326z7/VDE266.QRF)
+VDE 2.66 uses WordStar-style commands: **Ctrl-K S** saves and continues editing, **Ctrl-K X** saves and exits to CP/M, **Ctrl-K Q** quits without saving, and **Ctrl-K D** saves and loads another file. Press Ctrl-K, release Ctrl, then press the second letter. [VDE 2.66 quick reference](references/vde266.txt)
 
-**RAM disks.** On GeoRAM, startup formats the directory of a cartridge with a missing or mismatched signature. A recognized signature preserves the volume across cold boots, including an existing 512 KiB layout on a larger cartridge. Internal N: preserves a recognized directory on reinitialization and loses its contents when power goes away. The standard and expanded default profiles both use two floppy directory buffers and twenty data buffers. [Buffer tuning and RAM transfer measurements](performance.md)
+**RAM disks.** CP/M reuses a recognized M: on REU or GeoRAM, including an existing 512 KiB GeoRAM layout on a larger cartridge. Back up other data before the first boot. An unknown signature causes directory initialization. N: survives a reboot if banks 2 and 3 remain intact. Power loss erases N: and a standard REU. Battery-backed GeoRAM can retain its volume. Both default RAM profiles use two floppy directory buffers and twenty data buffers. [Buffer tuning and RAM transfer measurements](performance.md)
 
 **Optional REU MOVE.** Use `make image REU_MOVE=y` (or add `BANK23=y`) to build `standard-reumove` / `expanded-reumove` images. Normal builds retain full M: capacity on fresh media and include no REU MOVE acceleration code. The benefit depends on the program: sequential 128-byte reads use MOVE often, whereas PIP's grouped transfers largely bypass it. Existing full-capacity volumes are never shrunk. Both builds recognize an existing reserved-layout volume and preserve its files and smaller geometry; turning the option off does not automatically reclaim its 64 KiB. Older BIOS releases may not recognize this experimental label. [Frequency and measured benefit](bios-path-research.md#reu-move-frequency-and-default-policy)
 
 **RAM preload scripts on D81.** From user 0, run `SUBMIT RAM512` for a 512 KiB REU/GeoRAM, `SUBMIT RAMBIG` for a volume of at least 1 MiB, or `SUBMIT RAMN128` for internal N:. The scripts copy selected programs from A:, then use `SETDEF M:,*,A:` (or N:) to search RAM before the current drive and A:. ZCCP builds also set their Z-System path with SETPTH10. The working drive stays unchanged. Scripts refresh named files and preserve other GeoRAM files; they require enough free space and never format the volume. [Contents, capacity and overlay handling](ram-cache.md)
 
-**Serial.** GeoRAM occupies both cartridge I/O regions, so use `d700` for a simultaneous ACIA. Use `de00` or `d700` with an REU. The `df00` ACIA build omits REU M:. All addresses assume the SwiftLink double-speed crystal. The BIOS starts at 9600 baud, 8N1. Use `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551` for CP/M AUX, or run `QTERM` directly. ACIA-enabled D71 and D81 images include the corrected QTERM and INITACIA for the selected address. The QTERM receive hook also supports the lower TPA left by SUBMIT. `INITACIA OFF` drops DTR and `INITACIA` enables the interface again. [QTERM manual](QTERM.DOC) · [Chat scripts](QTCHAT.DOC)
-
-The C128 QTERM installation uses **Ctrl-O** as its command prefix, overriding the generic manual's Ctrl-backslash default: Ctrl-O ? opens help, Ctrl-O B sets baud/format, Ctrl-O Q returns to CP/M and Ctrl-O comma briefly drops DTR. See the [C128 patch source](../assets/programs/QT-C128X.Z).
-
 **Transient program space.** The 60K configuration gives a program starting at $0100 61,184 bytes below resident BDOS. With ZCCP the installed environment takes another 1 KiB. The default layout offers better compatibility for programs that access BIOS data directly. [60K compatibility and measurements](mw09.md#60-kib-tpa)
+
+## QTERM and SwiftLink
+
+All ACIA-enabled D64, D71 and D81 images include INITACIA and QTERM 4.2g for the [selected hardware address](#acia-address-and-allowed-combinations). The BIOS and both programs assume a double-speed SwiftLink crystal.
+
+1. At the CP/M prompt, run `INITACIA` to assert DTR and RTS. Then run `QTERM`. INITACIA is useful for explicitly enabling the port after `INITACIA OFF`. QTERM also initializes the port itself, so a direct launch works.
+2. QTERM starts at **2400 baud, 8N1**. For 9600, press **Ctrl-O**, release Ctrl, press **B**, enter `9600 8N1` at `Baud rate?` and press Return. A number alone keeps the current format. The supplied C128 patch enables 300, 600, 1200, 2400, 4800 and 9600 baud.
+3. For a Hayes-compatible modem, type `AT` and press Return. Expect `OK` if result codes are enabled. Check the address, speed and cable if the modem stays silent.
+4. **Ctrl-O ?** opens help. **Ctrl-O ,** briefly drops DTR to hang up. **Ctrl-O Q** exits. Back in CP/M, `INITACIA OFF` deasserts DTR and RTS.
+
+**RTS/CTS.** There is no hardware flow-control toggle in this build. The 6551 automatically pauses transmission if the peer withdraws CTS. The C128 receive hook leaves RTS asserted during normal operation and cannot tell the sender to pause as the input buffer fills. If you see dropped characters, lower the sender's speed or use a paced transfer protocol such as XMODEM. The `+` option at the baud prompt selects software stop/start characters for text capture (normally Ctrl-S/Ctrl-Q). It does not configure RTS/CTS.
+
+**BIOS AUX.** For programs using CP/M AUX, run `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551`. BIOS initialization defaults to **9600 baud, 8N1**. QTERM uses its own driver and does not need these assignments. Its Ctrl-O prefix replaces the generic manual's Ctrl-backslash.
+
+[SwiftLink hardware notes](references/swiftlink.txt) · [QTERM manual](QTERM.DOC) · [Chat scripts](QTCHAT.DOC) · [C128 patch](../assets/programs/QT-C128X.Z) · [Receive hook](../bios/QTERMIRQ.ASM) · [INITACIA](../assets/programs/INITACIA.Z)
 
 ## Select runtime optimizations
 
@@ -140,7 +153,7 @@ The seven recommended runtime switches all default to **`y`**. Set an individual
 | `OPT_CONST` | `y` | Common keyboard state and empty-poll shortcut; KEYFIG/CONF compatibility checked. | Use the baseline console-status path. Applies to both profiles. |
 | `OPT_AUXIST` | `y` | Direct status dispatch for an ACIA-only AUX vector. | Use generic vector scanning. Requires ACIA; mixed vectors always retain scanning. |
 | `OPT_GEORAM` | `y` | Direct 8502 bank-0 and native Z80 bank-1/MULTIO transfers. | Use the baseline buffered GeoRAM driver. Requires GeoRAM; 60K omits the native common engine. |
-| `OPT_BANK23` | `y` | Hybrid N: transfers with forward sectors. | Use the baseline 8502 N: driver. Requires expanded; 60K keeps forward 8502 transfers but omits the native engine. |
+| `OPT_BANK23` | `y` | Hybrid N: transfers with forward sectors. | Use the baseline 8502 N: driver. Requires banks 2 and 3. The 60K layout keeps forward 8502 transfers but omits the native engine. |
 | `OPT_MOVE_LDI` | `y` | Copy staged bank-1 data in sixteen-LDI bursts. | Retain LDIR. Effective in 58K only; 60K always omits the helper. |
 | `OPT_ADM31` | `y` | Literal-base default terminal entry. | Use the general terminal entry. The public ADM31 entry remains available with either setting. |
 | `OPT_PRINTER` | `y` | Shorter IEC-printer dispatch, removing thirteen banked code bytes. | Retain the baseline dispatch. Applies to both profiles. |

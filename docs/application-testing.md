@@ -12,20 +12,26 @@ This runs BASIC-80 file I/O, Turbo Pascal compilation/execution, WordStar editin
 
 D81 adds Turbo Pascal 3.00A with its compiler, installer and companion files, WordStar 3.00 with overlays, Microsoft BASIC-80 5.21, seventeen curated XmikeX utility files and README.TXT. The guide describes the tools and basic commands. Turbo Pascal and WordStar have checked ADM-31 terminal installations; the original archived executables remain unchanged as build inputs. [File list, sources and installation deltas](../assets/d81/ORIGINS.md)
 
-ACIA-enabled D71 and D81 builds also ship corrected QTERM and INITACIA for the selected address. For example, use `make ACIA=y ACIA_ADDR=d700`. QTERM contains the bank-safe interrupt hook described in the [improvements register](improvements.md). Builds with `ACIA=n` omit these serial programs.
+ACIA-enabled D64, D71 and D81 builds also ship corrected QTERM and INITACIA for the selected address. For example, use `make image ACIA=y ACIA_ADDR=d700`. QTERM contains the bank-safe interrupt hook described in the [improvements register](improvements.md). Builds with `ACIA=n` omit these serial programs.
 
-QTERM.COM contains 16,256 bytes in CP/M records and occupies 16 KiB. Current D700 builds have:
+QTERM.COM contains 16,256 bytes in CP/M records and occupies 16 KiB. The following D700 images include the toolkit and RAM preload scripts. Directory counts include all user areas.
 
 | Profile | D71 free | D71 directory entries used | D81 free | D81 directory entries used |
 | --- | ---: | ---: | ---: | ---: |
-| standard | 16 KiB | 36 / 128 | 62 KiB | 81 / 128 |
-| expanded | 14 KiB | 36 / 128 | 60 KiB | 81 / 128 |
+| `128k-reu-d700` | 16 KiB | 36 / 128 | 52 KiB | 84 / 128 |
+| `256k-reu-d700` | 14 KiB | 36 / 128 | 50 KiB | 84 / 128 |
+| `128k-reu-d700-zccp` | 22 KiB | 38 / 128 | 50 KiB | 88 / 128 |
+| `256k-reu-d700-zccp` | 20 KiB | 38 / 128 | 48 KiB | 88 / 128 |
+| `128k-georam-d700` | 14 KiB | 37 / 128 | 50 KiB | 85 / 128 |
+| `256k-georam-d700` | 12 KiB | 37 / 128 | 48 KiB | 85 / 128 |
+| `128k-georam-d700-zccp` | 20 KiB | 39 / 128 | 48 KiB | 89 / 128 |
+| `256k-georam-d700-zccp` | 18 KiB | 39 / 128 | 46 KiB | 89 / 128 |
 
-`make test-media-contents ACIA=y ACIA_ADDR=d700` verifies every shared D71 file byte for byte, QTERM's patched interrupt destination and every D81 addition against its checked input and installation delta. All user areas share the 128-entry directory. D81 startup was also checked on unit 10 with the standard profile and unit 8 with expanded hardware.
+`make test-media-contents ACIA=y ACIA_ADDR=d700` verifies every shared D71 file byte for byte, QTERM's patched interrupt destination and every D81 addition against its checked input and installation delta. The [release suite](release-testing.md) checks boot from IEC units 8–11 with both ROMs.
 
 `make test-toolkit` checks filtering/sorting, word counts, checksum-file creation, stored ZIP extraction and PMA/uu round trips with synthetic data. It passed standard and expanded hardware with both default CCP and ZCCP. The [curation register](../assets/d81/ORIGINS.md#curated-xmikex-utilities) distinguishes tested paths from remaining interactive/format coverage.
 
-With `ZCCP=y`, D81 additionally includes DIFF 3.0. It uses the existing ZCPR 3.3-compatible command environment and occupies 4 KiB plus one directory entry. Standard/expanded D700 ZCCP images retain 64/62 KiB free and use 84/128 directory entries. `make test-diff ZCCP=y` verifies identical-file reporting and the exact offsets and byte values of differences. The ordinary-CCP images omit DIFF.
+With `ZCCP=y`, D81 additionally includes DIFF 3.0. It uses the existing ZCPR 3.3-compatible command environment and occupies 4 KiB plus one directory entry. `make test-diff ZCCP=y` verifies identical-file reporting and the exact offsets and byte values of differences. The ordinary-CCP images omit DIFF.
 
 ## Archival applications
 

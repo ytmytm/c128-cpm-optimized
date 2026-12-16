@@ -129,26 +129,24 @@ versions. This disk does not require the original package's 16 MiB REU.
 OPTIONAL HARDWARE
 -----------------
 M:                  REU or GeoRAM disk, if included and detected.
-N:                  Internal banks 2/3 disk on expanded builds.
-GeoRAM contents survive boot when the persistent signature is recognized.
-Internal-bank N: is initialized at boot; keep important files on disk.
-QTERM               Serial terminal on ACIA-enabled images.
-INITACIA            Enable the selected SwiftLink-compatible interface.
-INITACIA OFF        Drop DTR on that interface.
-QTERM and INITACIA match the ACIA address selected for this disk build.
-Original CMD SwiftLink defaults to DE00; DF00 is an alternative setting.
-For D700, the interface hardware must actually decode D700.
-Build matching images on Linux (all three media formats are produced):
-make image ACIA=y ACIA_ADDR=de00  -> build/standard-de00.d81
-make image ACIA=y ACIA_ADDR=df00  -> build/standard-df00.d81
-make image ACIA=y ACIA_ADDR=d700  -> build/standard-d700.d81
-Add BANK23=y for expanded hardware, ZCCP=y for Z-System.
-The build sets software addresses; it does not relocate the hardware.
-Plain standard/expanded images have ACIA disabled.
-The default serial setting is 9600 baud, 8 data bits, no parity, 1 stop bit.
+N:                  Internal banks 2/3 on 256k images only.
+M: and N: survive a reboot if their contents and signatures remain intact.
+Power off loses N: and standard REU data. Battery-backed GeoRAM can keep M:.
+An unrecognized cartridge may get a new directory. Back up files first.
+
+ACIA / SWIFTLINK
+----------------
+The address in the filename selects serial support, e.g. 128k-reu-de00.d81.
+No address means no serial driver. The computer can boot without an ACIA.
+Match the hardware: DE00 (CMD default), DF00 or D700 (internal ACIA).
+For a custom build use make image ACIA=y ACIA_ADDR=d700 on Linux.
+At the CP/M prompt, run INITACIA and then QTERM, each followed by RETURN.
+INITACIA asserts DTR and RTS. INITACIA OFF drops them after you exit.
+BIOS AUX defaults to 9600 8N1. QTERM sets 2400 8N1 each time it starts.
+The 6551 honors CTS. QTERM has no RTS/CTS switch or automatic RTS throttle.
 In this C128 QTERM version, press CTRL+O, release CTRL, then:
 ?                   Show command help.
-B                   Set baud/format; for example, enter 9600 8N1.
+B                   Set baud/format, e.g. type 9600 8N1 and press RETURN.
 Q                   Return to CP/M.
 ,                   Hang up by briefly dropping DTR.
 For CP/M programs using AUX, run these commands at the CP/M prompt:
@@ -165,9 +163,9 @@ SUBMIT RAM512       Essentials for a 512 KiB REU (also fits GeoRAM 512).
 SUBMIT RAMBIG       Full utility cache for REU/GeoRAM of 1 MiB or more.
 SUBMIT RAMN128      Lean cache for N: in internal banks 2/3 (BANK23=y).
 From another working drive: A:SUBMIT A:RAM512 (or RAMBIG/RAMN128).
-The source is logical A:, including when booting from IEC unit 9 or 10.
+The source is logical A:, even when booting from IEC units 9 to 11.
 The selected RAM drive must already be installed and have enough space.
-ACIA at DF00 disables M:; RAMN128 requires the expanded BIOS and hardware.
+ACIA at DF00 disables M:; RAMN128 requires a 256k image and banks 2/3.
 A larger GeoRAM with a preserved old 512 KiB volume still needs RAM512.
 
 RAMN128 contains Pascal with messages/overlays, MBASIC, VDE and core tools.

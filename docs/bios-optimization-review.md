@@ -6,7 +6,7 @@ This review covers `research/z80-bios-optimizations` through **73fef1a**, compar
 
 Read [the code comparisons](bios-optimization-changes.md) for before/after assembly, syntax highlighting, nominal instruction costs, design constraints and measured paths. The layout follows the companion ROM project's [technical changes](https://github.com/ytmytm/c128-z80-rom-optimized/blob/main/docs/changes.md). [Archived measurement excerpts and input hashes](benchmarks/bios-research-review-2026-12-03.json) retain the local evidence outside ignored build output.
 
-## What the current build enables
+## What the reviewed branch enabled
 
 **The promising new performance prototypes are not enabled automatically.** `make`, `make image` and `make family` build the existing fast BIOS plus the shipped correctness fixes. They do not apply CONST, AUXIST, LDI, GCR, native N: or native GeoRAM research patches. Merging this branch alone will not deliver their reported incremental gains.
 
@@ -29,7 +29,7 @@ Read [the code comparisons](bios-optimization-changes.md) for before/after assem
 
 `ZCCP`, `BANK23`, `GEORAM`, `ACIA` and `TPA60` select system/hardware layouts; they are not a general optimization-selection framework. `REU_MOVE` is the only new performance switch implemented by this branch. `EXPERIMENTS=...` and `PATH_MODE=...` select research tests, not release-image contents. Research runners temporarily modify sources, test, then restore and rebuild them.
 
-`make family` builds eight fixed variants (standard/expanded × no ACIA/D700 × FastCPM CCP/ZCCP) in D64/D71/D81, with 58K TPA, REU support and REU MOVE off. Its 24 boot tests passed in the preceding implementation change; ZCCP tests verify the installed C128 terminal record and CPU-speed field.
+At this revision, `make family` built eight fixed variants (standard/expanded × no ACIA/D700 × FastCPM CCP/ZCCP) in D64/D71/D81, with 58K TPA, REU support and REU MOVE off. Its 24 boot tests passed in the preceding implementation change. ZCCP tests verified the installed C128 terminal record and CPU-speed field. See the [current 72-image family](building.md#release-filenames) for today’s configurations.
 
 ## Measured candidate decisions
 

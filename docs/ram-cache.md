@@ -8,9 +8,9 @@ Every production D81 contains three manually invoked SUBMIT files. Boot it as lo
 | `SUBMIT RAMBIG` | M:, at least 1 MiB REU or GeoRAM volume | All installed user-zero utilities and application companions, excluding boot/startup files |
 | `SUBMIT RAMN128` | N:, internal banks 2/3 | Pascal and its runtime companions, MBASIC, VDE, PIP, SUBMIT, SETDEF, TYPE and CRCK; DIFF/SETPTH10 on ZCCP images |
 
-From another working drive, use `A:SUBMIT A:RAM512`, for example. N: requires an expanded BIOS and physical banks 2/3. ACIA at DF00 disables REU M:. A large GeoRAM retaining a recognized legacy 512 KiB volume still needs RAM512; cartridge capacity alone does not enlarge an existing volume.
+From another working drive, use `A:SUBMIT A:RAM512`, for example. N: requires a `256k` image and physical banks 2 and 3. ACIA at DF00 disables REU M:. A large GeoRAM retaining a recognized legacy 512 KiB volume still needs RAM512; cartridge capacity alone does not enlarge an existing volume.
 
-Every script first runs `A:PIP M:=A:PIP.COM[ORW]`, then uses `M:PIP M:=A:NAME.EXT[ORW]` for the remaining files (N: for RAMN128). RAMBIG also puts PIP first. The explicit RAM prefix avoids repeated floppy loads and works before the final search-path setup, including when invoked from B:. They overwrite named cache files, including read-only copies, and preserve other files. They never format or erase a volume. Existing unrelated GeoRAM files consume space; check free capacity first. Internal N: is reinitialized at boot. Run only the profile needed for the installed RAM disk.
+Every script first runs `A:PIP M:=A:PIP.COM[ORW]`, then uses `M:PIP M:=A:NAME.EXT[ORW]` for the remaining files (N: for RAMN128). RAMBIG also puts PIP first. The explicit RAM prefix avoids repeated floppy loads and works before the final search-path setup, including when invoked from B:. They overwrite named cache files, including read-only copies, and preserve other files. They never format or erase a volume. Existing unrelated GeoRAM files consume space; check free capacity first. CP/M reuses an intact N: after reboot. Loss of power erases N: and a standard REU. Battery-backed GeoRAM can preserve M: across power cycles. Run only the profile needed for the installed RAM disk.
 
 The generated lists include optional programs only when shipped. The build rounds each file to the destination allocation block size and rejects growth beyond the profile's budget. RAM512 permits 416 KiB, RAMBIG 832 KiB and RAMN128 114 KiB. These M: limits also fit volumes with the optional 64 KiB REU MOVE reservation. Current D700 builds consume about 400/408 KiB for RAM512, 756/744 KiB for RAMBIG and 102/110 KiB for RAMN128 (default CCP/ZCCP). GeoRAM builds add their own initialization utility to RAMBIG. Exact counts vary with build options; RAMN128 leaves at least 12 KiB for work files.
 
@@ -51,8 +51,8 @@ Verification used VICE x128 3.8 SVN r44935, PAL C128, original ROM and the stand
 | Image | Console cycles | First 20 KiB read | Repeated read | 64 lookups | Eight directory scans |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Archived FastCPM (secondary baseline) | 2,676,996 | 10,249,984 | 9,654,436 | 25,190,694 | 22,089,194 |
-| standard-d700 | 2,012,013 | 9,977,318 | 2,216,629 | 25,084,125 | 17,355,409 |
-| expanded-d700 | 2,011,378 | 9,978,553 | 2,214,398 | 25,085,403 | 17,356,686 |
+| 128k-reu-d700 | 2,012,013 | 9,977,318 | 2,216,629 | 25,084,125 | 17,355,409 |
+| 256k-reu-d700 | 2,011,378 | 9,978,553 | 2,214,398 | 25,085,403 | 17,356,686 |
 
 These post-fix checks used true-drive 1571s and the original ROM. They do not replace the [official Commodore application baseline](application-performance.md), which remains the source for release headline speedups.
 

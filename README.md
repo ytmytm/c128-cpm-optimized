@@ -33,17 +33,17 @@ Download a [release image](https://github.com/ytmytm/c128-cpm-optimized/releases
 
 **For a stock C128 with a 1581, start with `128k-reu.d81`.** It works without a RAM cartridge. For a 1541 or 1571, change the extension to `.d64` or `.d71`.
 
-Read the filename from left to right, for example **`256k-georam-d700-zccp.d81`**.
+Read the filename from left to right.
 
-| Part | Choose for your machine |
-| --- | --- |
-| `128k` or `256k` | Internal RAM. Use `256k` only with physical banks 2 and 3 for N:. An external cartridge alone still uses `128k`. |
-| `reu`, `georam` or `no-m` | M: driver. Pick `reu` for an REU or no cartridge. Pick `georam` for GeoRAM. Only `no-m-df00` disables M:. |
-| Optional `-de00`, `-df00` or `-d700` | Match your ACIA address. Omit for no serial driver. REU allows DE00 or D700. GeoRAM allows D700 only. |
-| Optional `-zccp` | ZCCP with the Z-System environment. Omit for the FastCPM command processor. Both use ZPM3. |
-| `.d64`, `.d71` or `.d81` | 1541, 1571 or 1581 respectively. D81 has the full application toolkit. |
+| Filename part | Required? | What it means |
+| --- | --- | --- |
+| `128k` or `256k` | Yes | Internal RAM. Only choose `256k` if you have banks 2 and 3 for N:. A cartridge alone still uses `128k`. |
+| `reu`, `georam` or `no-m` | Yes | M: driver. Pick `reu` for an REU or no cartridge, `georam` for GeoRAM. Only `no-m-df00` disables M:. |
+| `-de00`, `-df00` or `-d700` | Optional | Selects the ACIA address. **CP/M boots without an ACIA** even with this suffix. Omit it for no serial driver. |
+| `-zccp` | Optional | Enhanced command shell for ZCPR 3.3 and Z-System applications. Omit for the classic CP/M shell. Both use the same ZPM3 BDOS. |
+| `.d64`, `.d71` or `.d81` | Yes | 1541, 1571 or 1581 respectively. D81 has the full application toolkit. |
 
-The example uses a 256 KiB C128 with GeoRAM on M:, internal RAM on N:, an ACIA at `$D700`, ZCCP and a 1581.
+For example, **`256k-georam-d700-zccp.d81`** means a 256 KiB C128 with GeoRAM on M:, internal RAM on N:, ACIA support at `$D700`, ZCCP and a 1581.
 
 Select the **80-column display**, mount the disk and enter `BOOT` in BASIC 7.0, or `BOOT U10` for unit 10. Use `DIR [SYS]` to list system utilities. Startup is hardware-confirmed on unit 8; other units have emulator coverage.
 
@@ -70,7 +70,9 @@ From user area 0 on the D81, preload programs into RAM:
 | `SUBMIT RAMBIG` | M:, volume of at least 1 MiB |
 | `SUBMIT RAMN128` | N:, internal banks 2/3 |
 
-The scripts copy tools using RAM-resident PIP and set RAM-first search paths. Existing unrelated files are preserved. GeoRAM retains recognized volumes across boots; an unrecognized signature initializes its directory. [Capacity, free-space requirements and overlays](docs/ram-cache.md).
+The scripts copy tools using RAM-resident PIP and set RAM-first search paths. Existing unrelated files are preserved. Back up cartridge data before first use. An unrecognized signature triggers directory initialization.
+
+**Rebooting CP/M** preserves recognized REU and GeoRAM volumes on M: and an intact N: in banks 2 and 3. Powering off loses standard REU and internal RAM contents. Battery-backed GeoRAM can retain files without power. [Capacity, free-space requirements and overlays](docs/ram-cache.md).
 
 ### Editor essentials
 
@@ -93,18 +95,25 @@ The original **CMD SwiftLink-232 defaults to `$DE00`**. Match the filename to th
 | External SwiftLink set to `$DF00` | `128k-no-m-df00.d81` | Disabled |
 | Internal ACIA at `$D700` | `128k-reu-d700.d81` or `128k-georam-d700.d81` | REU or GeoRAM |
 
-The driver expects the SwiftLink double-speed crystal. An original SwiftLink needs a hardware modification for D700. [CMD hardware instructions](https://retro-bobbel.de/zimmers/cbm/manuals/cmd/CMD-SwiftLink-232.pdf#page=4) · [D700 developer notes](https://groups.google.com/g/comp.sys.cbm/c/38bqCri1DqQ) · [Custom builds](docs/building.md#configure-an-image)
+The driver expects a SwiftLink double-speed crystal. An original SwiftLink needs a hardware modification for D700. [CMD hardware instructions](https://retro-bobbel.de/zimmers/cbm/manuals/cmd/CMD-SwiftLink-232.pdf#page=4) · [SwiftLink developer notes](docs/references/swiftlink.txt)
 
-Run **`QTERM`** for the serial terminal. In this C128 version, commands start with **Ctrl-O**, followed by:
+At the CP/M prompt, press Return after each command.
+
+```text
+INITACIA
+QTERM
+```
+
+QTERM starts at **2400 baud, 8N1**. Press **Ctrl-O**, release Ctrl, then press a key below.
 
 | Key | Action |
 | --- | --- |
+| `B` | At `Baud rate?`, type `9600 8N1` and press Return. Use the rate your modem expects. |
 | `?` | Show help |
-| `B` | Set baud/format, e.g. `9600 8N1` |
-| `Q` | Return to CP/M |
 | `,` | Hang up by briefly dropping DTR |
+| `Q` | Return to CP/M. Run `INITACIA OFF` there to drop DTR and RTS. |
 
-For CP/M programs using AUX, run `DEVICE AUXIN:=6551` and `DEVICE AUXOUT:=6551`; the BIOS defaults to **9600 baud, 8N1**. `INITACIA` enables the interface; `INITACIA OFF` drops DTR. QTERM uses its own serial driver. [Serial setup](docs/building.md#configure-an-image) · [QTERM commands](docs/QTERM.DOC).
+**RTS/CTS** has no on/off command in this QTERM. The 6551 honors CTS automatically. QTERM keeps RTS asserted during normal reception, even when its buffer fills. [Flow control, BIOS AUX and available speeds](docs/building.md#qterm-and-swiftlink)
 
 ## Build on Linux
 
@@ -137,8 +146,8 @@ Bundled RunCPM and ctools run the original CP/M toolchain; no emulator or ROM is
 
 I’m Maciej Witkowiak. I built this system on work by Commodore, Linards Ticmanis (FastCPM), Randy Winchester (R6), Simeon Cran (ZPM3) and the authors credited in the [improvements register](docs/improvements.md) and [application origins](assets/d81/ORIGINS.md).
 
-- [Historical C128 CP/M sources and releases](https://github.com/csoren/c128cpm) · [earlier local integration](https://github.com/ytmytm/c128cpm)
+- [Historical C128 CP/M sources and releases](https://github.com/csoren/c128cpm) · [my C128 CP/M fork](https://github.com/ytmytm/c128cpm)
 - [XmikeX's ZPM3 BootDisk V6.2b](https://csdb.dk/release/?id=171699) — reference system and source of selected utilities
 - [CP/M Plus command reference](https://www.cpm.z80.de/manuals/cpm3-cmd.pdf) · [FastCPM notes](docs/CPMFAST.md) · [R6 notes](docs/BIOS-R6.DOC)
-- [Turbo Pascal 3 manual](https://bitsavers.trailing-edge.com/pdf/borland/turbo_pascal/Turbo_Pascal_Version_3.0_Reference_Manual_1986.pdf) · [WordStar 3 manual](https://www.bitsavers.org/pdf/microPro/Wordstar_3.0/Wordstar_3.0_Reference_Manual_May81.pdf) · [VDE 2.66 quick reference](https://www.vektor-06c.ru/upload/iblock/1eb/vovcxalwulizp61m63kjg2ip995326z7/VDE266.QRF)
-- [QTERM manual](docs/QTERM.DOC) · [QTERM chat scripts](docs/QTCHAT.DOC) · [optional optimized-ROM project](https://github.com/ytmytm/c128-z80-rom-optimized)
+- [Turbo Pascal 3 manual](https://bitsavers.trailing-edge.com/pdf/borland/turbo_pascal/Turbo_Pascal_Version_3.0_Reference_Manual_1986.pdf) · [WordStar 3 manual](https://bitsavers.trailing-edge.com/pdf/microPro/Wordstar_3.0/Wordstar_3.0_Reference_Manual_May81.pdf) · [VDE 2.66 quick reference](docs/references/vde266.txt)
+- [Local reference archive and credits](docs/references/README.md) · [QTERM manual](docs/QTERM.DOC) · [QTERM chat scripts](docs/QTCHAT.DOC) · [optional optimized-ROM project](https://github.com/ytmytm/c128-z80-rom-optimized)

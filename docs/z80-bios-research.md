@@ -256,7 +256,7 @@ Instruction timings above are nominal Z80 T-states, excluding C128 memory/I/O
 waits, bus ownership and interrupts. They are separate from VICE system-cycle
 measurements. The primary reference is Zilog, *Z80 CPU User Manual*,
 UM008011-0816: LDI/LDIR, conditional jumps and OUTI, especially the order of B
-decrement and port addressing. [Zilog manual](https://www.zilog.com/docs/z80/um0080.pdf)
+decrement and port addressing. [Zilog manual](https://bitsavers.trailing-edge.com/components/zilog/z80/UM008004-1204_Z80_Family_CPU_User_Manual_2004.pdf)
 ([accessible transcription](https://zany80.github.io/documentation/Z80/UserManual.html)).
 
 ## Reproducing the experiments
