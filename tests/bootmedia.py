@@ -26,7 +26,7 @@ def fun65_address(profile):
 
 
 
-def boot(work, image, unit, media, commands, extra=(), monitor=None):
+def boot(work, image, unit, media, commands, extra=(), monitor=None, timeout=180):
     if media == 'd64':
         image = image.with_suffix('.d64')
     disk = work / ('boot' + image.suffix)
@@ -47,7 +47,7 @@ def boot(work, image, unit, media, commands, extra=(), monitor=None):
         data = pack(disk.read_bytes(), track)
         disk = work / 'boot.d81'
         disk.write_bytes(data)
-    (work / 'm').write_text(monitor or 'break 1234\ng\nr\nbank vdc\nbsave "screen" 0 0000 07cf\nquit\n')
+    (work / 'm').write_text(monitor or 'break 1234 if HL == $1234\ng\nr\nbank vdc\nbsave "screen" 0 0000 07cf\nquit\n')
     args = [os.getenv('X128', 'x128'), '-default', '-console', '-warp', '+sound', '-80col',
             f'-drive{unit}type', {'d64': '1541', 'd71': '1571', 'd81': '1581'}[media],
             f'-drive{unit}truedrive', f'-{unit}', disk, '-moncommands', 'm',
@@ -60,7 +60,7 @@ def boot(work, image, unit, media, commands, extra=(), monitor=None):
     if unit != 8 and '-keybuf' not in extra:
         args += ['-keybuf', f'boot u{unit}\n']
     with (work / 'vice.log').open('w') as log:
-        subprocess.run(args, cwd=work, stdout=log, stderr=log, timeout=180, check=True)
+        subprocess.run(args, cwd=work, stdout=log, stderr=log, timeout=timeout, check=True)
     if '.C:1234  76' not in (work / 'monitor').read_text():
         raise RuntimeError('CCP failed to execute DONE.COM')
 
@@ -77,7 +77,7 @@ if __name__ == '__main__':
         zccp = args.image.stem.endswith('-zccp')
         monitor = None
         if zccp:
-            monitor = 'break 1234\ng\nr\nbank cpu\nbsave "zenv" 0 d000 fbff\nquit\n'
+            monitor = 'break 1234 if HL == $1234\ng\nr\nbank cpu\nbsave "zenv" 0 d000 fbff\nquit\n'
         boot(work, args.image, args.unit, args.media, commands, monitor=monitor)
         if zccp:
             memory = (work / 'zenv').read_bytes()

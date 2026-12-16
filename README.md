@@ -41,7 +41,7 @@ Choose `.d64` for a 1541, `.d71` for a 1571, or `.d81` for a 1581. Write the ima
 | Either profile with SwiftLink at DE00 or D700 | Add `-de00` or `-d700` |
 | Any of these with ZCCP/Z-System | Add `-zccp` after any address suffix |
 
-For example: `standard.d81` or `expanded-d700-zccp.d71`.
+For example, choose `standard.d81` or `expanded-d700-zccp.d71`. **Use standard on a 128 KiB machine.** Expanded assumes banks 2 and 3 are present and can hang without them.
 
 **M:** uses either **REU or GeoRAM**. The default family supports REU; for GeoRAM build with `make image GEORAM=y` (image names include `-geo`). **Expanded** additionally provides **N:** using internal banks 2/3 on a **256 KiB C128**. This does not exclude REU/GeoRAM: **M: and N: can be used together**. Add `BANK23=y` to a GeoRAM build for both disks. An external REU/GeoRAM alone does not require expanded. [Build options and compatible ACIA addresses](docs/building.md#configure-an-image).
 
@@ -52,7 +52,9 @@ The BIOS swaps the boot unit with #8; it does not shift the other devices or ski
 | Boot command | A: | B: | C: | D: |
 | --- | --- | --- | --- | --- |
 | `BOOT` (unit 8) | #8 | #9 | #10 | #11 |
+| `BOOT U9` | #9 | #8 | #10 | #11 |
 | `BOOT U10` | #10 | #9 | #8 | #11 |
+| `BOOT U11` | #11 | #9 | #10 | #8 |
 
 For example, without a device #9, B: still refers to #9.
 
@@ -131,7 +133,7 @@ Bundled RunCPM and ctools run the original CP/M toolchain; no emulator or ROM is
 - [Release notes](https://github.com/ytmytm/c128-cpm-optimized/releases) and [improvements with attribution](docs/improvements.md)
 - [Before/after assembly, instruction cycles and rationale](docs/bios-optimization-changes.md)
 - [Measurements and optimization acceptance](docs/bios-optimization-integration.md) · [buffer tuning and disk formats](docs/performance.md)
-- [Hardware startup fixes](docs/cpu-startup.md) · [application coverage](docs/application-testing.md) · [remaining work](TODO.md)
+- [Hardware startup fixes](docs/cpu-startup.md) · [release tests](docs/release-testing.md) · [application coverage](docs/application-testing.md) · [remaining work](TODO.md)
 
 ## Sources and manuals
 

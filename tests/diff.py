@@ -1,4 +1,5 @@
 """Verify ZCPR-3.3 DIFF compares real files with our CP/M Plus ZCCP build."""
+import os
 from pathlib import Path
 import re
 import shutil
@@ -10,7 +11,7 @@ from d81 import pack
 
 image = Path(sys.argv[1]).resolve()
 assert image.stem.endswith('-zccp'), 'DIFF requires ZCCP=y'
-work = root/'build'/('diff-'+image.stem)
+work = Path(os.getenv('RELEASE_TMP', root / 'build'))/('diff-'+image.stem)
 work.mkdir(exist_ok=True)
 staged = work/image.name
 shutil.copyfile(image, staged)

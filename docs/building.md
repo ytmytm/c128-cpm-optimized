@@ -173,7 +173,7 @@ On an empty disk the Commodore layout offers 790 KiB. GP formats 6.5% sooner in 
 
 GitHub Actions only builds the 36-image family and uploads disk images with SHA-256 checksums. It does not install emulators, use private ROMs or run tests.
 
-Local verification remains available through `make help`, including `make test`, `make test-boot`, `make test-reu`, `make test-georam` and `make test-ramcache`. Emulator tests operate on temporary media and require the appropriate C128 and drive ROMs. [Application workloads](application-testing.md), [startup and hardware reports](cpu-startup.md) and [optimization acceptance results](bios-optimization-integration.md) describe their scope.
+Run `make test-release` for the [paired-ROM release checks and reports](release-testing.md). Local verification remains available through `make help`, including `make test`, `make test-boot`, `make test-reu`, `make test-georam` and `make test-ramcache`. Emulator tests operate on temporary media and require the appropriate C128 and drive ROMs. [Application workloads](application-testing.md), [startup and hardware reports](cpu-startup.md) and [optimization acceptance results](bios-optimization-integration.md) describe their scope.
 
 ## Publishing releases
 

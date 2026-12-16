@@ -1,5 +1,6 @@
 """Exercise the curated D81 utilities on disposable media with synthetic files."""
 import binascii
+import os
 from pathlib import Path
 import re
 import shutil
@@ -12,11 +13,13 @@ from media_contents import contents
 from d81 import pack
 
 image = Path(sys.argv[1]).resolve()
-work = root/'build'/('toolkit-'+image.stem)
+work = Path(os.getenv('RELEASE_TMP', root / 'build'))/('toolkit-'+image.stem)
 work.mkdir(exist_ok=True)
 staged = work/image.name
 shutil.copyfile(image, staged)
 ctools = root/'build/ctools/ctools'
+# The plain D71 can have just one free block. Make space on the staging copy.
+subprocess.run([ctools, staged, 'e', 'help.hlp'], check=True)
 source = b'ZULU\r\nALPHA\r\nBETA\r\n'
 (work/'INPUT.TXT').write_bytes(source+b'\x1a')
 payload = bytes(range(256))*2

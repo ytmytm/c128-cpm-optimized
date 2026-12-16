@@ -1,4 +1,5 @@
 """Run cache SUBMIT files, verify RAM bytes, priority/fallback and persistence."""
+import os
 from pathlib import Path
 import re
 import shutil
@@ -19,7 +20,7 @@ drive = 'N' if mode == 'n128' else 'M'
 if drive == 'M':
     assert 'df00' not in image.stem.split('-'), 'ACIA at DF00 disables M:'
     assert geo == ('geo' in image.stem.split('-')), 'Select GEORAM=y for GeoRAM tests and n for REU tests'
-work = root/'build'/('ramcache-'+mode+'-'+image.stem)
+work = Path(os.getenv('RELEASE_TMP', root / 'build'))/('ramcache-'+mode+'-'+image.stem)
 work.mkdir(exist_ok=True)
 staged = work/image.name
 shutil.copyfile(image,staged)

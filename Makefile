@@ -82,6 +82,7 @@ help:
 	@echo 'make [family] Build 36 disks: standard/expanded, no ACIA/DE00/D700, FastCPM CCP/ZCCP'
 	@echo 'make all      Build both hardware profiles with the selected configuration flags'
 	@echo 'make test-family  Boot all 36 family disks and verify the installed ZCCP environment'
+	@echo 'make test-release  Paired ROM release suite, RELEASE_JOBS=4 RELEASE_GROUP=all'
 	@echo 'OPT_CONST/OPT_AUXIST/OPT_GEORAM/OPT_BANK23=y|n (all default y)'
 	@echo 'OPT_MOVE_LDI/OPT_ADM31/OPT_PRINTER=y|n (all default y; common LDI omitted for TPA60)'
 	@echo 'make image BANK23=y|n GEORAM=y|n ZCCP=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, n, de00)'
@@ -105,7 +106,7 @@ help:
 	@echo 'TRACE_WORKLOAD=file|seq|seq-a|ramcopy  Use BANK23=y for the historical N:/M: trace'
 	@echo 'make test-1581 D81=path  Exercise a disposable CP/M D81 on unit 9'
 	@echo 'make test-formats D81=path  Format and benchmark both 1581 layouts on scratch disks'
-	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8, 9 and 10'
+	@echo 'make test-boot Check D64/D71/D81 startup on IEC units 8 through 11'
 	@echo 'make test-startup-kernal64 KERNAL64_LIB=path  Check startup in Kernal64 with the private ROM and Servant'
 	@echo 'make test-startup-z64k Z64K_JAR=path  Check startup in Z64K with the private ROM and Servant'
 	@echo 'make test-servant Test both private ROM halves with Servant 4.85, menu/BASIC boot on 8/10'
@@ -173,7 +174,7 @@ test-formats: build/standard.d71
 
 .PHONY: test-boot test-georam benchmark-ram
 test-boot: image
-	@set -e; for format in d64 d71 d81; do for unit in 8 9 10; do python3 -B tests/bootmedia.py $(selected) $$unit $$format; done; done
+	@set -e; for format in d64 d71 d81; do for unit in 8 9 10 11; do python3 -B tests/bootmedia.py $(selected) $$unit $$format; done; done
 geo_disk := $(patsubst %-geo,%,$(patsubst %-zccp,%,$(basename $(selected))))-geo$(zsuffix).d71
 test-georam: $(geo_disk)
 	@set -e; for kib in 512 1024 2048 4096; do python3 -B tests/georam.py $< $$kib; done
@@ -302,3 +303,12 @@ test-build-branches: build/RunCPM
 DEMO_IMAGE ?= build/standard-d700.d81
 demo-gif: $(DEMO_IMAGE)
 	python3 -B tools/demo_gif.py $(DEMO_IMAGE)
+
+.PHONY: test-release
+RELEASE_JOBS ?= 4
+RELEASE_GROUP ?= all
+release_extra = $(if $(filter all bbs irq,$(RELEASE_GROUP)),build/standard-df00.d71 build/standard-df00.d81) \
+	$(if $(filter all zbbs,$(RELEASE_GROUP)),build/expanded-df00-zccp.d81) \
+	$(if $(filter all ram geometry,$(RELEASE_GROUP)),build/standard-geo.d71)
+test-release: family $(release_extra)
+	python3 -B tests/release.py --jobs $(RELEASE_JOBS) --group $(RELEASE_GROUP) --rom-project "$(ROM_PROJECT)" $(family_disks)
