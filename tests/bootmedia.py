@@ -78,7 +78,8 @@ if __name__ == '__main__':
         monitor = None
         if zccp:
             monitor = 'break 1234 if HL == $1234\ng\nr\nbank cpu\nbsave "zenv" 0 d000 fbff\nquit\n'
-        boot(work, args.image, args.unit, args.media, commands, monitor=monitor)
+        extra = ['-georam', '-georamsize', '512'] if 'geo' in args.image.stem.split('-') else []
+        boot(work, args.image, args.unit, args.media, commands, extra, monitor, timeout=300)
         if zccp:
             memory = (work / 'zenv').read_bytes()
             env = memory.index(b'Z3ENV') - 3

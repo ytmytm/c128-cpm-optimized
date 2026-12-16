@@ -307,9 +307,9 @@ lx2:
 	db	esc,'=',32+2,32+28,'ZPM3 CP/M+ Compatible OS'
 	db	esc,'=',32+3,32+33,'by Simeon Cran'
 	if	bank23
-	db	esc,'=',32+5,32+27,'C128 Fast BIOS / 256K (N:)'
+	db	esc,'=',32+5,32+22,'C128 Fast BIOS v20261203 / 256K (N:)'
 	else
-	db	esc,'=',32+5,32+30,'C128 Fast BIOS / 128K'
+	db	esc,'=',32+5,32+25,'C128 Fast BIOS v20261203 / 128K'
 	endif
 	db	cr,lf,lf,0
 ;;*********************************************************

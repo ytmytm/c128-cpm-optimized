@@ -220,7 +220,9 @@ SwiftLink brings the serial world to the C128.
             mon = Monitor(process, port)
             mon.symbols = symbols
             mon.go()
+            mon.wait('COM, SUB')
             mon.wait('A>')
+            time.sleep(.65)
 
             def capture(name):
                 path = work/(name+'.png')

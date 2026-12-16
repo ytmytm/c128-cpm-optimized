@@ -4,7 +4,7 @@
 
 Eight actual VICE VDC captures, three seconds each, looping:
 
-1. D81 startup with a 512 KiB REU.
+1. D81 startup showing `C128 Fast BIOS v20261203 / 128K` with a 512 KiB REU.
 2. `DIR` showing the application toolkit.
 3. `SUBMIT RAM512` loading tools into M: and setting the search path.
 4. `DISKINFO M:` reporting the REU disk.
@@ -37,7 +37,7 @@ This slideshow demonstrates the system; its three-second holds are not benchmark
 
 ## Capture verification
 
-Recorded with VICE x128 3.8 SVN r44935, PAL C128, 16 KiB VDC, a true-drive 1581 on unit 8, 512 KiB REU and SwiftLink-compatible ACIA at D700. The complete sequence also passed with the companion optimized ROM; that separate GIF remains in the local build directory.
+Recorded with VICE x128 3.8 SVN r44935, PAL C128, 16 KiB VDC, a true-drive 1581 on unit 8, 512 KiB REU and SwiftLink-compatible ACIA at D700. The complete sequence also passed with the companion optimized ROM.
 
 | ROM | SHA-256 |
 | --- | --- |

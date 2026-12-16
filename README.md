@@ -1,49 +1,49 @@
 # CP/M Plus for the Commodore 128
 
-A faster, ready-to-boot CP/M system for the **Commodore 128**, supplied as **D64, D71 and D81** disk images. It combines FastCPM's fast 80-column console, Winchester R6 disk support and ZPM3 BDOS with additional performance and reliability fixes. It runs with the **original C128 ROM**.
+I built this version of **CP/M Plus for the Commodore 128** around FastCPM's 80-column console, Winchester R6 disk support and Simeon Cran's ZPM3 BDOS. It runs on the original C128 ROM. My BIOS changes speed up console output, memory copies and RAM-disk transfers, and tune the floppy cache for repeated reads.
 
-Compared with Commodore's CP/M and the older FastCPM/R6/ZPM releases, this integration adds:
+- **Boot from any IEC drive 8–11.** The boot disk becomes A:.
+- The **M:** driver automatically detects the size of an REU (128 KiB–16 MiB) or GeoRAM (512 KiB–4 MiB). Choose the matching driver in the filename.
+- **N:** uses internal banks 2 and 3 on a 256 KiB C128. You can use M: and N: together.
+- For **serial I/O**, use an internal SwiftLink-compatible ACIA at `$D700` or an external SwiftLink-232 at `$DE00` or `$DF00`. Serial images include QTERM.
+- On a **1581**, use FORMAT for Commodore disks or FORMAT81 for Gene Pizzetta’s layout. The BIOS also supports PCW 720K disks.
 
-- Faster console handling, memory copies and RAM-disk transfers, with tuned disk buffers.
-- Booting from IEC units **8–11**, with the selected boot disk always becoming A:.
-- **REU or battery-backed GeoRAM on M:** and optional **internal banks 2/3 on N:**.
-- Optional **SwiftLink-compatible ACIA at DE00, DF00 or D700**, with corrected QTERM.
-- Both **Commodore and Gene Pizzetta 1581 formats**, PCW 720K support and disk/interrupt/banking fixes.
-- Optional **ZCCP/Z-System**, plus a D81 toolkit and scripts to run frequently used programs from RAM.
+For faster 80-column output and scrolling, I also offer an optional [optimized C128 ROM](https://github.com/ytmytm/c128-z80-rom-optimized).
 
 [Release notes](https://github.com/ytmytm/c128-cpm-optimized/releases) · [Every improvement, its source and verification](docs/improvements.md) · [VDC demo slideshow](docs/demo.md)
 
 ## Measured speedups
 
-Times are seconds, including program loading and I/O. Speedups compare against official Commodore CP/M 3.0 (28 May 1987, 622-5002336) with the original ROM. **Ours** uses the default standard build and original ROM; **ours + ROM** adds the optional optimized ROM.
+I compared the 128 KiB REU build with Commodore CP/M 3.0 (28 May 1987, disk 622-5002336) on an emulated 128 KiB C128 with no cartridge attached. The first speedup uses the original ROM. The second includes the ROM upgrade. Both use the same stock baseline.
 
-| Workload | Speedup: ours | Speedup: ours + ROM | Stock (s) | Ours (s) | Ours + ROM (s) |
+| Workload | CP/M speedup | With [optimized ROM](https://github.com/ytmytm/c128-z80-rom-optimized) | Stock (s) | Optimized CP/M (s) | CP/M + [optimized ROM](https://github.com/ytmytm/c128-z80-rom-optimized) (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | BASIC-80 file I/O | **1.24×** | **1.24×** | 25.41 | 20.56 | 20.56 |
 | Turbo Pascal compile/run | **1.28×** | **1.29×** | 23.51 | 18.29 | 18.25 |
 | WordStar edit/save | **1.25×** | **1.26×** | 46.06 | 36.92 | 36.62 |
 | TYPE text/scrolling | **1.79×** | **1.86×** | 44.98 | 25.19 | 24.22 |
 
-Measured in emulated PAL time on VICE x128 3.8 r44935, 80 columns, 16 KiB VDC and matched true-drive 1581s. These are workload-specific emulator results. [Method, cycles, ZPM comparison and paired-ROM results](docs/bios-optimization-integration.md). The optional [optimized C128 ROM](https://github.com/ytmytm/c128-z80-rom-optimized) provides a separate improvement, particularly for screen output.
+Times include loading and I/O in emulated PAL seconds on VICE x128 3.8 r44935, with 80 columns, 16 KiB VDC and matched true-drive 1581s. [Method, cycles, ZPM comparison and paired-ROM results](docs/bios-optimization-integration.md)
 
 ![C128 CP/M: D81 boot, REU preload, Pascal, WordStar and SwiftLink](docs/images/c128-cpm-demo.gif)
 
 ## Install and boot
 
-Use release images or download `c128-cpm-disk-images` from a successful GitHub Actions build.
+Download a [release image](https://github.com/ytmytm/c128-cpm-optimized/releases/latest) and mount it in a drive emulator or write it to a floppy.
 
-Choose `.d64` for a 1541, `.d71` for a 1571, or `.d81` for a 1581. Write the image to a matching floppy or mount it in a drive emulator.
+**For a stock C128 with a 1581, start with `128k-reu.d81`.** It works without a RAM cartridge. For a 1541 or 1571, change the extension to `.d64` or `.d71`.
 
-| Machine | Image name, before the extension |
+Read the filename from left to right, for example **`256k-georam-d700-zccp.d81`**.
+
+| Part | Choose for your machine |
 | --- | --- |
-| Stock 128 KiB C128, optional REU/GeoRAM M: | `standard` |
-| 256 KiB C128, internal banks 2/3 as N:, optional REU/GeoRAM M: | `expanded` |
-| Either profile with SwiftLink at DE00 or D700 | Add `-de00` or `-d700` |
-| Any of these with ZCCP/Z-System | Add `-zccp` after any address suffix |
+| `128k` or `256k` | Internal RAM. Use `256k` only with physical banks 2 and 3 for N:. An external cartridge alone still uses `128k`. |
+| `reu`, `georam` or `no-m` | M: driver. Pick `reu` for an REU or no cartridge. Pick `georam` for GeoRAM. Only `no-m-df00` disables M:. |
+| Optional `-de00`, `-df00` or `-d700` | Match your ACIA address. Omit for no serial driver. REU allows DE00 or D700. GeoRAM allows D700 only. |
+| Optional `-zccp` | ZCCP with the Z-System environment. Omit for the FastCPM command processor. Both use ZPM3. |
+| `.d64`, `.d71` or `.d81` | 1541, 1571 or 1581 respectively. D81 has the full application toolkit. |
 
-For example, choose `standard.d81` or `expanded-d700-zccp.d71`. **Use standard on a 128 KiB machine.** Expanded assumes banks 2 and 3 are present and can hang without them.
-
-**M:** uses either **REU or GeoRAM**. The default family supports REU; for GeoRAM build with `make image GEORAM=y` (image names include `-geo`). **Expanded** additionally provides **N:** using internal banks 2/3 on a **256 KiB C128**. This does not exclude REU/GeoRAM: **M: and N: can be used together**. Add `BANK23=y` to a GeoRAM build for both disks. An external REU/GeoRAM alone does not require expanded. [Build options and compatible ACIA addresses](docs/building.md#configure-an-image).
+The example uses a 256 KiB C128 with GeoRAM on M:, internal RAM on N:, an ACIA at `$D700`, ZCCP and a 1581.
 
 Select the **80-column display**, mount the disk and enter `BOOT` in BASIC 7.0, or `BOOT U10` for unit 10. Use `DIR [SYS]` to list system utilities. Startup is hardware-confirmed on unit 8; other units have emulator coverage.
 
@@ -85,17 +85,15 @@ Turbo Pascal's **Ctrl-K D only returns to the menu**; use **S** to save. VDE's C
 
 ### ACIA / SwiftLink essentials
 
-The original **CMD SwiftLink-232 defaults to $DE00**; $DF00 is its alternative hardware setting. Match the image to the address actually decoded by your interface:
+The original **CMD SwiftLink-232 defaults to `$DE00`**. Match the filename to the address decoded by the hardware. The BIOS, QTERM and INITACIA all use that address.
 
-| ACIA address | Build command | Example output |
+| Hardware | Example release image | M: |
 | --- | --- | --- |
-| **$DE00** (original SwiftLink default) | `make image ACIA=y ACIA_ADDR=de00` | `build/standard-de00.d81` |
-| **$DF00** (relocated interface) | `make image ACIA=y ACIA_ADDR=df00` | `build/standard-df00.d81` |
-| **$D700** (C128-specific relocation/internal interface) | `make image ACIA=y ACIA_ADDR=d700` | `build/standard-d700.d81` |
+| External SwiftLink at `$DE00` | `128k-reu-de00.d81` | Optional REU |
+| External SwiftLink set to `$DF00` | `128k-no-m-df00.d81` | Disabled |
+| Internal ACIA at `$D700` | `128k-reu-d700.d81` or `128k-georam-d700.d81` | REU or GeoRAM |
 
-Add `BANK23=y` for expanded hardware or `ZCCP=y` for Z-System. Each command produces all three disk formats; both `-de00` and `-d700` variants are in the default family. `make image ACIA=y` selects DE00; plain `standard`/`expanded` images have **ACIA disabled**.
-
-The build configures the BIOS, QTERM and INITACIA together; it does **not** change the hardware address. D700 requires an interface already decoding D700 (a hardware modification on an original SwiftLink). The driver expects the SwiftLink double-speed crystal. With REU use DE00 or D700; with GeoRAM use D700. DF00 disables REU M:. [CMD hardware instructions](https://retro-bobbel.de/zimmers/cbm/manuals/cmd/CMD-SwiftLink-232.pdf#page=4) · [D700 developer notes](https://groups.google.com/g/comp.sys.cbm/c/38bqCri1DqQ).
+The driver expects the SwiftLink double-speed crystal. An original SwiftLink needs a hardware modification for D700. [CMD hardware instructions](https://retro-bobbel.de/zimmers/cbm/manuals/cmd/CMD-SwiftLink-232.pdf#page=4) · [D700 developer notes](https://groups.google.com/g/comp.sys.cbm/c/38bqCri1DqQ) · [Custom builds](docs/building.md#configure-an-image)
 
 Run **`QTERM`** for the serial terminal. In this C128 version, commands start with **Ctrl-O**, followed by:
 
@@ -115,10 +113,10 @@ Install GNU Make ≥4.3, C/C++ compilers, ncurses headers, ACME, GNU binutils, G
 ```sh
 sudo apt-get install build-essential libncurses-dev acme binutils git python3
 make help
-make -j2             # default family: 36 boot disks in build/
+make -j2             # default family: 72 boot disks in build/release/
 ```
 
-`make family` builds the same set: standard/expanded, no ACIA/DE00/D700, ordinary CCP/ZCCP, each as D64/D71/D81. DF00 remains a custom build.
+`make family` produces the same files and `SHA256SUMS`. For custom builds, `make image` keeps the internal `standard` (128 KiB) and `expanded` (256 KiB) names in `build/`.
 
 For a custom image, for example:
 
@@ -137,7 +135,7 @@ Bundled RunCPM and ctools run the original CP/M toolchain; no emulator or ROM is
 
 ## Sources and manuals
 
-Built on work by Commodore, Linards Ticmanis (FastCPM), Randy Winchester (R6), Simeon Cran (ZPM3), Maciej Witkowiak and the authors credited in the [improvements register](docs/improvements.md) and [application origins](assets/d81/ORIGINS.md).
+I’m Maciej Witkowiak. I built this system on work by Commodore, Linards Ticmanis (FastCPM), Randy Winchester (R6), Simeon Cran (ZPM3) and the authors credited in the [improvements register](docs/improvements.md) and [application origins](assets/d81/ORIGINS.md).
 
 - [Historical C128 CP/M sources and releases](https://github.com/csoren/c128cpm) · [earlier local integration](https://github.com/ytmytm/c128cpm)
 - [XmikeX's ZPM3 BootDisk V6.2b](https://csdb.dk/release/?id=171699) — reference system and source of selected utilities

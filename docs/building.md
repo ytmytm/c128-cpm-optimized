@@ -14,8 +14,8 @@ The disk build runs offline with the source tree and its bundled tools. No C128 
 
 ```sh
 make help
-make -j2                      # default family: 36 boot disks in build/
-make -j2 family               # same twelve-variant family, 36 boot disks
+make -j2                      # default family: 72 boot disks in build/release/
+make -j2 family               # same 24 variants, 72 boot disks
 make -j2 all                  # both profiles with selected configuration flags
 make image                    # standard profile, all three disk formats
 x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
@@ -23,18 +23,27 @@ x128 -default -80col -drive8type 1571 -drive8truedrive -8 build/standard.d71
 
 Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LINK, GENCPM and ADDBIOS toolchain via `bios/CZ.SUB`. The build installs the resulting `CPM+.SYS` into the FastCPM template and generates the other two media. The standalone system file and build log are in each profile's build directory.
 
-`make family` builds the complete release family below. Each name has `.d64`, `.d71` and `.d81` versions in `build/` (36 disks total):
+## Release filenames
 
-| Hardware | FastCPM CCP + ZPM3 | ZCCP/Z-System + ZPM3 |
-| --- | --- | --- |
-| Stock C128, REU M: | `standard` | `standard-zccp` |
-| Stock C128, REU M:, SwiftLink at DE00 | `standard-de00` | `standard-de00-zccp` |
-| Stock C128, REU M:, SwiftLink at D700 | `standard-d700` | `standard-d700-zccp` |
-| 256 KiB C128, REU M:, internal N: | `expanded` | `expanded-zccp` |
-| 256 KiB C128, REU M:, internal N:, SwiftLink at DE00 | `expanded-de00` | `expanded-de00-zccp` |
-| 256 KiB C128, REU M:, internal N:, SwiftLink at D700 | `expanded-d700` | `expanded-d700-zccp` |
+`make family` writes 72 disk images and `SHA256SUMS` to `build/release/`. The release directory is reserved for these outputs. The build combines two internal RAM sizes, six compatible cartridge and serial configurations, two command processors and three disk formats. Each name follows `<ram>-<driver>[-<acia>][-zccp].<format>`.
 
-The family target selects these fixed variants, with the default 58K layout and REU driver. Use `make image` for other configurations. Every ZCCP disk includes the ZCPR 3.3-compatible command processor, environment installer, startup alias, LOADSEG and the C128 terminal definition; D81 also supplies DIFF and SETPTH10. `make test-family` boots all 36 disks and checks the installed terminal record and Z-System CPU-speed field on the ZCCP variants. Plain `make` builds this family. Use `make all` to build both profiles with selected configuration flags, or `make image` for the selected hardware profile.
+1. Choose `128k` for a normal C128, including one fitted with an external RAM cartridge. Choose `256k` to use internal banks 2 and 3 for N:.
+2. Choose a row below for M: and serial I/O. Use `reu` if you have no cartridge. The REU and GeoRAM drivers detect the size of their respective hardware.
+3. Add `-zccp` for ZCCP/Z-System. Omit it for the FastCPM CCP. Both use ZPM3 and the 58 KiB TPA layout.
+4. Choose `.d64` for a 1541, `.d71` for a 1571 or `.d81` for a 1581.
+
+| M: driver | ACIA | 128 KiB, FastCPM CCP, 1581 | 256 KiB, ZCCP, 1571 |
+| --- | --- | --- | --- |
+| REU or absent | Off | `128k-reu.d81` | `256k-reu-zccp.d71` |
+| REU or absent | DE00 | `128k-reu-de00.d81` | `256k-reu-de00-zccp.d71` |
+| REU or absent | D700 | `128k-reu-d700.d81` | `256k-reu-d700-zccp.d71` |
+| GeoRAM | Off | `128k-georam.d81` | `256k-georam-zccp.d71` |
+| GeoRAM | D700 | `128k-georam-d700.d81` | `256k-georam-d700-zccp.d71` |
+| Disabled | DF00 | `128k-no-m-df00.d81` | `256k-no-m-df00-zccp.d71` |
+
+The assembler and custom targets retain the working names `standard` and `expanded` under `build/`. For example, `build/expanded-d700-geo-zccp.d81` and `build/release/256k-georam-d700-zccp.d81` are byte-identical after a family build. Custom builds can overwrite working files. Rebuild the family to refresh the packaged copies.
+
+Every ZCCP disk includes the ZCPR 3.3-compatible command processor, environment installer, startup alias, LOADSEG and the C128 terminal definition; D81 also supplies DIFF and SETPTH10. `make test-family` boots all 72 disks and checks the installed terminal record and Z-System CPU-speed field on the ZCCP variants. Plain `make` builds this family. Use `make all` to build both profiles with selected configuration flags, or `make image` for the selected hardware profile.
 
 ## Configure an image
 
@@ -44,7 +53,7 @@ Pass options on the Make command line as `NAME=y` or `NAME=n`. Use **lowercase**
 
 | Command | Output | How options apply |
 | --- | --- | --- |
-| `make` or `make family` | Fixed 36-image release family | Standard/expanded, no ACIA/DE00/D700, both CCPs; 58K, REU. Use `OPT_*` to select runtime paths. |
+| `make` or `make family` | Fixed 72-image release family | Both RAM sizes, all six driver/ACIA combinations and both CCPs at 58K. Use `OPT_*` to select runtime paths. |
 | `make image` | One profile, as D64/D71/D81 | All configuration options below; `BANK23` chooses standard or expanded. |
 | `make all` | Both profiles, six images | Shared configuration options; builds standard **and** expanded regardless of `BANK23`. |
 | `make standard` | Standard profile, three images | Shared configuration options; always standard. |
@@ -171,10 +180,10 @@ On an empty disk the Commodore layout offers 790 KiB. GP formats 6.5% sooner in 
 
 ## Verification
 
-GitHub Actions only builds the 36-image family and uploads disk images with SHA-256 checksums. It does not install emulators, use private ROMs or run tests.
+GitHub Actions only builds the 72-image family and uploads disk images with SHA-256 checksums. It does not install emulators, use private ROMs or run tests.
 
 Run `make test-release` for the [paired-ROM release checks and reports](release-testing.md). Local verification remains available through `make help`, including `make test`, `make test-boot`, `make test-reu`, `make test-georam` and `make test-ramcache`. Emulator tests operate on temporary media and require the appropriate C128 and drive ROMs. [Application workloads](application-testing.md), [startup and hardware reports](cpu-startup.md) and [optimization acceptance results](bios-optimization-integration.md) describe their scope.
 
 ## Publishing releases
 
-Release tags use the build date: `vYYYYMMDD`, for example `v20261203`. Wait for the GitHub Actions image build to succeed, then attach its 36 disk images and SHA256SUMS to the GitHub Release. Release notes belong in the GitHub Release description; a temporary local RELEASE-NOTES.md is ignored by Git and removed after publication.
+Use a date tag such as `v20261203`. Before building, set the same date in both startup strings in `bios/CXIO.ASM` and refresh the [VDC demo](demo.md). Wait for the GitHub Actions image build to succeed, then attach its 72 disk images and SHA256SUMS to the GitHub Release. Release notes belong in the GitHub Release description; a temporary local RELEASE-NOTES.md is ignored by Git and removed after publication.

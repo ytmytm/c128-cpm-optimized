@@ -70,18 +70,19 @@ image: $(selected) $(selected:.d71=.d64) $(selected:.d71=.d81)
 all: standard expanded
 standard: $(standard_disk) $(standard_disk:.d71=.d64) $(standard_disk:.d71=.d81)
 expanded: $(expanded_disk) $(expanded_disk:.d71=.d64) $(expanded_disk:.d71=.d81)
-family_disks := $(addprefix build/,$(addsuffix .d71,standard expanded standard-de00 expanded-de00 standard-d700 expanded-d700 \
-	standard-zccp expanded-zccp standard-de00-zccp expanded-de00-zccp standard-d700-zccp expanded-d700-zccp))
+family_profiles := $(foreach profile,standard expanded,$(addprefix $(profile),-de00 -d700 -geo -d700-geo -df00) $(profile))
+family_disks := $(addprefix build/,$(addsuffix .d71,$(family_profiles) $(addsuffix -zccp,$(family_profiles))))
 .PHONY: family test-family
 family: $(family_disks) $(family_disks:.d71=.d64) $(family_disks:.d71=.d81)
+	python3 -B tools/family.py $(family_disks)
 test-family: family
 	@set -e; for disk in $(family_disks); do \
 		for media in d64 d71 d81; do python3 -B tests/bootmedia.py $$disk 8 $$media; done; \
 	done
 help:
-	@echo 'make [family] Build 36 disks: standard/expanded, no ACIA/DE00/D700, FastCPM CCP/ZCCP'
+	@echo 'make [family] Build 72 disks in build/release: 128k/256k, REU/GeoRAM/no M:, CCP/ZCCP'
 	@echo 'make all      Build both hardware profiles with the selected configuration flags'
-	@echo 'make test-family  Boot all 36 family disks and verify the installed ZCCP environment'
+	@echo 'make test-family  Boot all 72 family disks and verify the installed ZCCP environment'
 	@echo 'make test-release  Paired ROM release suite, RELEASE_JOBS=4 RELEASE_GROUP=all'
 	@echo 'OPT_CONST/OPT_AUXIST/OPT_GEORAM/OPT_BANK23=y|n (all default y)'
 	@echo 'OPT_MOVE_LDI/OPT_ADM31/OPT_PRINTER=y|n (all default y; common LDI omitted for TPA60)'
@@ -307,8 +308,5 @@ demo-gif: $(DEMO_IMAGE)
 .PHONY: test-release
 RELEASE_JOBS ?= 4
 RELEASE_GROUP ?= all
-release_extra = $(if $(filter all bbs irq,$(RELEASE_GROUP)),build/standard-df00.d71 build/standard-df00.d81) \
-	$(if $(filter all zbbs,$(RELEASE_GROUP)),build/expanded-df00-zccp.d81) \
-	$(if $(filter all ram geometry,$(RELEASE_GROUP)),build/standard-geo.d71)
-test-release: family $(release_extra)
+test-release: family
 	python3 -B tests/release.py --jobs $(RELEASE_JOBS) --group $(RELEASE_GROUP) --rom-project "$(ROM_PROJECT)" $(family_disks)

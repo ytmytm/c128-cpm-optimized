@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from desktop import MENUS
+from family import names
 
 if not __debug__:
     raise SystemExit('Python assertions must be enabled for release checks')
@@ -54,23 +55,17 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-images = [p.with_suffix('.' + ext) for p in args.images for ext in ('d64', 'd71', 'd81')]
-assert len(set(images)) == 36
+images = names(args.images)
+for name, path in images.items():
+    if (build / 'release' / name).read_bytes() != path.read_bytes():
+        raise ValueError(f'Packaged image differs from test input: {name}')
 report = {
     'emulator': subprocess.check_output([os.getenv('VICE_X128', 'x128'), '-version'], text=True).strip(),
     'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
     'roms': {key: digest(p) for key, p in roms.items()},
-    'images': {p.name: digest(p) for p in images},
+    'images': {name: digest(p) for name, p in images.items()},
     'cases': [],
 }
-extra = []
-if args.group in ('all', 'ram', 'geometry'):
-    extra += [build / 'standard-geo.d71']
-if args.group in ('all', 'bbs', 'irq'):
-    extra += [build / 'standard-df00.d71', build / 'standard-df00.d81']
-if args.group in ('all', 'zbbs'):
-    extra += [build / 'expanded-df00-zccp.d81']
-report['custom'] = {p.name: digest(p) for p in extra}
 assert len(set(report['roms'].values())) == 2, 'The two ROMs must differ'
 cases = []
 
@@ -83,9 +78,9 @@ def add(group, name, script, *params):
             )
 
 
-for p in images:
+for name, p in images.items():
     for unit in range(8, 12):
-        add('boot', f'{p.name}-{unit}', 'bootmedia', p.with_suffix('.d71'), unit, p.suffix[1:])
+        add('boot', f'{name}-{unit}', 'bootmedia', p.with_suffix('.d71'), unit, p.suffix[1:])
 
 for mode, profile in [('reu', 'standard'), ('geo', 'standard-geo'), ('n', 'expanded')]:
     add('ram', mode, 'ramfiles', build / (profile + '.d71'), mode)
@@ -178,7 +173,7 @@ def save():
             f'| [{r["group"]} / {r["name"]}]({r["log"]}) | {r["rom"]} | {status} | {r["seconds"]} |'
         )
     lines += ['', '## SHA-256', '', '```']
-    for key in ('roms', 'images', 'custom'):
+    for key in ('roms', 'images'):
         lines.extend(f'{value}  {name}' for name, value in report[key].items())
     (out / 'results.md').write_text('\n'.join(lines + ['```', '']))
 
