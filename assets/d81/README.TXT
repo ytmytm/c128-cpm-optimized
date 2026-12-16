@@ -146,7 +146,8 @@ BIOS AUX defaults to 9600 8N1. QTERM sets 2400 8N1 each time it starts.
 The 6551 honors CTS. QTERM has no RTS/CTS switch or automatic RTS throttle.
 In this C128 QTERM version, press CTRL+O, release CTRL, then:
 ?                   Show command help.
-B                   Set baud/format, e.g. type 9600 8N1 and press RETURN.
+B                   At Baud rate? type 19200 8N1 and press RETURN.
+                    Use 9600 8N1 for a 9600 baud modem.
 Q                   Return to CP/M.
 ,                   Hang up by briefly dropping DTR.
 For CP/M programs using AUX, run these commands at the CP/M prompt:

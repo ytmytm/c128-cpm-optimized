@@ -105,7 +105,12 @@ def run(image, mode, work):
                 step(mode + '\r', MENUS[mode])
                 return
             if mode == 'bbs':
+                step('INITACIA\r', 'A>')
                 step('QTERM\r', 'Escape character')
+                step('\x0fB', 'Baud rate?')
+                step('19200 8N1\r', 'Mode set to 8,N,1')
+                assert m.memory(int(address, 16) + 3, 1, 'io') == b'\x1e', 'Expected 19200 8N1'
+                m.go()
                 step('ATDT5550128\r', 'Login:')
                 step('GUEST\r', 'Welcome')
                 step('\x0fR', 'Mode?')

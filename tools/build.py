@@ -206,6 +206,10 @@ with tempfile.TemporaryDirectory() as tmp:
                     sys.exit(f'Unexpected SwiftLink operand in {name} at {pos:#x}')
                 program[pos+2] = int(port, 16) >> 8
             if name == 'QTERM.COM':
+                # QT-C128X.Z: enable b19200 with the double-clocked 6551 divisor.
+                if program[0xa2:0xa6] != bytes.fromhex('00 00 0c ff'):
+                    sys.exit('Unexpected QTERM baud table')
+                program[0xa2:0xa4] = bytes.fromhex('0e ff')
                 hexf = drive / 'QTERMIRQ.HEX'
                 hexf.write_bytes(hexf.read_bytes().split(b'\x1a')[0])
                 subprocess.run(['objcopy', '-I', 'ihex', '-O', 'binary', hexf,

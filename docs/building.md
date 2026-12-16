@@ -31,7 +31,7 @@ Make builds RunCPM and ctools on the host. RunCPM runs the original RMAC/MAC, LI
 
 1. Choose `128k` for a normal C128, including one fitted with an external RAM cartridge. Choose `256k` to use internal banks 2 and 3 for N:.
 2. Choose a row below for M: and serial I/O. Use `reu` if you have no cartridge. The REU and GeoRAM drivers detect the size of their respective hardware.
-3. Add `-zccp` for the enhanced ZCPR 3.3-compatible shell and Z-System applications. Omit it for the classic CP/M shell from FastCPM. Both use the same ZPM3 BDOS and 58 KiB TPA layout.
+3. Add `-zccp` for the enhanced ZCPR 3.3-compatible shell and Z-System applications. Omit it for the classic CP/M shell from FastCPM. Both use the same ZPM3 BDOS and 58K TPA layout.
 4. Choose `.d64` for a 1541, `.d71` for a 1571 or `.d81` for a 1581.
 
 | M: driver | ACIA | 128 KiB, FastCPM CCP, 1581 | 256 KiB, ZCCP, 1571 |
@@ -127,16 +127,30 @@ VDE 2.66 uses WordStar-style commands: **Ctrl-K S** saves and continues editing,
 
 **RAM preload scripts on D81.** From user 0, run `SUBMIT RAM512` for a 512 KiB REU/GeoRAM, `SUBMIT RAMBIG` for a volume of at least 1 MiB, or `SUBMIT RAMN128` for internal N:. The scripts copy selected programs from A:, then use `SETDEF M:,*,A:` (or N:) to search RAM before the current drive and A:. ZCCP builds also set their Z-System path with SETPTH10. The working drive stays unchanged. Scripts refresh named files and preserve other GeoRAM files; they require enough free space and never format the volume. [Contents, capacity and overlay handling](ram-cache.md)
 
-**Transient program space.** The 60K configuration gives a program starting at $0100 61,184 bytes below resident BDOS. With ZCCP the installed environment takes another 1 KiB. The default layout offers better compatibility for programs that access BIOS data directly. [60K compatibility and measurements](mw09.md#60-kib-tpa)
+## Transient program area
+
+**GENCPM reports `58K TPA` for all 72 release images.** This is the memory layout label. To find the space available to a COM program, read the jump at `$0005` after startup. Take the start of the page containing its destination and subtract `$0100`, where the program loads. ZCCP reserves four pages (1 KiB) for its environment.
+
+| Layout and hardware | Classic CCP vector | Program bytes | ZCCP vector | Program bytes |
+| --- | --- | ---: | --- | ---: |
+| 58K, `128k-reu` or `128k-no-m` | `$E906` | 59,392 | `$E506` | 58,368 |
+| 58K, `128k-georam` or any `256k` | `$E806` | 59,136 | `$E406` | 58,112 |
+| 60K, custom `TPA60=y` on either RAM size | `$F006` | 61,184 | `$EC06` | 60,160 |
+
+For example, 59,392 bytes is exactly **58 KiB** (58 × 1,024). The custom 60K build with ZCCP leaves **58.75 KiB**, which rounds to 59 KiB. Keep the GENCPM label separate from rounded application sizes. A resident tool such as SUBMIT can reduce the available space further.
+
+I checked the generated memory maps and probed the running BDOS vectors and last writable bytes in VICE with both U35 ROMs. The default layout offers better compatibility with programs that access BIOS data directly. [60K compatibility and measurements](mw09.md#60-kib-tpa)
 
 ## QTERM and SwiftLink
 
 All ACIA-enabled D64, D71 and D81 images include INITACIA and QTERM 4.2g for the [selected hardware address](#acia-address-and-allowed-combinations). The BIOS and both programs assume a double-speed SwiftLink crystal.
 
 1. At the CP/M prompt, run `INITACIA` to assert DTR and RTS. Then run `QTERM`. INITACIA is useful for explicitly enabling the port after `INITACIA OFF`. QTERM also initializes the port itself, so a direct launch works.
-2. QTERM starts at **2400 baud, 8N1**. For 9600, press **Ctrl-O**, release Ctrl, press **B**, enter `9600 8N1` at `Baud rate?` and press Return. A number alone keeps the current format. The supplied C128 patch enables 300, 600, 1200, 2400, 4800 and 9600 baud.
+2. QTERM starts at **2400 baud, 8N1**. To select **19200 8N1**, press **Ctrl-O**, release Ctrl, then press **B**. At `Baud rate?`, enter `19200 8N1` and press Return. Check for `Baud rate set to 19200` and `Mode set to 8,N,1`. A number alone keeps the current format. The enabled rates are 300, 600, 1200, 2400, 4800, 9600 and 19200.
 3. For a Hayes-compatible modem, type `AT` and press Return. Expect `OK` if result codes are enabled. Check the address, speed and cable if the modem stays silent.
 4. **Ctrl-O ?** opens help. **Ctrl-O ,** briefly drops DTR to hang up. **Ctrl-O Q** exits. Back in CP/M, `INITACIA OFF` deasserts DTR and RTS.
+
+**Upgrading v20261203.** Its QTERM rejects 19200 with `Error: invalid baud rate`. Build a new serial disk, for example `make image ACIA=y ACIA_ADDR=d700`. Substitute `de00` or `df00` if needed. Boot that disk or copy its `QTERM.COM` to a work disk and run it from there. The address must match your hardware. No BIOS or ROM upgrade is required. Changing the CP/M DEVICE rate alone cannot override QTERM's own settings.
 
 **RTS/CTS.** There is no hardware flow-control toggle in this build. The 6551 automatically pauses transmission if the peer withdraws CTS. The C128 receive hook leaves RTS asserted during normal operation and cannot tell the sender to pause as the input buffer fills. If you see dropped characters, lower the sender's speed or use a paced transfer protocol such as XMODEM. The `+` option at the baud prompt selects software stop/start characters for text capture (normally Ctrl-S/Ctrl-Q). It does not configure RTS/CTS.
 

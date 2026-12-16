@@ -58,6 +58,8 @@ The BIOS swaps the boot unit with #8; it does not shift the other devices or ski
 
 For example, without a device #9, B: still refers to #9.
 
+All 72 images use the **58K TPA** layout. The exact space available to a program depends on the BIOS and shell. ZCCP reserves 1 KiB. [Program memory by configuration](docs/building.md#transient-program-area)
+
 ## Tools and RAM disks
 
 **D81** includes Turbo Pascal 3.00A, WordStar 3.00, BASIC-80 (`MBASIC`), VDE, text/archive/transfer utilities and a `README.TXT` guide. Serial builds include QTERM. **D71** carries the system utilities; **D64** is the smaller core set. Run `TYPE README.TXT [NOPAGE]` on D81 for the full tool guide.
@@ -108,10 +110,12 @@ QTERM starts at **2400 baud, 8N1**. Press **Ctrl-O**, release Ctrl, then press a
 
 | Key | Action |
 | --- | --- |
-| `B` | At `Baud rate?`, type `9600 8N1` and press Return. Use the rate your modem expects. |
+| `B` | At `Baud rate?`, type `19200 8N1` and press Return. For 9600 baud, enter `9600 8N1`. |
 | `?` | Show help |
 | `,` | Hang up by briefly dropping DTR |
 | `Q` | Return to CP/M. Run `INITACIA OFF` there to drop DTR and RTS. |
+
+**Using v20261203?** Its QTERM stops at 9600 baud. For 19200, use [a newer QTERM built for your ACIA address](docs/building.md#qterm-and-swiftlink).
 
 **RTS/CTS** has no on/off command in this QTERM. The 6551 honors CTS automatically. QTERM keeps RTS asserted during normal reception, even when its buffer fills. [Flow control, BIOS AUX and available speeds](docs/building.md#qterm-and-swiftlink)
 

@@ -31,7 +31,7 @@ The current stock console takes 2,011,496 cycles for the same 1,024 printable ch
 
 ## Profile tuning
 
-With the current BIOS memory layout and four floppy directory buffers, the standard build generated successfully with eighteen data buffers and failed at nineteen. The expanded build reached seventeen with private M: and N: buffers. Sharing the two RAM-disk buffers allowed eighteen, and GENCPM rejected nineteen. Both final systems report a 58 KiB TPA in the generated load map.
+With the current BIOS memory layout and four floppy directory buffers, the standard build generated successfully with eighteen data buffers and failed at nineteen. The expanded build reached seventeen with private M: and N: buffers. Sharing the two RAM-disk buffers allowed eighteen, and GENCPM rejected nineteen. Both final systems report `58K TPA` in the generated load map. [Exact program space by BIOS and shell](building.md#transient-program-area)
 
 The shipped split exchanges two of those four floppy directory buffers for two more 1 KiB data records. With a twenty-record sequential file the second pass fits. Two directory records also leave room to cache one record from each of two active floppy drives.
 

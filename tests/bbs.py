@@ -26,7 +26,7 @@ with open('trace', 'wb', buffering=0) as trace:
         return c
 
     for line, reply in [
-        (b'ATDT5550128\r', b'CONNECT 9600\r\nLogin: '),
+        (b'ATDT5550128\r', b'CONNECT 19200\r\nLogin: '),
         (b'GUEST\r', b'Welcome to C128 BBS\r\n'),
     ]:
         assert bytes(get()[0] for _ in line) == line

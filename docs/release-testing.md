@@ -27,7 +27,7 @@ Each count includes both ROMs. One case can start VICE several times.
 | `menus` | 32 | Both shells on 128 KiB D81 images. Check TINST, TLIST, TRANS128, RDCBM, SUPERZAP, UNARC, UNARJ and UNZOO for a specific menu, directory or usage message. |
 | `tools` | 6 | GREP, SORT, WC, CRCK, PMA and uuencoding round trips, stored ZIP extraction under both CCPs and DIFF under ZCCP. |
 | `preload` | 4 | RAMN128 on `256k-reu-d700` with both CCPs, including RAM-resident PIP, SETDEF, ZCCP SETPTH10 and fallback search paths. |
-| `bbs` and `zbbs` | 12 | QTERM on 128 KiB classic CCP and 256 KiB ZCCP D81 at DE00, D700 and DF00. Dial, log in, receive XMODEM data, exit and verify the complete file. |
+| `bbs` and `zbbs` | 12 | QTERM on 128 KiB classic CCP and 256 KiB ZCCP D81 at DE00, D700 and DF00. Set 19200 8N1, check the ACIA control register, dial, log in, receive XMODEM data, exit and verify the complete file. |
 | `irq` | 6 | SwiftLink receive hook, register preservation and ring-buffer banking at all three addresses. |
 | **Total** | **688** | **344 paired scenarios** |
 
@@ -41,6 +41,8 @@ Each count includes both ROMs. One case can start VICE several times.
 - Menu checks cover startup only. They leave disk editing, real cross-format transfers, printer output and legacy compression variants for separate testing. The [optimization suite](bios-optimization-integration.md) covers additional BIOS internals, alternative build flags and RAM preload combinations.
 
 ## Published v20261203 images
+
+The 19200-baud QTERM check was added after this release. The published QTERM supported up to 9600 baud. The original BBS test used its startup settings.
 
 The updated [72-image release](https://github.com/ytmytm/c128-cpm-optimized/releases/tag/v20261203) passed all 688 local checks in VICE x128 3.8 SVN r44935, 344 per U35. This includes 576 boot checks. The local run began before the release commit. The input hashes matched all images built from `1063952` by [GitHub Actions](https://github.com/ytmytm/c128-cpm-optimized/actions/runs/49894887238). The ROM hashes are listed below.
 
