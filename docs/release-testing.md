@@ -42,9 +42,9 @@ Each count includes both ROMs. One case can start VICE several times.
 
 ## Published v20261203 images
 
-The 19200-baud QTERM check was added after this release. The published QTERM supported up to 9600 baud. The original BBS test used its startup settings.
+The QTERM update in `f8584be` passed all 12 offline BBS cases at 19200 8N1 with both ROMs, both shells and all three ACIA addresses. These checks cover register settings and file integrity. Sustained throughput on physical hardware remains unmeasured.
 
-The updated [72-image release](https://github.com/ytmytm/c128-cpm-optimized/releases/tag/v20261203) passed all 688 local checks in VICE x128 3.8 SVN r44935, 344 per U35. This includes 576 boot checks. The local run began before the release commit. The input hashes matched all images built from `1063952` by [GitHub Actions](https://github.com/ytmytm/c128-cpm-optimized/actions/runs/49894887238). The ROM hashes are listed below.
+The earlier 72-image build with QTERM limited to 9600 baud passed all 688 local checks in VICE x128 3.8 SVN r44935, 344 per U35. This includes 576 boot checks. The local run began before the release commit. The input hashes matched all images built from `1063952` by [GitHub Actions](https://github.com/ytmytm/c128-cpm-optimized/actions/runs/49894887238). The ROM hashes are listed below.
 
 ## Historical checks of the initial 36 images
 

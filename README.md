@@ -115,7 +115,7 @@ QTERM starts at **2400 baud, 8N1**. Press **Ctrl-O**, release Ctrl, then press a
 | `,` | Hang up by briefly dropping DTR |
 | `Q` | Return to CP/M. Run `INITACIA OFF` there to drop DTR and RTS. |
 
-**Using v20261203?** Its QTERM stops at 9600 baud. For 19200, use [a newer QTERM built for your ACIA address](docs/building.md#qterm-and-swiftlink).
+**Getting `Error: invalid baud rate`?** Earlier downloads of v20261203 stopped at 9600 baud. Download the [updated image](https://github.com/ytmytm/c128-cpm-optimized/releases/tag/v20261203) for your ACIA address and use its QTERM.COM.
 
 **RTS/CTS** has no on/off command in this QTERM. The 6551 honors CTS automatically. QTERM keeps RTS asserted during normal reception, even when its buffer fills. [Flow control, BIOS AUX and available speeds](docs/building.md#qterm-and-swiftlink)
 
