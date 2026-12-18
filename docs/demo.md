@@ -4,7 +4,7 @@
 
 Eight actual VICE VDC captures, three seconds each, looping:
 
-1. D81 startup showing `C128 Fast BIOS v20261203 / 128K` with a 512 KiB REU.
+1. D81 startup showing `C128 Fast BIOS v20261218 / 128K` with a 512 KiB REU.
 2. `DIR` showing the application toolkit.
 3. `SUBMIT RAM512` loading tools into M: and setting the search path.
 4. `DISKINFO M:` reporting the REU disk.
