@@ -1,4 +1,5 @@
-; A read-only directory probe. The host changes unit 9 at the third RET.
+; The host changes unit 9 at 5F32. PAYLOAD also checks a 12 KiB file.
+	maclib	symbols
 	org	100h
 	lxi	h,0c9c9h
 	shld	5f30h
@@ -6,11 +7,19 @@
 	shld	5f34h
 	lxi	h,5f30h
 	call	5f30h
-	call	probe
+	if	payload
+	call	open
+	lxi	h,5f36h
+	mvi	m,0c9h
+	call	5f36h
+	mvi	a,1
+	sta	reading+1	; skip data only during the initial login
+	endif
+	call	open
 	sta	6000h
 	lxi	h,5f31h
 	call	5f31h
-	call	probe
+	call	open
 	sta	6001h
 	lxi	h,5f32h
 	call	5f32h
@@ -22,7 +31,7 @@ delay:	dcx	b
 	jnz	delay
 	lxi	h,5f33h
 	call	5f33h
-	call	probe
+	call	open
 	sta	6002h
 	lxi	h,5f35h
 	call	5f35h
@@ -31,12 +40,12 @@ delay:	dcx	b
 	call	5
 	ora	a
 	jnz	fail
-	call	probe
+	call	open
 	sta	6003h
 	lxi	h,5f34h
 	call	5f34h
 	jmp	0
-probe:	lxi	h,fcb+12
+open:	lxi	h,fcb+12
 	mvi	b,24
 clear:	mvi	m,0
 	inx	h
@@ -49,7 +58,28 @@ clear:	mvi	m,0
 	jz	fail
 	lda	fcb+15
 	push	psw
+	if	payload
+reading:	mvi	a,0
+	ora	a
+	jz	close
+	lxi	h,2000h
+loop:	push	h
+	xchg
+	mvi	c,26
+	call	5
 	lxi	d,fcb
+	mvi	c,20
+	call	5
+	ora	a
+	jnz	fail
+	pop	h
+	lxi	d,128
+	dad	d
+	mov	a,h
+	cpi	50h
+	jnz	loop
+	endif
+close:	lxi	d,fcb
 	mvi	c,16
 	call	5
 	inr	a

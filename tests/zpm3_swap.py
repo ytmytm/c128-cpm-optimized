@@ -20,7 +20,10 @@ parser.add_argument('drive', choices=['1541', '1571', '1581', 'gp'])
 parser.add_argument('mode', choices=['normal', 'fixed', 'poll'])
 parser.add_argument('work', type=Path)
 parser.add_argument('--read-only', action='store_true')
+parser.add_argument('--payload', action='store_true', help='compare 12 KiB files with identical directories')
 args = parser.parse_args()
+if args.payload and args.mode == 'fixed':
+    parser.error('fixed media intentionally skip swap detection')
 drive = '1581' if args.drive == 'gp' else args.drive
 args.work.mkdir(exist_ok=True, parents=True)
 scratch = tempfile.TemporaryDirectory(dir=args.work)
@@ -32,7 +35,7 @@ def run(*cmd, **kwargs):
     subprocess.run(cmd, check=True, cwd=work, timeout=180, **kwargs)
 
 
-assemble(work, 'SWAP')
+assemble(work, 'SWAP', f'payload equ {int(args.payload)}\n')
 shutil.copyfile(root / 'build/expanded.d71', work / 'boot.d71')
 (work / 'PROFILE.SUB').write_bytes(b'SWAP\r\n\x1a')
 for f in ('profile.sub', 'ed.com'):
@@ -40,11 +43,15 @@ for f in ('profile.sub', 'ed.com'):
 run(tools / 'ctools', 'boot.d71', 'p', 'PROFILE.SUB', 'SWAP.COM', capture_output=True)
 
 
+def payload(tag):
+    return bytes((i ^ (i >> 8) ^ tag) & 255 for i in range(12288))
+
+
 def medium(name, size):
     single = args.drive == '1541'
     path = work / (name + ('.d64' if single else '.d71'))
     run(tools / 'cformat', '-1' if single else '-2', path, capture_output=True)
-    (work / 'MEDIA.BIN').write_bytes(bytes([size]) * size * 128)
+    (work / 'MEDIA.BIN').write_bytes(payload(size) if args.payload else bytes([size]) * size * 128)
     run(tools / 'ctools', path, 'p', 'MEDIA.BIN', capture_output=True)
     if drive == '1581':
         raw = pack(path.read_bytes(), (root / 'assets/1581-system-track.bin').read_bytes(), [])
@@ -75,14 +82,20 @@ for marker in (0x5F30, 0x5F31, 0x5F32, 0x5F33, 0x5F35, 0x5F34):
         if args.mode == 'fixed':
             monitor += media_commands(table)
     elif marker == 0x5F31:
+        if args.payload:
+            monitor += ['stopwatch', 'bank ram01', 'bsave "cold" 0 2000 4fff', 'fill 2000 4fff a5', 'bank cpu']
         monitor += [f'trace exec {read:04x}', 'stopwatch reset']
     elif marker == 0x5F32:
         monitor += ['bank ram00', 'bsave "poll1" 0 21ff 21ff', 'bank cpu']
+        if args.payload:
+            monitor += ['bank ram01', 'bsave "warm" 0 2000 4fff', 'fill 2000 4fff a5', 'bank cpu']
         monitor += ['stopwatch', 'bsave "before" 0 9:0000 9:03ff', 'detach 9', f'attach "{second}" 9']
     elif marker == 0x5F33:
         monitor += ['bsave "after" 0 9:0000 9:03ff', f'trace exec {read:04x}']
     elif marker == 0x5F35:
         monitor += ['bank ram00', 'bsave "poll2" 0 21ff 21ff', 'bank cpu']
+        if args.payload:
+            monitor += ['bank ram01', 'bsave "swapped" 0 2000 4fff', 'fill 2000 4fff a5', 'bank cpu']
     if args.drive == 'gp' and marker in selectors:
         (match,) = re.finditer(
             rb'\xcd..\x04\x28\xfa\x05\x78\xfe\x01\x20\x16\x79\xe6\x04\x28\x02\x3e\x80\x32..\xcd(..)',
@@ -102,6 +115,10 @@ for marker in (0x5F30, 0x5F31, 0x5F32, 0x5F33, 0x5F35, 0x5F34):
             '> fd5f 63 fd 65 fd 01 04',
             'bank cpu',
         ]  # Ctrl+Return
+    if args.payload and marker == 0x5F30:
+        monitor += ['break 5f36 if HL == $5f36', 'g', 'delete', f'trace exec {read:04x}', 'stopwatch reset']
+if args.payload:
+    monitor += ['bank ram01', 'bsave "reset" 0 2000 4fff']
 monitor += ['bank ram01', 'bsave "result" 0 6000 6003', 'quit']
 (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
 with (work / 'vice.log').open('w') as log:
@@ -116,10 +133,11 @@ if args.drive == 'gp':
 trace = (work / 'monitor').read_text().lower()
 assert re.findall(r'\.c:5f3([0-5]) +c9 +ret', trace) == list('012354')
 result = list((work / 'result').read_bytes())
-assert result == [1, 1, 1 if args.mode == 'fixed' else 3, 3], result
-(cycles,) = re.findall(r'stopwatch: +(\d+)', trace)
+assert result == ([96] * 4 if args.payload else [1, 1, 1 if args.mode == 'fixed' else 3, 3]), result
+*cold, cycles = re.findall(r'stopwatch: +(\d+)', trace)
 reads = [p.count(f'.c:{read:04x} ') for p in trace.split('stopwatch:')]
-assert reads[0] == int(args.mode == 'normal') and bool(reads[1]) == (args.mode != 'fixed'), reads
+if not args.payload:
+    assert reads[0] == int(args.mode == 'normal') and bool(reads[1]) == (args.mode != 'fixed'), reads
 stats = {
     'drive': args.drive,
     'read_only': args.read_only,
@@ -134,4 +152,20 @@ assert stats['flag'] == [0, 1], stats
 if args.mode == 'poll':
     stats['reply'] = [(work / n).read_bytes()[0] for n in ('poll1', 'poll2')]
     assert stats['reply'] == [0, 1], stats
+if args.payload:
+    assert re.search(r'\.c:5f36 +c9 +ret', trace)
+    assert len(cold) == 1
+    stats['cold_cycles'] = int(cold[0])
+    errors = {}
+    for step, tag in [('cold', 1), ('warm', 1), ('swapped', 3), ('reset', 3)]:
+        actual = (work / step).read_bytes()
+        expected = payload(tag)
+        assert len(actual) == len(expected)
+        if actual != expected:
+            errors[step] = [i for i in range(0, len(actual), 512) if actual[i:i+512] != expected[i:i+512]]
+    if errors:
+        stats['mismatches'] = errors
+        stats['returned_old_file'] = (work / 'swapped').read_bytes() == payload(1)
+        print(json.dumps(stats))
+        raise ValueError('File contents differ, see mismatching 512-byte offsets above')
 print(json.dumps(stats))

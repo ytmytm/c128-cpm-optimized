@@ -1,0 +1,1277 @@
+{
+  "base": "da51584",
+  "rom_sha256": {
+    "original": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "optimized": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1"
+  },
+  "drive_sha256": {
+    "dos1541ii-251968-03.bin": "326c289c38753323d7e8167897447cf61ef35189d82eb8d75210ece949adda7c",
+    "dos1571cr-318047-01.bin": "5ecaa4906147c5f5e0a6a7f64b020b5ba09e50074a32c664b325c5c722f24d67",
+    "dos1571-310654-05.bin": "1fd73459b54a72a737609a879c283645acc37835de2c121633153db9fac81d45",
+    "dos1581-318045-02.bin": "8f689277f36be357f5f105e6e606c35c42e73c581cdeec14b58f31850dfbcfcb",
+    "1541-RAMBOard-FirstBank/dos1541ii-251968-03-patched.bin": "6eee23c73a523584630bc01ace9d9c9544c48662463b52bc5473659489595fb2",
+    "1571-TrackCacheROM/1571cr-rom.318047-01-patched.bin": "166943c77806c9258893dada3cb801dcb808799bbc3bad44985b8ccac21fc7b6",
+    "1571-TrackCacheROM/1571-rom.310654-05-patched.bin": "493baae4978502aef04ecfd44af41423266ec5cd948749ea146bb7e6b411a2fc",
+    "1581-RAMBOard-FirstBank/build/combined/1581-318045-02-patched.bin": "8ac3a71e63ec1cfc6e2618d8908bff84007d6af80a7331f43a165ce8d76012fe",
+    "1581-RAMBOard-FirstBank/build/cylinder/1581-318045-02-patched.bin": "7e96793e0f82e29c08db6045c26276ae6157115cc9e967f91cdbd5598543cace",
+    "1581-RAMBOard-FirstBank/build/directory/1581-318045-02-patched.bin": "cf4e8fb8278c90bf9673a2a7955ef481a38190760ac08c8faf1b9e150ef5d919"
+  },
+  "emulator_sha256": {
+    "3.10": "648225835da1aa594838418e253460ad87abc4e194b0f0eba7ca422bb1ebbbbe",
+    "3.8": "2a31339fcd8451e3eb29af865fe51189d024e399c9f29684383b603b97ed53b2",
+    "PCW FirstBank peer": "d310ff537a28e3ece378d725df881cf1a3650197d31e49c5e01e1ae23fd0d132"
+  },
+  "images": {
+    "expanded.d71": "77714e3c1a3e09a9990adb8c12df7d20b0265d5e4c7787a1e5839c9155f176aa",
+    "expanded-d700.d81": "df9413ff71817ca5dd4d4d3a5dcb08a70dede7fe37e7d30cd6d096316fecbf36"
+  },
+  "build_options": {
+    "flags": {
+      "OPT_CONST": "y",
+      "OPT_AUXIST": "y",
+      "OPT_GEORAM": "y",
+      "OPT_BANK23": "y",
+      "OPT_MOVE_LDI": "y",
+      "OPT_ADM31": "y",
+      "OPT_PRINTER": "y"
+    },
+    "applied_patches": [
+      "const-empty",
+      "n-hybrid",
+      "bank1-ldi",
+      "adm31-base",
+      "printer-short"
+    ],
+    "tpa60_omits_common_ldi": false
+  },
+  "swaps": {
+    "1541": {
+      "length_images": [
+        "0d950a49b237f761d9d4ae4b8c31bda06457e57b643d424e7970b0f04b464e1c",
+        "d3305714feeff7426be15927982c037b3b0ce5577b51a8743e8875d8d70920ad"
+      ],
+      "original": {
+        "stock normal": {
+          "pair": 2560444,
+          "reads": [
+            1,
+            4
+          ],
+          "payload": [
+            35928480,
+            3587980,
+            13,
+            1,
+            16
+          ]
+        },
+        "stock poll": {
+          "pair": 66044,
+          "reads": [
+            0,
+            4
+          ],
+          "payload": [
+            33366557,
+            764075,
+            12,
+            0,
+            16
+          ]
+        },
+        "track normal": {
+          "pair": 2560361,
+          "reads": [
+            1,
+            4
+          ],
+          "payload": [
+            34157304,
+            3587412,
+            13,
+            1,
+            16
+          ]
+        },
+        "track poll": {
+          "pair": 66209,
+          "reads": [
+            0,
+            4
+          ],
+          "payload": [
+            31791252,
+            764241,
+            12,
+            0,
+            16
+          ]
+        }
+      },
+      "payload_images": [
+        "f3dccc51a43e9bba318a3986eac8ec21aa36dfb2cf530b853524efbe1569f280",
+        "47030f7ce57a1e9df5c01de0368af274bac2042a7594be3812adc58f2a2eba02"
+      ],
+      "optimized": {
+        "stock normal": {
+          "pair": 2560419,
+          "reads": [
+            1,
+            4
+          ],
+          "payload": [
+            35928427,
+            3588113,
+            13,
+            1,
+            16
+          ]
+        },
+        "stock poll": {
+          "pair": 66320,
+          "reads": [
+            0,
+            4
+          ],
+          "payload": [
+            33366419,
+            763878,
+            12,
+            0,
+            16
+          ]
+        },
+        "track normal": {
+          "pair": 2569660,
+          "reads": [
+            1,
+            4
+          ],
+          "payload": [
+            34166691,
+            3577220,
+            13,
+            1,
+            16
+          ]
+        },
+        "track poll": {
+          "pair": 66108,
+          "reads": [
+            0,
+            4
+          ],
+          "payload": [
+            31791389,
+            764750,
+            12,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    "1571": {
+      "length_images": [
+        "23ca8a0eab948a7a41fb49892fcd0ddc9fcf0601c159f6fbbc0c77d6a585551e",
+        "d33377aa1433e4d94bb6a79e24a7c0396f0078670bb216c89c8675f267a36aee"
+      ],
+      "original": {
+        "stock normal": {
+          "pair": 394261,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            5239726,
+            1174122,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset",
+          "payload38": [
+            5245571,
+            1238893,
+            13,
+            1,
+            1
+          ]
+        },
+        "stock poll": {
+          "pair": 54094,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            4845582,
+            753987,
+            12,
+            0,
+            1
+          ],
+          "swap": "old until reset",
+          "payload38": [
+            4851370,
+            824509,
+            12,
+            0,
+            1
+          ]
+        },
+        "track normal": {
+          "pair": 178928,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            4477957,
+            1180741,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset",
+          "payload38": [
+            4503051,
+            1244634,
+            13,
+            1,
+            1
+          ]
+        },
+        "track poll": {
+          "pair": 54448,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            4459096,
+            754259,
+            12,
+            0,
+            1
+          ],
+          "swap": "old until reset",
+          "payload38": [
+            4484493,
+            824839,
+            12,
+            0,
+            1
+          ]
+        }
+      },
+      "payload_images": [
+        "5636588b80df0f406a8d7a62aa04a8f00b8fdfd81b6f1e057df9735a08d04ce7",
+        "f1141b7a2bddcf83c904998a14eb210d75738e2cf0c3c52212ef1394459c4a55"
+      ],
+      "optimized": {
+        "stock normal": {
+          "pair": 394534,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            5239774,
+            1174033,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset",
+          "payload38": [
+            5245648,
+            1238618,
+            13,
+            1,
+            1
+          ]
+        },
+        "stock poll": {
+          "pair": 54070,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            4845903,
+            753858,
+            12,
+            0,
+            1
+          ],
+          "swap": "old until reset",
+          "payload38": [
+            4851925,
+            825019,
+            12,
+            0,
+            1
+          ]
+        },
+        "track normal": {
+          "pair": 178598,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            4478195,
+            1180582,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset",
+          "payload38": [
+            4502752,
+            1244935,
+            13,
+            1,
+            1
+          ]
+        },
+        "track poll": {
+          "pair": 54434,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": "incomplete",
+          "payload38": [
+            4484243,
+            824820,
+            12,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "1571cr": {
+      "length_images": [
+        "23ca8a0eab948a7a41fb49892fcd0ddc9fcf0601c159f6fbbc0c77d6a585551e",
+        "d33377aa1433e4d94bb6a79e24a7c0396f0078670bb216c89c8675f267a36aee"
+      ],
+      "original": {
+        "stock normal": {
+          "pair": 394287,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            5239674,
+            1174309,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset"
+        },
+        "stock poll": {
+          "pair": 54366,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            4845817,
+            754212,
+            12,
+            0,
+            1
+          ],
+          "swap": "old until reset"
+        },
+        "track normal": {
+          "pair": 196764,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            4115097,
+            1168979,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset"
+        },
+        "track poll": {
+          "pair": 54465,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            4115324,
+            754187,
+            12,
+            0,
+            1
+          ],
+          "swap": "old until reset"
+        }
+      },
+      "payload_images": [
+        "5636588b80df0f406a8d7a62aa04a8f00b8fdfd81b6f1e057df9735a08d04ce7",
+        "f1141b7a2bddcf83c904998a14eb210d75738e2cf0c3c52212ef1394459c4a55"
+      ],
+      "optimized": {
+        "stock normal": {
+          "pair": 394259,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            5239928,
+            1173992,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset"
+        },
+        "stock poll": {
+          "pair": 54095,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            4845805,
+            753726,
+            12,
+            0,
+            1
+          ],
+          "swap": "old until reset"
+        },
+        "track normal": {
+          "pair": 196810,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            4115079,
+            1168999,
+            13,
+            1,
+            1
+          ],
+          "swap": "old until reset"
+        },
+        "track poll": {
+          "pair": 54423,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            4115028,
+            754003,
+            12,
+            0,
+            1
+          ],
+          "swap": "old until reset"
+        }
+      }
+    },
+    "1581": {
+      "length_images": [
+        "6a9bc8478079b52e61869c5cd8a76a551318d9b8ef9942a27e5b75fdeeeeabd1",
+        "faba44aabcb93f2e04ad24ccf21ce09c01dfbaac746476d051e6c0ac33acb971"
+      ],
+      "original": {
+        "stock normal": {
+          "pair": 148840,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            3241424,
+            1137452,
+            13,
+            1,
+            18
+          ]
+        },
+        "stock poll": {
+          "pair": 53942,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            3140347,
+            755155,
+            12,
+            0,
+            18
+          ]
+        },
+        "directory normal": {
+          "pair": 148915,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            3238106,
+            1155028,
+            13,
+            1,
+            18
+          ]
+        },
+        "directory poll": {
+          "pair": 54230,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            3156029,
+            754986,
+            12,
+            0,
+            18
+          ]
+        },
+        "cylinder normal": {
+          "pair": 148657,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": "invalid from cold"
+        },
+        "cylinder poll": {
+          "pair": 53768,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined normal": {
+          "pair": 148765,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined poll": {
+          "pair": 54212,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": "invalid from cold"
+        }
+      },
+      "payload_images": [
+        "4a0b8bf46492bb89cd70ef764099d3742013dce77bbdaee17d7931b86cfefa8b",
+        "e75d96e8f0e4be021a5a0dbe260a1262798cbadea6bcbd3ad3d046b2db37a0b1"
+      ],
+      "wrong_offsets": [
+        1024,
+        1536,
+        2048,
+        2560,
+        3072,
+        3584,
+        4096,
+        4608,
+        5120,
+        5632,
+        11264,
+        11776
+      ],
+      "optimized": {
+        "stock normal": {
+          "pair": 148871,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            3241823,
+            1137241,
+            13,
+            1,
+            18
+          ]
+        },
+        "stock poll": {
+          "pair": 54237,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            3140724,
+            754900,
+            12,
+            0,
+            18
+          ]
+        },
+        "directory normal": {
+          "pair": 148965,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": [
+            3258278,
+            1155359,
+            13,
+            1,
+            18
+          ]
+        },
+        "directory poll": {
+          "pair": 54099,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": [
+            3157348,
+            755251,
+            12,
+            0,
+            18
+          ]
+        },
+        "cylinder normal": {
+          "pair": 148875,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": "invalid from cold"
+        },
+        "cylinder poll": {
+          "pair": 54121,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined normal": {
+          "pair": 149200,
+          "reads": [
+            1,
+            6
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined poll": {
+          "pair": 53925,
+          "reads": [
+            0,
+            6
+          ],
+          "payload": "invalid from cold"
+        }
+      }
+    },
+    "gp": {
+      "length_images": [
+        "7e6928704926730326373d98ab5b0f32f9005497504f2e059299f93f590ed1e8",
+        "e8fe6ae0f48da3c95ebe04392a3537cdd68fd560cd689ee29b42eb063c4885ec"
+      ],
+      "original": {
+        "stock normal": {
+          "pair": 88777,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": [
+            3398939,
+            3691780,
+            25,
+            25,
+            34
+          ]
+        },
+        "stock poll": {
+          "pair": 54071,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": [
+            3340354,
+            3673108,
+            24,
+            24,
+            34
+          ]
+        },
+        "directory normal": {
+          "pair": 89002,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": [
+            3415051,
+            3727779,
+            25,
+            25,
+            34
+          ]
+        },
+        "directory poll": {
+          "pair": 54125,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": [
+            3357845,
+            3707967,
+            24,
+            24,
+            34
+          ]
+        },
+        "cylinder normal": {
+          "pair": 89145,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": "invalid from cold"
+        },
+        "cylinder poll": {
+          "pair": 54304,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined normal": {
+          "pair": 89201,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined poll": {
+          "pair": 53758,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": "invalid from cold"
+        }
+      },
+      "payload_images": [
+        "690388f83620f410502f7348461f6143b02dde51fdcdd7ad6a05280d6147f51e",
+        "cd84e84cf64a05e3a859554ebb4493bfc706bacaf7444c5f1dca6964f35f236c"
+      ],
+      "wrong_offsets": [
+        1024,
+        1536,
+        2048,
+        2560,
+        3072,
+        3584,
+        4096,
+        4608,
+        5120,
+        5632,
+        11264,
+        11776
+      ],
+      "optimized": {
+        "stock normal": {
+          "pair": 88805,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": [
+            3379077,
+            3692334,
+            25,
+            25,
+            34
+          ]
+        },
+        "stock poll": {
+          "pair": 54159,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": [
+            3359866,
+            3672831,
+            24,
+            24,
+            34
+          ]
+        },
+        "directory normal": {
+          "pair": 89535,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": [
+            3394994,
+            3727731,
+            25,
+            25,
+            34
+          ]
+        },
+        "directory poll": {
+          "pair": 53630,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": [
+            3375923,
+            3708060,
+            24,
+            24,
+            34
+          ]
+        },
+        "cylinder normal": {
+          "pair": 89078,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": "invalid from cold"
+        },
+        "cylinder poll": {
+          "pair": 53896,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined normal": {
+          "pair": 89237,
+          "reads": [
+            1,
+            10
+          ],
+          "payload": "invalid from cold"
+        },
+        "combined poll": {
+          "pair": 54101,
+          "reads": [
+            0,
+            10
+          ],
+          "payload": "invalid from cold"
+        }
+      }
+    }
+  },
+  "bench": {
+    "bench": {
+      "original": {
+        "stock normal": [
+          1783123,
+          10148906,
+          1565470,
+          25212463,
+          17366861
+        ],
+        "stock poll": [
+          1783123,
+          8787519,
+          1252765,
+          3877498,
+          17321898
+        ],
+        "track normal": [
+          1783137,
+          9031833,
+          1750212,
+          12559655,
+          15791951
+        ],
+        "track poll": [
+          1783137,
+          7474766,
+          1252744,
+          3882394,
+          16079249
+        ]
+      },
+      "optimized": {
+        "stock normal": [
+          1698963,
+          10233144,
+          1565422,
+          25212416,
+          17366985
+        ],
+        "stock poll": [
+          1698963,
+          8674793,
+          1253155,
+          3876871,
+          17322360
+        ],
+        "track normal": "failed guest",
+        "track poll": "failed guest"
+      }
+    },
+    "cr-bench": {
+      "original": {
+        "stock normal": [
+          1782955,
+          10148715,
+          1565750,
+          25212755,
+          17366834
+        ],
+        "stock poll": [
+          1782955,
+          8788006,
+          1252546,
+          3874986,
+          17324648
+        ],
+        "track normal": [
+          1783805,
+          8639718,
+          1748095,
+          12558932,
+          15793076
+        ],
+        "track poll": [
+          1783805,
+          7083659,
+          1252419,
+          3879164,
+          16080038
+        ]
+      },
+      "optimized": {
+        "stock normal": [
+          1699571,
+          10232402,
+          1565786,
+          25212700,
+          17366853
+        ],
+        "stock poll": [
+          1699571,
+          8674025,
+          1252857,
+          3872815,
+          17326953
+        ],
+        "track normal": [
+          1698687,
+          8528168,
+          1747432,
+          12559170,
+          15793347
+        ],
+        "track poll": "incomplete"
+      }
+    },
+    "vice38": {
+      "original": {
+        "stock normal": [
+          1855231,
+          10278678,
+          1675483,
+          25097104,
+          17368499
+        ],
+        "stock poll": [
+          1855231,
+          8721022,
+          1369048,
+          3917633,
+          17357564
+        ],
+        "track normal": [
+          1855322,
+          8964516,
+          1860481,
+          12640528,
+          15793437
+        ],
+        "track poll": [
+          1855322,
+          7605172,
+          1369453,
+          3920291,
+          16116650
+        ]
+      },
+      "optimized": {
+        "stock normal": [
+          1811807,
+          10125426,
+          1675256,
+          25096768,
+          17368650
+        ],
+        "stock poll": [
+          1811807,
+          8764576,
+          1369115,
+          3913981,
+          17361098
+        ],
+        "track normal": [
+          1811185,
+          9008679,
+          1860438,
+          12640515,
+          15793471
+        ],
+        "track poll": [
+          1811185,
+          7452196,
+          1369020,
+          3921291,
+          16116103
+        ]
+      }
+    },
+    "cr38": {
+      "original": {
+        "stock normal": [
+          1855205,
+          10278984,
+          1675234,
+          25097128,
+          17368365
+        ],
+        "stock poll": [
+          1855205,
+          8720770,
+          1368911,
+          3913720,
+          17362020
+        ],
+        "track normal": [
+          1855400,
+          8964724,
+          1859671,
+          12640704,
+          15794229
+        ],
+        "track poll": [
+          1855400,
+          7605196,
+          1368944,
+          3917098,
+          16120132
+        ]
+      },
+      "optimized": {
+        "stock normal": [
+          1811492,
+          10125530,
+          1675300,
+          25096854,
+          17368471
+        ],
+        "stock poll": [
+          1811492,
+          8764393,
+          1368780,
+          3912480,
+          17363418
+        ],
+        "track normal": [
+          1811555,
+          9008593,
+          1859669,
+          12640719,
+          15794194
+        ],
+        "track poll": [
+          1811555,
+          7452015,
+          1369175,
+          3919497,
+          16117497
+        ]
+      }
+    }
+  },
+  "apps": {
+    "original": {
+      "stock": {
+        "ee00": "c300c2",
+        "session": [
+          98754703,
+          108044393,
+          211,
+          223
+        ],
+        "sessionpoll": [
+          91462597,
+          99798414,
+          196,
+          209
+        ]
+      },
+      "directory": {
+        "ee00": "c300c2",
+        "session": [
+          111053993,
+          125233868,
+          211,
+          223
+        ],
+        "sessionpoll": [
+          101355554,
+          112950523,
+          196,
+          209
+        ]
+      },
+      "combined": {
+        "ee00": "1a1a1a"
+      },
+      "cylinder": {
+        "ee00": "1a1a1a"
+      }
+    },
+    "input_sha256": "395ea800570a68fca5881394e5a76a2d2450902ecde94e420a8176f56d3977c4",
+    "optimized": {
+      "stock": {
+        "ee00": "c300c2",
+        "session": [
+          98206731,
+          107453241,
+          211,
+          223
+        ],
+        "sessionpoll": [
+          91049044,
+          99289361,
+          196,
+          209
+        ]
+      },
+      "directory": {
+        "ee00": "c300c2",
+        "session": [
+          110577579,
+          124719530,
+          211,
+          223
+        ],
+        "sessionpoll": [
+          100821669,
+          112416933,
+          196,
+          209
+        ]
+      },
+      "combined": {
+        "ee00": "1a1a1a"
+      },
+      "cylinder": {
+        "ee00": "1a1a1a"
+      }
+    }
+  },
+  "pcw": {
+    "original": {
+      "stock": [
+        [
+          5366033,
+          3155602,
+          3651087,
+          2969598
+        ],
+        [
+          41,
+          24,
+          0,
+          16
+        ]
+      ],
+      "directory": [
+        [
+          5376340,
+          3159092,
+          3653453,
+          2973282
+        ],
+        [
+          41,
+          24,
+          0,
+          16
+        ]
+      ],
+      "combined": "PIP mismatch at offsets 4096..8192 step 512",
+      "cylinder": "PIP mismatch at offsets 4096..8192 step 512"
+    },
+    "optimized": {
+      "stock": [
+        [
+          5365185,
+          3156422,
+          3651048,
+          2969565
+        ],
+        [
+          41,
+          24,
+          0,
+          16
+        ]
+      ],
+      "directory": [
+        [
+          5377379,
+          3160014,
+          3650687,
+          2972737
+        ],
+        [
+          41,
+          24,
+          0,
+          16
+        ]
+      ],
+      "combined": "PIP mismatch at offsets 4096..8192 step 512",
+      "cylinder": "PIP mismatch at offsets 4096..8192 step 512"
+    }
+  }
+}

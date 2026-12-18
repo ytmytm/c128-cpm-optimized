@@ -120,9 +120,9 @@ monitor += [
 (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
 env = dict(
     os.environ,
-    LD_PRELOAD=str(pico / 'rom_peer.so'),
+    LD_PRELOAD=os.getenv('PCW_PEER', str(pico / 'rom_peer.so')),
     PICO1581_PIO=str(pico / 'drive_pio/burst.pio.h'),
-    PICO1581_ROM=str(vice / 'data/DRIVES/dos1581-318045-02.bin'),
+    PICO1581_ROM=os.getenv('PCW_ROM', str(vice / 'data/DRIVES/dos1581-318045-02.bin')),
     PICO1581_SD_ROOT=str(work),
     PICO1581_UNIT='9',
     PICO1581_SD_IMAGE='disk.img',
@@ -139,7 +139,10 @@ trace = (work / 'test.log').read_text().lower()
 assert b'PCW 720K' in (work / 'choice').read_bytes()
 assert re.findall(r'\.c:5f(..) +c9 +ret', trace) == ['02', '03', '04', '05', '06', '73']
 assert trace.count(f'.c:{next_pc:04x} ') == 8 * (52 if args.dense else 18)
-assert contents(boot)[0][0, b'PROOF   TXT'] == expected
+proof = contents(boot)[0][0, b'PROOF   TXT']
+if proof != expected:
+    bad = [i for i in range(0, len(expected), 512) if proof[i:i+512] != expected[i:i+512]]
+    raise ValueError(f'PIP returned {len(proof)} bytes, incorrect 512-byte chunks at {bad}')
 cycles = list(map(int, re.findall(r'stopwatch: +(\d+)', trace)))
 assert len(cycles) == 4
 reads = [s.count(f'.c:{read:04x} ') for s in trace.split('stopwatch:')[:4]]
