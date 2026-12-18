@@ -23,6 +23,7 @@ parser.add_argument('--stock-rom', type=Path, help='original U35 318020-05 (defa
 parser.add_argument('--optimized-rom', action='store_true', help='also time every selected workload/system with the companion ROM')
 media = parser.add_mutually_exclusive_group()
 media.add_argument('--poll-media', action='store_true', help='probe 1581 unit 9 before OPEN and CLOSE')
+media.add_argument('--poll-search', action='store_true', help='also probe before Search First on B:')
 media.add_argument('--fixed-media', action='store_true', help='simulate non-swappable media for the local ZPM3 benchmark')
 parser.add_argument('--output', type=Path, default=root/'build/application-benchmark')
 args = parser.parse_args()
@@ -254,11 +255,11 @@ def trial(system, workload, optimized=False):
         monitor[pos:pos] = media_commands(table)
         pos = monitor.index('bank vdc')
         monitor[pos:pos] = media_commands(table, restore=True)
-    if args.poll_media:
+    if args.poll_media or args.poll_search:
         from zpm3_poll import poll_commands
         assert system == 'ours'
         pos = monitor.index('stopwatch reset')
-        monitor[pos:pos] = poll_commands(work, system_data, source.stem, '1581')
+        monitor[pos:pos] = poll_commands(work, system_data, source.stem, '1581', search=args.poll_search)
     # Derive the banked BDOS origin from the linked head comparison.
     trace_head = workload in ('single', 'scatter') and system == 'ours'
     if trace_head:
@@ -354,8 +355,9 @@ def trial(system, workload, optimized=False):
                   application_hashes={name:digest(content) for name,content in tools})
     if args.fixed_media:
         result['fixed_media'] = True
-    if args.poll_media:
+    if args.poll_media or args.poll_search:
         result['poll_media'] = True
+        result['poll_search'] = args.poll_search
     if workload in sessions:
         result['bios_reads'] = [part.lower().count(f'.c:{entry+39:04x} ')
                                 for part in trace.split('Stopwatch:')[:2]]

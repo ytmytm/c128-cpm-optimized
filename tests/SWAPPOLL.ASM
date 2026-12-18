@@ -2,9 +2,13 @@
 	maclib	symbols
 	org	2100h
 	lda	drive
-	cpi	1
+	cpi	target
 	jnz	invalidate
 	mov	a,b
+	if	search
+	cpi	17
+	jz	check
+	endif
 	cpi	16
 	jz	check
 	cpi	15

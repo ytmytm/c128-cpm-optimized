@@ -52,7 +52,7 @@ def test(image, profile, work, kib=12, benchmark=False, directory=False):
     (work / 'DONE.COM').write_bytes(done)
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    suffix = re.sub(r'^-(head|both|read|dir4|cpir|hash|combined)(?=-|$)', '', os.getenv('PROFILE_SUFFIX', ''))
+    suffix = re.sub(r'^-(head|both|read|dir[134]|cpir|hash|combined)(?=-|$)', '', os.getenv('PROFILE_SUFFIX', ''))
     addr = suffix.removeprefix('-tpa60').removeprefix('-reumove').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
     geo_active = not benchmark and image.stem.removesuffix('-zccp').endswith('-geo')
     reu = profile == 'expanded' and not benchmark and addr != 'df00' and not geo_active
@@ -143,6 +143,12 @@ def test(image, profile, work, kib=12, benchmark=False, directory=False):
             monitor += [f'trace exec {addr:04x}' for addr in points.values()]
         monitor += [f'break {marker:04x}',
                     'g', f'delete {number}' if check_irq else 'delete', 'stopwatch', 'stopwatch reset']
+        if directory in ('poll', 'poll-search') and marker == 0x5f02:
+            from zpm3_poll import poll_commands
+            from media_contents import contents
+            system = contents(image)[0][0, b'CPM+    SYS']
+            monitor += poll_commands(work, system, image.stem, '1571', target=0,
+                                     search=directory == 'poll-search')
         if directory == 'fixed' and marker in (0x5f04, 0x5f06):
             monitor += media_commands(table, restore=marker == 0x5f06)
     if serial:
@@ -179,6 +185,8 @@ def test(image, profile, work, kib=12, benchmark=False, directory=False):
         stats = profile_directory(log, times, points)
         if directory == 'fixed':
             assert stats['lookups']['invalidate'] == stats['scans']['invalidate'] == 0
+        if directory in ('poll', 'poll-search'):
+            assert stats['lookups']['read'] == stats['lookups']['invalidate'] == 0, stats
         print(json.dumps(stats), flush=True)
     if printer == 1 and (work / 'printer.out').read_bytes() != b'K':
         raise ValueError('IEC printer output mismatch')
@@ -213,8 +221,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--benchmark-kib', type=int, choices=range(1, 32), metavar='1..31',
                         help='measure file reads without running the drive-copy regressions')
-    parser.add_argument('--directory', choices=['normal', 'fixed', 'late'],
-                        help='trace ZPM3 with normal layout, unchanged media or the test file last')
+    parser.add_argument('--directory', choices=['normal', 'fixed', 'late', 'poll', 'poll-search'],
+                        help='trace ZPM3 with normal layout, unchanged media, late file or drive polling')
     parser.add_argument('profiles', nargs='*')
     options = parser.parse_args()
     if options.directory and not options.benchmark_kib:

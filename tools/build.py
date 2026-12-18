@@ -16,7 +16,7 @@ hardware = variant.removesuffix('-zccp')
 geo = hardware.endswith('-geo')
 parts = hardware.removesuffix('-geo').split('-')
 profile = parts.pop(0)
-mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head', 'dir4', 'cpir', 'hash', 'combined') else None
+mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combined') else None
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
     parts.pop(0)
@@ -102,9 +102,10 @@ with tempfile.TemporaryDirectory() as tmp:
                 data = data.replace(b'cxramdsk', b'cxgeo')
                 data = b'mac geoinit $$pz-s\n' + data
             data = data.replace(b'\n', b'\r\n') + b'\x1a'
-        if mode == 'dir4' and src.name == 'GENCPM.DAT':
-            data = data.replace(b'NDIRRECA = 02', b'NDIRRECA = 04')
-            data = data.replace(b'NDTARECA = 14', b'NDTARECA = 12')
+        if mode in ('dir1', 'dir3', 'dir4') and src.name == 'GENCPM.DAT':
+            directories = int(mode[-1])
+            data = data.replace(b'NDIRRECA = 02', f'NDIRRECA = {directories:02X}'.encode())
+            data = data.replace(b'NDTARECA = 14', f'NDTARECA = {22-directories:02X}'.encode())
         if src.name == 'GENCPM.DAT' and not geo and port != 'df00':
             data = data.replace(b'HASHDRVM = Y', b'HASHDRVM = N')
         if src.name == 'GENCPM.DAT' and (tpa60 or geo):

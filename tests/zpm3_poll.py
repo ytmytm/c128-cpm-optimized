@@ -1,4 +1,4 @@
-"""Test-only ZPM3 media checks on B: via the existing IEC channel."""
+"""Test-only ZPM3 media checks on A: or B: via the existing IEC channel."""
 
 import re
 import shutil
@@ -28,7 +28,7 @@ def assemble(work, name, symbols=''):
     run('objcopy', '-I', 'ihex', '-O', 'binary', obj, name + '.COM')
 
 
-def poll_commands(work, system, profile, drive):
+def poll_commands(work, system, profile, drive, target=1, search=False):
     # Both snippets occupy spare 40-column screen RAM in this 80-column fixture.
     bank, code = linked_bdos(system)
     assert code[0x1E9C:0x1E9F] == b'\xcc' + (bank + 0x11BF).to_bytes(2, 'little')
@@ -36,6 +36,7 @@ def poll_commands(work, system, profile, drive):
     fun65 = fun65_address(profile)
     flag = 0x25 if drive == '1581' else 0x1C
     symbols = (
+        f'target equ {target}\nsearch equ {int(search)}\n'
         f'fun65 equ 0{fun65:04x}h\ndrive equ 0{bank + 0x2824:04x}h\ninvalidate equ 0{bank + 0x11BF:04x}h\n'
     )
     assemble(work, 'SWAPPOLL', symbols)
@@ -50,6 +51,7 @@ def poll_commands(work, system, profile, drive):
             'mr.bin',
             f'-Den_kernal={kernal}',
             f'-Dflag={flag}',
+            f'-Dchannel={15+target}',  # FAST8502 set$drv$num, boot unit 8
             root / 'tests/swap-poll.asm',
         ],
         cwd=work,

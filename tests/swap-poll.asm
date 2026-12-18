@@ -1,8 +1,8 @@
-; Monitor-only 8502 probe for an already open B: command channel.
+; Monitor-only 8502 probe for an already open command channel.
 ; The probe never resets a drive flag. Only the literal zero reply is clean.
 * = $2000
     jsr en_kernal
-    ldx #16
+    ldx #channel
     jsr $ffc9
     bcs failed
     ldy #0
@@ -17,7 +17,7 @@ send:
     cpy #6
     bne send
     jsr $ffcc
-    ldx #16
+    ldx #channel
     jsr $ffc6
     bcs failed
     jsr $ffcf
