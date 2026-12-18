@@ -76,7 +76,29 @@ The [VDC demo slideshow](demo.md) is a presentation artifact, separate from perf
 
 ## ZPM3 disk optimizations
 
-The default `OPT_ZPM3=y` integrates the `mfmdir` path with Simeon Cran’s ZPM3 and the C128 BIOS. Local work corrected reversed buffer-head comparison, shortened buffer and function searches, and optimized the resident hash and console paths. The BIOS retains directory entries after a successful media check, groups native 1581 MULTIO reads within a head, and write-protects detected replacements until drive reset. A recognized 1571 gets an independent readback on ambiguous MFM write status 7. The [1581 fault tests](zpm3-crc.md) cover partial transfers and recovery. The [current application comparison](bios-optimization-integration.md#incremental-zpm3-effect) isolates the effect of this switch. The following studies document the path to these defaults.
+### Changes shipped in v20261218
+
+The default `OPT_ZPM3=y` applies these local changes to Simeon Cran’s ZPM3 and the C128 BIOS in both CCP and ZCCP images. The [application benchmarks](bios-optimization-integration.md#incremental-zpm3-effect) measure their combined effect with the other BIOS switches held constant.
+
+| Component | Change | Effect |
+| --- | --- | --- |
+| ZPM3, banked BDOS | [Buffer list head](zpm3-20k.md) | Read the first buffer’s address in the correct byte order so a hit at the front of the list takes the short path. |
+| ZPM3, banked BDOS | [Buffer search](zpm3-review.md) | Check the drive and low record byte first. Compare the remaining bytes only for likely matches, keeping the existing replacement and writeback rules. |
+| ZPM3, banked BDOS | [Function lookup](zpm3-review.md) | Stop scanning each sorted table as soon as an entry exceeds the requested BDOS function number. |
+| ZPM3, resident BDOS | [Directory hash search](zpm3-directory.md) | Update the search counters with fewer instructions after a hash mismatch. A matching hash still requires checking the directory entry. |
+| ZPM3, resident BDOS | [Console output](zpm3-directory.md) | Use the Z80 `CPIR` instruction to check the five special characters handled by BDOS function 2. |
+| ZPM3 and BIOS | [Directory reuse](zpm3-io.md) | When the drive confirms the disk is unchanged, repeated opens and searches can use directory records already in RAM. |
+| ZPM3 and BIOS | [Disk changes](zpm3-linked.md) | Invalidate the affected drive’s buffers on a detected swap, even when both disks have identical directories. |
+| ZPM3 and BIOS | [Write protection](zpm3-mfmdir.md) | Mark a detected replacement read-only until drive reset to block writes through old file control blocks. Check again before physical writes, including pending flushes. |
+| BIOS, 1581 | [Grouped reads](zpm3-crc.md) | Read consecutive sectors on native Commodore disks in one Burst command up to the next 5 KiB head boundary. Writes remain individual. |
+| BIOS, 1571 MFM | [Disk change detection](zpm3-mfm-guard.md) | Verify the DOS 310654-05 disk-change routine before clearing its latch. Other firmware retains the conservative directory refresh. |
+| BIOS, 1571 MFM | [Write verification](zpm3-mfmdir.md) | On recognized firmware, resolve ambiguous status 7 after a single-sector write by reading back the sector and comparing every byte with the DMA buffer in bank 0 or 1. |
+
+See [Changing floppies](performance.md#changing-floppies) for safe handling and firmware limits.
+
+### Experiments and verification
+
+The reports below describe successive builds. The clean CLOSE shortcut and grouped 1571 MFM reads stayed experimental.
 
 The [linked media experiment](zpm3-linked.md) addresses a local finding in ZPM3. A 1571 disk exchange could return cached data from the previous disk when the two directories matched. The opt-in `-media` build checks the drive latch, invalidates the selected drive's buffers and rejects pending writes across detected exchanges. The swap guest checks both payloads and the replacement image. The test notes record the accompanying BCB, hash and console changes, emulator results and hardware limitations.
 
