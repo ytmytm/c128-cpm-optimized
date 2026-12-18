@@ -1,4 +1,4 @@
-"""1571 IBM-8 DS tests with the private VICE MFM fixture."""
+"""1571 MFM tests with the private VICE MFM fixture."""
 import json
 import os
 from pathlib import Path
@@ -15,13 +15,19 @@ profile, size, mode, folder = sys.argv[1:]
 work = Path(folder).resolve()
 work.mkdir(exist_ok=False, parents=True)
 kib = int(size)
-assert kib in (8, 10, 12) and (mode == 'swap' or kib == 8)
+fmt = os.getenv('MFM_FORMAT', 'ibm')
+# BIOS directory offset in physical disk order, after the reserved tracks.
+sector, directory = {'ibm': (512, 8192), 'kaypro': (512, 5120), 'maxi': (1024, 0)}[fmt]
+offset = 39*8192+2048 if fmt == 'ibm' else directory + 77*2048
+assert kib in ((8, 10, 12, 20, 22) if fmt == 'maxi' else (8, 10, 12)) and (mode == 'swap' or kib == 8)
 dirty = {'verify': 0, 'control': 16, 'swap': 0, 'close': 16, 'open': 15, 'flush': 48}[mode]
 disk = root/'build'/profile
 system = (disk/'CPM+.SYS').read_bytes()
 read = int.from_bytes(system[4:6], 'little') + 39
 guest = 'MFMRW' if mode == 'verify' else 'SWAP'
-symbols = f'endpage equ {32+4*kib}\npayload equ 1\ndirty equ {dirty}\nopened equ 0\nother equ 0\n'
+# Keep the return checkpoints and status bytes above the file DMA range.
+mark = 0x7f30 if kib > 12 else 0x5f30
+symbols = f'mark equ {mark:04x}h\nendpage equ {32+4*kib}\npayload equ 1\ndirty equ {dirty}\nopened equ 0\nother equ 0\n'
 assemble(work, guest, symbols)
 shutil.copyfile(disk.with_suffix('.d71'), work/'boot.d71')
 (work/'PROFILE.SUB').write_bytes((guest + '\r\n\x1a').encode())
@@ -34,25 +40,28 @@ def payload(tag):
 
 
 def medium(tag):
-    # 40 cylinders x 2 heads x 8 sectors. Unused container tail is padding.
+    # Physical order, with the unused D81 tail padded.
     image = bytearray([229])*819200
     blocks = bytes(range(77, 77+kib//2)).ljust(16, b'\0')
-    image[8192:8192+32] = b'\0MEDIA   BIN' + bytes([0, 0, 0, 8*kib]) + blocks
+    extent, records = divmod(8*kib-1, 128)
+    image[directory:directory+32] = b'\0MEDIA   BIN' + bytes([extent, 0, 0, records+1]) + blocks
     data = payload(tag)
-    for i in range(2*kib):
-        track, sector = divmod(8+77*4+i, 8)
-        side = int(track >= 40)
-        pos = (79-track if side else track)*8192 + side*4096 + sector*512
-        image[pos:pos+512] = data[i*512:(i+1)*512]
+    if fmt == 'ibm':
+        for i in range(2*kib):
+            track, slot = divmod(8+77*4+i, 8)
+            side = int(track >= 40)
+            pos = (79-track if side else track)*8192 + side*4096 + slot*512
+            image[pos:pos+512] = data[i*512:(i+1)*512]
+    else:
+        image[offset:offset+len(data)] = data
     (work/f'{tag}.d81').write_bytes(image)
     return image
 
 
 first = medium(1)
 second = medium(3)
-offset = 39*8192+2048
 mixed = second.copy()
-mixed[offset:offset+512] = first[offset:offset+512]
+mixed[offset:offset+sector] = first[offset:offset+sector]
 if mode == 'verify':
     # The caller provides a copy of the replacement from the CLOSE diagnostic.
     image = (work.parent/'3.d81').read_bytes()
@@ -60,8 +69,13 @@ if mode == 'verify':
     (work/'1.d81').write_bytes(image)
 match, = re.finditer(rb'\xcd..\x04\x28\xfa\x05\x78\xfe\x01\x20\x16\x79\xe6\x04\x28\x02\x3e\x80\x32..\xcd(..)', system, re.S)
 pc = int.from_bytes(match[1], 'little') - 0x73
-choice = [f'break {pc:04x}', 'g', 'bank ram', '> fd5f 63 fd 65 fd 56 00', 'g', 'delete',
-          'bank vdc', 'bsave "choice48" 0 0000 07cf', 'bank ram', '> fd5f 63 fd 65 fd 01 04', 'bank cpu']
+choice = []
+if fmt != 'maxi':  # Maxi is the only match. KayPro IV is first, IBM-8 DS second.
+    choice = [f'break {pc:04x}', 'g']
+    if fmt == 'ibm':
+        choice += ['bank ram', '> fd5f 63 fd 65 fd 56 00', 'g']
+    choice += ['delete', 'bank vdc', 'bsave "choice48" 0 0000 07cf', 'bank ram',
+               '> fd5f 63 fd 65 fd 01 04', 'bank cpu']
 start = [f'trace exec {read:04x}', f'trace exec {read+3:04x}', 'stopwatch reset']
 diagnose = mode in ('open', 'close', 'control')
 mon = []
@@ -70,7 +84,7 @@ markers = '06123' if diagnose else '0612354'
 if mode == 'verify':
     mon += choice
     markers = '0123'
-page = '5f4' if mode == 'verify' else '5f3'
+page = '5f4' if mode == 'verify' else f'{mark >> 4:x}'
 for marker in markers:
     addr = page + marker
     mon += [f'break {addr} if HL == ${addr}', 'g', 'delete']
@@ -98,7 +112,7 @@ if diagnose:
     fail = re.search(r' ([0-9A-F]{4}) 76 +FAIL:', listing)[1].lower()
     close = re.search(r' ([0-9A-F]{4}) CA....\s+JZ\s+FAIL', listing.split('CLOSE:')[1])[1].lower()
     mon += [f'trace exec {close}', f'break {fail}', 'break 5f35 if HL == $5f35', 'g', 'r', 'stopwatch']
-mon += ['bank ram01', f'bsave "reset" 0 2000 {end:x}', 'bsave "status" 0 6000 6005', 'detach 9', 'quit']
+mon += ['bank ram01', f'bsave "reset" 0 2000 {end:x}', f'bsave "status" 0 {mark+0xd0:x} {mark+0xd5:x}', 'detach 9', 'quit']
 (work/'test.mon').write_text('\n'.join(mon)+'\n')
 with (work/'vice.log').open('w') as log:
     subprocess.run([os.environ['X128'], '-default', '-directory', os.environ['VICE_DATA'], '-console', '-warp',
@@ -108,16 +122,17 @@ with (work/'vice.log').open('w') as log:
                     'monitor', '-limitcycles', '210000000'], cwd=work, stdout=log, stderr=log, timeout=180, check=True)
 trace = (work/'monitor').read_text().lower()
 assert re.findall(rf'\.c:{page}([0-6]) +c9 +ret', trace) == list(markers)
-assert b'IBM-8 DS' in (work/'choice48').read_bytes()
+if choice:
+    assert (b'KayPro IV' if fmt == 'kaypro' else b'IBM-8 DS') in (work/'choice48').read_bytes()
 parts = trace.split('stopwatch:')[:-1]
 assert len(parts) == 3
 result = dict(cycles=list(map(int, re.findall(r'stopwatch: +(\d+)', trace))),
               reads=[x.count(f'.c:{read:04x} ') for x in parts],
               writes=[x.count(f'.c:{read+3:04x} ') for x in parts])
 if mode == 'verify':
-    assert (work/'reset').read_bytes() == payload(1)[:512] + payload(3)[512:]
+    assert (work/'reset').read_bytes() == payload(1)[:sector] + payload(3)[sector:]
     assert (work/'1.d81').read_bytes() == mixed
-    result.update(old_bytes=512)
+    result.update(old_bytes=sector)
 else:
     for name in ('cold', 'warm'):
         assert (work/name).read_bytes() == payload(1)
@@ -141,7 +156,7 @@ else:
         result['final_close_hl'] = re.search(rf'\.;{fail} (?:\w+ ){{3}}(\w+)', trace)[1]
         assert (work/'reset').read_bytes() == payload(1)
         assert (work/'3.d81').read_bytes() == (second if mode == 'control' else mixed)
-        result['replaced_bytes'] = 0 if mode == 'control' else 512
+        result['replaced_bytes'] = 0 if mode == 'control' else sector
     else:
         assert (work/'reset').read_bytes() == payload(3)
         assert (work/'3.d81').read_bytes() == second

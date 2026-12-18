@@ -1,26 +1,27 @@
-; The host changes unit 9 at 5F32. PAYLOAD also checks the file up to ENDPAGE.
+; The host changes unit 9 at mark+2. PAYLOAD also checks the file up to ENDPAGE.
 	maclib	symbols
+result	equ	mark+0d0h
 	org	100h
 	lxi	h,0c9c9h
-	shld	5f30h
-	shld	5f32h
-	shld	5f34h
-	lxi	h,5f30h
-	call	5f30h
+	shld	mark
+	shld	mark+2
+	shld	mark+4
+	lxi	h,mark
+	call	mark
 	if	payload
 	call	open
-	lxi	h,5f36h
+	lxi	h,mark+6
 	mvi	m,0c9h
-	call	5f36h
+	call	mark+6
 	mvi	a,1
 	sta	reading+1	; skip data only during the initial login
 	endif
 	call	open
-	sta	6000h
-	lxi	h,5f31h
-	call	5f31h
+	sta	result
+	lxi	h,mark+1
+	call	mark+1
 	call	open
-	sta	6001h
+	sta	result+1
 	if	(dirty ne 0) or opened
 	mvi	c,45
 	mvi	e,0ffh	; return disk errors to the caller
@@ -44,16 +45,16 @@
 	ora	a
 	jnz	fail
 	endif
-	lxi	h,5f32h
-	call	5f32h
+	lxi	h,mark+2
+	call	mark+2
 	; Allow time for the simulated drive door to close.
 	lxi	b,0
 delay:	dcx	b
 	mov	a,b
 	ora	c
 	jnz	delay
-	lxi	h,5f33h
-	call	5f33h
+	lxi	h,mark+3
+	call	mark+3
 	if	(dirty ne 0) or opened
 	if	other
 	lxi	d,second
@@ -62,21 +63,21 @@ delay:	dcx	b
 	endif
 	mvi	c,dirty+16*opened
 	call	5
-	shld	6004h
+	shld	result+4
 	endif
 	call	open
-	sta	6002h
-	lxi	h,5f35h
-	call	5f35h
+	sta	result+2
+	lxi	h,mark+5
+	call	mark+5
 	lxi	d,2
 	mvi	c,37
 	call	5
 	ora	a
 	jnz	fail
 	call	open
-	sta	6003h
-	lxi	h,5f34h
-	call	5f34h
+	sta	result+3
+	lxi	h,mark+4
+	call	mark+4
 	jmp	0
 openfile:	lxi	h,fcb+12
 	mvi	b,24

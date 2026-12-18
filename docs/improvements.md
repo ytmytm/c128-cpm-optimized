@@ -84,7 +84,7 @@ The [second ZPM3 review](zpm3-review.md) profiles Simeon Cran’s resident and b
 
 The [physical I/O experiment](zpm3-io.md) extends the local media check to reuse directory buffers on confirmed unchanged native disks and groups ZPM3 MULTIO reads within a Commodore 1581 head. The opt-in `-stream` build combines both. The report covers drive command counts, RAMBoard directory, exchange tests and error handling limitations.
 
-The [1571 IBM-8 DS experiment](zpm3-mfm.md) measures the 20-entry data cache on 512-byte sectors. It reproduces stale data and cross-disk writes in a private VICE model with both baseline and optimized ZPM3.
+The [1571 MFM experiment](zpm3-mfm.md) measures the 20-entry cache with 512-byte IBM-8 DS and KayPro IV sectors and 1024-byte Maxi 1571 sectors. It reproduces stale data and cross-disk writes in a private VICE model with both baseline and optimized ZPM3.
 
 ## Comparison material
 
