@@ -17,14 +17,20 @@ from zpm3_profile import directory_table, media_commands
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('drive', choices=['1541', '1571', '1581', 'gp'])
-parser.add_argument('mode', choices=['normal', 'fixed', 'poll', 'media'])
+parser.add_argument('mode', choices=['normal', 'fixed', 'poll', 'media', 'lookup', 'clean'])
 parser.add_argument('work', type=Path)
 parser.add_argument('--read-only', action='store_true')
 parser.add_argument('--payload', action='store_true', help='compare 12 KiB files with identical directories')
-parser.add_argument('--dirty', choices=['close', 'open', 'flush'], help='exchange with an uncommitted record before the specified call')
+parser.add_argument('--dirty', choices=['close', 'open', 'flush', 'other'], help='exchange with an uncommitted record before the specified call')
+parser.add_argument('--open-swap', action='store_true', help='exchange before closing an unmodified file')
 args = parser.parse_args()
+if args.open_swap:
+    if args.dirty or args.mode not in ('media', 'lookup', 'clean') or args.drive == 'gp':
+        parser.error('open-swap requires a linked native-format build without --dirty')
+    args.payload = True
+linked = args.mode in ('media', 'lookup', 'clean')
 if args.dirty:
-    if args.mode != 'media' or args.read_only or args.drive == 'gp':
+    if not linked or args.read_only or args.drive == 'gp':
         parser.error('dirty requires media mode and writable native-format disks')
     args.payload = True
 if args.payload and args.mode == 'fixed':
@@ -40,9 +46,10 @@ def run(*cmd, **kwargs):
     subprocess.run(cmd, check=True, cwd=work, timeout=180, **kwargs)
 
 
-dirty = {None: 0, 'close': 16, 'open': 15, 'flush': 48}[args.dirty]
-assemble(work, 'SWAP', f'payload equ {int(args.payload)}\ndirty equ {dirty}\n')
-profile = 'expanded-media' if args.mode == 'media' else 'expanded'
+dirty = {None: 0, 'close': 16, 'open': 15, 'flush': 48, 'other': 16}[args.dirty]
+assemble(work, 'SWAP', f'payload equ {int(args.payload)}\ndirty equ {dirty}\n'
+         f'opened equ {int(args.open_swap)}\nother equ {int(args.dirty == "other")}\n')
+profile = 'expanded-' + args.mode if linked else 'expanded'
 shutil.copyfile(root / 'build' / (profile + '.d71'), work / 'boot.d71')
 (work / 'PROFILE.SUB').write_bytes(b'SWAP\r\n\x1a')
 for f in ('profile.sub', 'ed.com'):
@@ -60,6 +67,9 @@ def medium(name, size):
     run(tools / 'cformat', '-1' if single else '-2', path, capture_output=True)
     (work / 'MEDIA.BIN').write_bytes(payload(size) if args.payload else bytes([size]) * size * 128)
     run(tools / 'ctools', path, 'p', 'MEDIA.BIN', capture_output=True)
+    if args.dirty == 'other':
+        (work / 'OTHER.BIN').write_bytes(bytes(128))
+        run(tools / 'ctools', path, 'p', 'OTHER.BIN', capture_output=True)
     if drive == '1581':
         raw = pack(path.read_bytes(), (root / 'assets/1581-system-track.bin').read_bytes(), [])
         if args.drive == 'gp':
@@ -143,6 +153,8 @@ if args.drive == 'gp':
 trace = (work / 'monitor').read_text().lower()
 assert re.findall(r'\.c:5f3([0-5]) +c9 +ret', trace) == list('012354')
 result = list((work / 'result').read_bytes())
+if args.open_swap:
+    assert result[4:] == ([0, 0] if args.mode == 'clean' else [255, 1]), result
 if args.dirty:
     memory = (work / 'dirty').read_bytes()
     def pointer(addr):
@@ -161,11 +173,12 @@ assert result == ([96] * 4 if args.payload else [1, 1, 1 if args.mode == 'fixed'
 *cold, cycles = re.findall(r'stopwatch: +(\d+)', trace)
 reads = [p.count(f'.c:{read:04x} ') for p in trace.split('stopwatch:')]
 if not args.payload:
-    expected = args.mode == 'normal' or (args.mode == 'media' and args.drive == 'gp')
+    expected = args.mode == 'normal' or (linked and args.drive == 'gp')
     assert reads[0] == int(expected) and bool(reads[1]) == (args.mode != 'fixed'), reads
 stats = {
     'drive': args.drive,
     'dirty': args.dirty,
+    'open_swap': args.open_swap,
     'read_only': args.read_only,
     'mode': args.mode,
     'records': result,

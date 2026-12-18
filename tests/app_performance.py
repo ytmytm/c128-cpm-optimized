@@ -25,6 +25,7 @@ media = parser.add_mutually_exclusive_group()
 media.add_argument('--poll-media', action='store_true', help='probe 1581 unit 9 before OPEN and CLOSE')
 media.add_argument('--poll-search', action='store_true', help='also probe before Search First on B:')
 media.add_argument('--fixed-media', action='store_true', help='simulate non-swappable media for the local ZPM3 benchmark')
+media.add_argument('--profile-zpm', action='store_true', help='measure linked ZPM3 paths in a session')
 parser.add_argument('--output', type=Path, default=root/'build/application-benchmark')
 args = parser.parse_args()
 full_banks = args.image.stem.startswith('expanded')
@@ -247,6 +248,15 @@ def trial(system, workload, optimized=False):
                 'break 5f02 if HL == $5f02', 'g', 'stopwatch', 'delete', 'stopwatch reset',
                 'break 5f03 if HL == $5f03', 'g', 'stopwatch', 'r', 'bank vdc',
                 'bsave "screen" 0 0000 07cf', 'detach 9', 'detach 8', 'quit']
+    if args.profile_zpm:
+        from zpm3_profile import session_costs, session_points
+        assert system == 'ours' and workload == 'session'
+        points = session_points(system_data)
+        for marker in ('5f02', '5f03'):
+            pos = monitor.index(f'break {marker} if HL == ${marker}')
+            # Function 0 transfers to WBOOT without a resident RET.
+            monitor[pos:pos] = [f'trace exec {pc:04x}' + (' if C != $00' if pc == points['bdos'][0] else '')
+                                for pair in points.values() for pc in pair]
     if args.fixed_media:
         from zpm3_profile import directory_table, media_commands
         assert system == 'ours'
@@ -267,7 +277,7 @@ def trial(system, workload, optimized=False):
         assert resident.count(tail) == 1
         pos = resident.index(tail)
         page = resident[pos-1]
-        loads = '5e 23 56' if any(part in source.stem.split('-') for part in ('head', 'combined')) else '56 23 5e'
+        loads = '5e 23 56' if any(part in source.stem.split('-') for part in ('head', 'combined', 'media', 'ordered', 'walk', 'lookup', 'clean')) else '56 23 5e'
         assert resident[pos-9:pos] == bytes.fromhex(f'2a 6c {page:02x} {loads} 2a 68 {page:02x}')
         head_ret = (page - 0x28)*256 + 0x2adf
     if workload in sessions:
@@ -353,6 +363,8 @@ def trial(system, workload, optimized=False):
                   boot_image_sha256=digest(source.read_bytes()), application_disk_sha256=digest(data),
                   rom_sha256=digest(rom.read_bytes()),
                   application_hashes={name:digest(content) for name,content in tools})
+    if args.profile_zpm:
+        result['paths'] = [session_costs(part, points) for part in trace.split('Stopwatch:')[:2]]
     if args.fixed_media:
         result['fixed_media'] = True
     if args.poll_media or args.poll_search:
@@ -364,11 +376,14 @@ def trial(system, workload, optimized=False):
     if probe:
         result['bios_reads'] = reads
         if trace_head:
+            # A directory relink during warm boot after CACHE.COM's DONE
+            # belongs to the CCP, outside the verified record sequence.
+            transfers = [re.split(r'\.C:5f04 +C9 +RET', part, flags=re.I)[0] for part in intervals]
             for field, address, opcode in [('hits', head_ret, 'C8'), ('relinks', head_ret+1, '18')]:
                 result[field] = [len(re.findall(fr'\.C:{address:04x} +{opcode} ', part, re.I))
-                                 for part in intervals]
+                                 for part in transfers]
             assert min(result['hits']) > 0
-            if source.stem in ('expanded-head-d700', 'expanded-combined-d700'):
+            if loads == '5e 23 56':
                 if workload == 'single':
                     assert result['relinks'] == [0, 0]
                 else:

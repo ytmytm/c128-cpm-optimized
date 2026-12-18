@@ -1828,6 +1828,23 @@ media$known:
 	cmp	m
 	jnz	media$dir	; let the BIOS prompt for the right disk
 media$ready:
+	if	zclean
+	extrn	@vinfo
+; ZPM3 17A9 returns early for a clean FCB. Defer checking the
+; latch only when there are no dirty data buffers on this drive.
+	mov	a,b
+	cpi	16
+	jrnz	check$latch
+	lhld	@vinfo
+	lxi	d,14
+	dad	d
+	mov	a,m
+	ora	a
+	jp	check$latch
+	mvi	b,0		; scan before polling
+	jr	media$scan
+check$latch:
+	endif
 	mov	a,c
 	push	b
 	call	media$probe
@@ -1844,6 +1861,7 @@ media$changed:
 ; discarding pending writes. On a real change never flush old BCBs.
 	inr	a
 	jrz	media$fail
+media$scan:
 	call	media$head
 	mov	a,l
 	ana	h
@@ -1865,7 +1883,14 @@ media$next:
 	mov	a,m
 	ora	a
 	jrz	media$clean
+	if	zclean
+	mov	a,b
+	ora	a
+	mvi	b,16
+	jrz	check$latch	; dirty BCB, restore CLOSE and poll normally
+	else
 	mvi	b,16		; force error even if OPEN found the dirty BCB
+	endif
 	jr	media$drop
 media$clean:
 	lxi	d,9
@@ -1876,6 +1901,11 @@ media$link:
 	dad	d
 	jr	media$next
 media$drop:
+	if	zclean
+	mov	a,b
+	ora	a
+	rz			; unmodified CLOSE with no pending data
+	endif
 	push	b
 	call	media$data
 	call	media$dir

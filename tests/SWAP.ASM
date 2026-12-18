@@ -21,11 +21,20 @@
 	call	5f31h
 	call	open
 	sta	6001h
-	if	dirty ne 0
+	if	(dirty ne 0) or opened
 	mvi	c,45
 	mvi	e,0ffh	; return disk errors to the caller
 	call	5
+	if	other
+	lxi	d,second
+	mvi	c,15
+	call	5
+	inr	a
+	jz	fail
+	endif
 	call	openfile
+	endif
+	if	dirty ne 0
 	lxi	d,2000h
 	mvi	c,26
 	call	5
@@ -45,9 +54,13 @@ delay:	dcx	b
 	jnz	delay
 	lxi	h,5f33h
 	call	5f33h
-	if	dirty ne 0
+	if	(dirty ne 0) or opened
+	if	other
+	lxi	d,second
+	else
 	lxi	d,fcb
-	mvi	c,dirty
+	endif
+	mvi	c,dirty+16*opened
 	call	5
 	shld	6004h
 	endif
@@ -112,4 +125,9 @@ fail:	hlt
 	jmp	fail
 fcb:	db	2,'MEDIA   BIN'
 	ds	24
+	if	other
+second:	db	2,'OTHER   BIN'
+	db	0,0,0,0,0,0,0,0,0,0,0,0
+	db	0,0,0,0,0,0,0,0,0,0,0,0
+	endif
 	end

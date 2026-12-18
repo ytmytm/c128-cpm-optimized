@@ -78,6 +78,8 @@ The [VDC demo slideshow](demo.md) is a presentation artifact, separate from perf
 
 The [linked media experiment](zpm3-linked.md) addresses a local finding in ZPM3. A 1571 disk exchange could return cached data from the previous disk when the two directories matched. The opt-in `-media` build checks the drive latch, invalidates the selected drive's buffers and rejects pending writes across detected exchanges. The swap guest checks both payloads and the replacement image. The test notes record the accompanying BCB, hash and console changes, emulator results and hardware limitations. Default images remain unchanged.
 
+The [second ZPM3 review](zpm3-review.md) profiles Simeon Cran’s resident and banked code. Local experiments shorten sorted function searches and buffer selection (`-lookup`) and defer a clean CLOSE probe (`-clean`). The report records linked-code comparisons, application timings, exchange tests and the changed CLOSE result.
+
 ## Comparison material
 
 The [application inventory and regression](application-testing.md) uses Microsoft BASIC-80 5.21 from XmikeX's 2018 reference disk against my BIOS, with synthetic arithmetic and file write/readback. It passes both hardware profiles and both TPA layouts with the original ROM. The timed matrix now covers Turbo Pascal 3.00A and WordStar 3.00 as well. These applications and MBASIC are included on D81 at my request. dBASE and TE_C128 remain candidates for subsequent workloads; personal data stays outside tests and releases.

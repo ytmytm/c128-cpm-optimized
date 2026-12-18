@@ -75,3 +75,34 @@ def profile_directory(log, times, points):
     assert report['scans']['first'] == 8 and report['scans']['next'] > 0
     assert report['cold']['read']
     return report
+
+
+def session_points(system):
+    """Pairs of trace points in the linked -media family, including nested costs."""
+    bank, code = linked_bdos(system)
+    res = int(re.search(rb'RESBDOS3 SPR +([0-9A-F]{4})', system[:256])[1], 16)
+    bios = int.from_bytes(system[4:6], 'little')
+    points = {'bdos': (res+0x27, res+0x30f), 'banked': (res+0x11a, res+0x121)}
+    for label, offset, target in [('read', 0xe8a, bios+39), ('write', 0xe7e, bios+42),
+                                  ('lookup', 0x28e5, bank+0x2a08)]:
+        assert code[offset+1:offset+3] == target.to_bytes(2, 'little')
+        points[label] = bank+offset, bank+offset+3
+    # The conditional lookup includes the cost of the untaken CALL.
+    probe, = re.finditer(rb'\xfe\x24\x3e\x1c\x20\x02\x3e\x25\x32\x06\xfd\x3e\x14\xc3', code)
+    target = (bank + probe.start()).to_bytes(2, 'little')
+    for label, prefix in [('media_check', b'\x79\xc5'), ('write_check', b'\xf5')]:
+        pattern = prefix + b'\xcd' + target
+        assert code.count(pattern) == 1
+        pc = bank + code.index(pattern) + len(prefix)
+        points[label] = pc, pc+3
+    return points
+
+
+def session_costs(trace, points):
+    events = re.findall(r'(?im)^\.C:([0-9a-f]{4}) +[0-9a-f]{2} .*? +(\d+) *$', trace)
+    costs = {}
+    for label, (start, end) in points.items():
+        stamps = [(int(pc, 16), int(t)) for pc, t in events if int(pc, 16) in (start, end)]
+        assert stamps and [pc for pc, _ in stamps] == [start, end] * (len(stamps)//2), label
+        costs[label] = [len(stamps)//2, sum(b-a for (_, a), (_, b) in zip(stamps[::2], stamps[1::2]))]
+    return costs
