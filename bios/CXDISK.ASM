@@ -570,6 +570,11 @@ dsk$B$out:
 	DSEG
 read$154X:
 	call	get$drv$info
+	if	zburst
+	cpi	dsk$1581
+	jz	burst$read
+	ana	a
+	endif
 	jm	mfm$rd
 	call	set$up$GCR		; compute effective track and sector
 login$rd:
@@ -654,6 +659,10 @@ done$rd$1571:
 ;
 ;
 write$154X:
+	if	zburst
+	xra	a
+	sta	@cnt
+	endif
 	call	get$drv$info
 	jm	mfm$wr
 	if	zmedia
@@ -694,6 +703,10 @@ wr$slow:
 test$error$pop:
 	pop	psw
 test$error:
+	if	zburst
+	xra	a
+	sta	@cnt
+	endif
 	ei
 	lda	vic$data
 	ani	0fh			; check for disk error or media change
@@ -1800,6 +1813,48 @@ local$DMA:
 status$atr	equ	0
 offset:		db	0
 
+	if	zburst
+	dseg
+; Native 1581 only. MULTIO counts consecutive 1 KiB BIOS sectors.
+; Bit 7 marks a run already started. Restart on each 5 KiB head.
+burst$read:
+	lda	@cnt
+	ora	a
+	jrz	burst$one
+	mov	b,a
+	ani	7fh
+	mov	c,a
+	dcr	a
+	jrz	burst$last
+	ori	80h
+burst$last:
+	sta	@cnt
+	lda	@sect
+	ora	a
+	jrz	burst$start
+	bit	7,b
+	jrz	burst$start
+	xra	a			; already copied by the preceding command
+	ret
+burst$start:
+	mov	b,a
+	mvi	a,5
+	sub	b
+	cmp	c
+	jrc	burst$size
+	mov	a,c
+burst$size:
+	add	a			; two 512-byte sectors per KiB
+	push	psw
+	call	c1581$adj
+	pop	psw
+	sta	vic$count
+	jmp	rd$fast
+burst$one:
+	call	c1581$adj
+	jmp	rd$fast
+	endif
+
 	if	zmedia
 	dseg
 ; ZPM3 calls here for removable directory operations. GENCPM places
@@ -1850,12 +1905,16 @@ check$latch:
 	call	media$probe
 	pop	b
 	jnz	media$changed
+	if	zkeep
+	ret			; native drive reports unchanged media
+	else
 	mov	a,b
 	cpi	15
 	rz
 	cpi	16
 	rz
 	jmp	media$dir
+	endif
 media$changed:
 ; A failed probe cannot confirm a change. Report an error without
 ; discarding pending writes. On a real change never flush old BCBs.

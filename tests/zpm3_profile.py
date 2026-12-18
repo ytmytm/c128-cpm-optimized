@@ -106,3 +106,11 @@ def session_costs(trace, points):
         assert stamps and [pc for pc, _ in stamps] == [start, end] * (len(stamps)//2), label
         costs[label] = [len(stamps)//2, sum(b-a for (_, a), (_, b) in zip(stamps[::2], stamps[1::2]))]
     return costs
+
+
+def read_points(system):
+    """Count commands at RDFAST and 512-byte sectors at RDMULTISECT."""
+    bank, code = linked_bdos(system)
+    read, = re.finditer(rb'\x3e\x03\xcd..\xe6\x0e\x20.\xcd..\x14\x1c\xcd..'
+                        rb'\x01\x00\xdd\xed\x78\xee\x10\xed\x79\x3a\x05\xfd\xf5\xd5', code, re.S)
+    return {'read_commands': bank + read.start(), 'sectors_512': bank + read.end() - 2}

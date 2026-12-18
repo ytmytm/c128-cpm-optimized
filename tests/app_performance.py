@@ -15,7 +15,7 @@ from d81 import pack, toolkit_files
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--image', type=Path, default=root/'build/standard.d81')
-parser.add_argument('--workloads', nargs='+', choices=['controls', 'launch', 'switch', 'edit', 'session', 'qterm', 'pip', 'single', 'multi', 'scatter', 'overwrite', 'com', 'basic', 'pascal', 'wordstar', 'type'],
+parser.add_argument('--workloads', nargs='+', choices=['controls', 'launch', 'switch', 'edit', 'session', 'qterm', 'pip', 'single', 'multi', 'multi128', 'scatter', 'overwrite', 'com', 'basic', 'pascal', 'wordstar', 'type'],
                     default=['basic', 'pascal', 'wordstar', 'type'])
 parser.add_argument('--systems', nargs='+', choices=['stock', 'zpm', 'ours'], default=['stock', 'zpm', 'ours'])
 parser.add_argument('--rom-project', type=Path, default=root.parent/'c128-z80-rom-optimized')
@@ -95,6 +95,7 @@ commands = {
     'single': ['PROBE DATA.BIN'],
     'scatter': ['PROBE DATA.BIN'],
     'multi': ['PROBE DATA.BIN'],
+    'multi128': ['PROBE DATA.BIN'],
     'overwrite': ['PROBE DATA.BIN'],
     'com': ['PROBE'],
     'controls': ['PROBE'],
@@ -165,7 +166,7 @@ def trial(system, workload, optimized=False):
         for name in ('INITACIA.COM', 'QTERM.COM'):
             payload[name] = file_from(source, name)
         payload['ECHO.CHT'] = b'-Q-Q-30-1-2-0-\r\n!Q\r\n\x1a'
-    probe = workload in ('single', 'multi', 'scatter', 'overwrite', 'com')
+    probe = workload in ('single', 'multi', 'multi128', 'scatter', 'overwrite', 'com')
     if workload == 'controls':
         assert system == 'ours'
         # Direct BDOS 2 calls bracketed by unique RETs in the guest.
@@ -182,8 +183,9 @@ def trial(system, workload, optimized=False):
             shutil.copyfile(root/'tools/cpm'/name, guest/name.upper())
         asm = 'OVERWRITE.ASM' if workload == 'overwrite' else 'CACHE.ASM'
         (guest/'CACHE.ASM').write_bytes((root/'tests'/asm).read_bytes().replace(b'\n', b'\r\n')+b'\x1a')
+        batch = {'multi': 8, 'multi128': 128}.get(workload, 1)
         (guest/'WORKLOAD.LIB').write_bytes(text(
-            f"batch equ {8 if workload == 'multi' else 1}\nscatter equ {int(workload == 'scatter')}\n"))
+            f"batch equ {batch}\nscatter equ {int(workload == 'scatter')}\n"))
         subprocess.run([root/'build/RunCPM'], cwd=work, input=b'mac cache $pz-s\nexit\n', check=True, capture_output=True)
         assert not re.search(rb'(?m)^[A-Z?](?: +\t|[0-9A-F]{4}[ \t])', (guest/'CACHE.PRN').read_bytes())
         obj = guest/'CACHE.HEX'
@@ -249,14 +251,15 @@ def trial(system, workload, optimized=False):
                 'break 5f03 if HL == $5f03', 'g', 'stopwatch', 'r', 'bank vdc',
                 'bsave "screen" 0 0000 07cf', 'detach 9', 'detach 8', 'quit']
     if args.profile_zpm:
-        from zpm3_profile import session_costs, session_points
+        from zpm3_profile import read_points, session_costs, session_points
         assert system == 'ours' and workload == 'session'
         points = session_points(system_data)
+        counts = read_points(system_data)
         for marker in ('5f02', '5f03'):
             pos = monitor.index(f'break {marker} if HL == ${marker}')
             # Function 0 transfers to WBOOT without a resident RET.
             monitor[pos:pos] = [f'trace exec {pc:04x}' + (' if C != $00' if pc == points['bdos'][0] else '')
-                                for pair in points.values() for pc in pair]
+                                for pair in points.values() for pc in pair] + [f'trace exec {pc:04x}' for pc in counts.values()]
     if args.fixed_media:
         from zpm3_profile import directory_table, media_commands
         assert system == 'ours'
@@ -277,7 +280,7 @@ def trial(system, workload, optimized=False):
         assert resident.count(tail) == 1
         pos = resident.index(tail)
         page = resident[pos-1]
-        loads = '5e 23 56' if any(part in source.stem.split('-') for part in ('head', 'combined', 'media', 'ordered', 'walk', 'lookup', 'clean')) else '56 23 5e'
+        loads = '5e 23 56' if any(part in source.stem.split('-') for part in ('head', 'combined', 'media', 'ordered', 'walk', 'lookup', 'burst', 'keep', 'stream', 'clean')) else '56 23 5e'
         assert resident[pos-9:pos] == bytes.fromhex(f'2a 6c {page:02x} {loads} 2a 68 {page:02x}')
         head_ret = (page - 0x28)*256 + 0x2adf
     if workload in sessions:
@@ -364,7 +367,13 @@ def trial(system, workload, optimized=False):
                   rom_sha256=digest(rom.read_bytes()),
                   application_hashes={name:digest(content) for name,content in tools})
     if args.profile_zpm:
-        result['paths'] = [session_costs(part, points) for part in trace.split('Stopwatch:')[:2]]
+        passes = trace.split('Stopwatch:')[:2]
+        result['paths'] = [session_costs(part, points) for part in passes]
+        for field, pc in counts.items():
+            result[field] = [part.lower().count(f'.c:{pc:04x} ') for part in passes]
+        for i, costs in enumerate(result['paths']):
+            assert 0 < result['read_commands'][i] <= costs['read'][0]
+            assert result['sectors_512'][i] == 2 * costs['read'][0]
     if args.fixed_media:
         result['fixed_media'] = True
     if args.poll_media or args.poll_search:

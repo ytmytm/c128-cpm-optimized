@@ -15,20 +15,22 @@ from d81 import pack
 from zpm3_poll import assemble, poll_commands
 from zpm3_profile import directory_table, media_commands
 
+linked_modes = ('media', 'lookup', 'burst', 'keep', 'stream', 'clean')
+dirty_calls = {'close': 16, 'open': 15, 'flush': 48, 'other': 16, 'delete': 19, 'make': 22, 'search': 17}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('drive', choices=['1541', '1571', '1581', 'gp'])
-parser.add_argument('mode', choices=['normal', 'fixed', 'poll', 'media', 'lookup', 'clean'])
+parser.add_argument('mode', choices=['normal', 'fixed', 'poll', *linked_modes])
 parser.add_argument('work', type=Path)
 parser.add_argument('--read-only', action='store_true')
 parser.add_argument('--payload', action='store_true', help='compare 12 KiB files with identical directories')
-parser.add_argument('--dirty', choices=['close', 'open', 'flush', 'other'], help='exchange with an uncommitted record before the specified call')
+parser.add_argument('--dirty', choices=dirty_calls, help='exchange with an uncommitted record before the specified call')
 parser.add_argument('--open-swap', action='store_true', help='exchange before closing an unmodified file')
 args = parser.parse_args()
 if args.open_swap:
-    if args.dirty or args.mode not in ('media', 'lookup', 'clean') or args.drive == 'gp':
+    if args.dirty or args.mode not in linked_modes or args.drive == 'gp':
         parser.error('open-swap requires a linked native-format build without --dirty')
     args.payload = True
-linked = args.mode in ('media', 'lookup', 'clean')
+linked = args.mode in linked_modes
 if args.dirty:
     if not linked or args.read_only or args.drive == 'gp':
         parser.error('dirty requires media mode and writable native-format disks')
@@ -46,7 +48,7 @@ def run(*cmd, **kwargs):
     subprocess.run(cmd, check=True, cwd=work, timeout=180, **kwargs)
 
 
-dirty = {None: 0, 'close': 16, 'open': 15, 'flush': 48, 'other': 16}[args.dirty]
+dirty = dirty_calls.get(args.dirty, 0)
 assemble(work, 'SWAP', f'payload equ {int(args.payload)}\ndirty equ {dirty}\n'
          f'opened equ {int(args.open_swap)}\nother equ {int(args.dirty == "other")}\n')
 profile = 'expanded-' + args.mode if linked else 'expanded'

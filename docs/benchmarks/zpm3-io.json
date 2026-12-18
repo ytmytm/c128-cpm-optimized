@@ -1,0 +1,660 @@
+{
+  "rom_sha256": {
+    "original": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "optimized": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1"
+  },
+  "ramboard_directory": "cf4e8fb8278c90bf9673a2a7955ef481a38190760ac08c8faf1b9e150ef5d919",
+  "images": {
+    "standard-lookup": {
+      "d71": "0f7ee5d6fe41b73e78874444735105ce837d446bb67fa8ad22bab1ae13c1a41d",
+      "options": {
+        "zpm3_experiment": "lookup",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-lookup": {
+      "d71": "7e7ff1ea592cb9e0377e92e056fd4a9585c4fd1ec323ecf0f259289451206b36",
+      "options": {
+        "zpm3_experiment": "lookup",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-lookup-d700": {
+      "d71": "a366842a230e182ed72565fb10c2947dc2124e28266de2f6d3b3541c31b70a4a",
+      "options": {
+        "zpm3_experiment": "lookup",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "d81": "4617091f567c4717c05fa73b9bba5cb2d8ab6c17d52fdfbcc19646f916416887"
+    },
+    "standard-keep": {
+      "d71": "12a885f95392fb37fe16446245c3c0f44840626e0a592ba12309d101608f78f6",
+      "options": {
+        "zpm3_experiment": "keep",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-keep": {
+      "d71": "82e1c77944b80df23f686e356e6023ac7ff22e190962f8e22a33d5ec21296bf6",
+      "options": {
+        "zpm3_experiment": "keep",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-keep-d700": {
+      "d71": "2a02aea50d402c7343c971dfbed205f19e85abaaa0c0da418f0e52de4201a8f8",
+      "options": {
+        "zpm3_experiment": "keep",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "d81": "b3a18a775860cd0887477d711e5df0ec6e5bee02758aaf2d4a02090a0dccfc9e"
+    },
+    "standard-burst": {
+      "d71": "5f1154a0b4f10da31b689dbf90b738e806eb90b0107c629315b06fd0b445968b",
+      "options": {
+        "zpm3_experiment": "burst",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-burst": {
+      "d71": "fa6a1791f0af3687b1c4f1708bfbc0eea22c34cf619696f9c53f938b8664346c",
+      "options": {
+        "zpm3_experiment": "burst",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-burst-d700": {
+      "d71": "17799150470e9991307b046e6ca8a6c7135cc5429e38508f5db845bee7b7eea9",
+      "options": {
+        "zpm3_experiment": "burst",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "d81": "3ca7eb92dda6bd5a3558c8bea2a6678422f0b339ec49290d7285e3b266cf2c5d"
+    },
+    "standard-stream": {
+      "d71": "bab39b80d127bfb733d90276cf45bdbd0e61371fdffac2ca7f2c3812d849bb05",
+      "options": {
+        "zpm3_experiment": "stream",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-stream": {
+      "d71": "3b7f2940dea407a7c701f44cf4aacc0a2b26969af2d52d078371cb677c4e9fbb",
+      "options": {
+        "zpm3_experiment": "stream",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-stream-d700": {
+      "d71": "181fcb479048feb6ba169a06981d0ad34c08f0b54950542d4654c59be6739d06",
+      "options": {
+        "zpm3_experiment": "stream",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "d81": "cffbb5f77020f7ee61a37b34e3b6ae702c82972678789505c9aa716b5d183d47"
+    }
+  },
+  "session": {
+    "x128 (VICE 3.8 SVN r44935)": {
+      "original": {
+        "lookup": {
+          "cold_cycles": 95403006,
+          "repeated_cycles": 104028619,
+          "bios_reads": [196, 210],
+          "read_commands": [196, 210],
+          "sectors_512": [392, 420],
+          "paths": [
+            {
+              "bdos": [799, 79783591],
+              "banked": [375, 79012081],
+              "read": [196, 49432131],
+              "write": [66, 21308025],
+              "lookup": [397, 272196],
+              "media_check": [50, 1074695],
+              "write_check": [66, 1270900]
+            },
+            {
+              "bdos": [826, 88408200],
+              "banked": [391, 87619671],
+              "read": [210, 51682997],
+              "write": [68, 22252975],
+              "lookup": [469, 313241],
+              "media_check": [52, 1299025],
+              "write_check": [68, 1308136]
+            }
+          ],
+          "previous_cycles": [95403006, 104009187]
+        },
+        "keep": {
+          "cold_cycles": 91246279,
+          "repeated_cycles": 99781151,
+          "bios_reads": [171, 184],
+          "paths": [
+            {
+              "bdos": [799, 75630593],
+              "banked": [375, 74856648],
+              "read": [171, 42755962],
+              "write": [66, 23884116],
+              "lookup": [397, 269357],
+              "media_check": [50, 1048557],
+              "write_check": [66, 1269250]
+            },
+            {
+              "bdos": [826, 84156940],
+              "banked": [391, 83364721],
+              "read": [184, 45612771],
+              "write": [68, 24407229],
+              "lookup": [469, 312806],
+              "media_check": [52, 999068],
+              "write_check": [68, 1306902]
+            }
+          ]
+        },
+        "burst": {
+          "cold_cycles": 94220797,
+          "repeated_cycles": 102807939,
+          "bios_reads": [196, 210]
+        },
+        "stream": {
+          "cold_cycles": 90006349,
+          "repeated_cycles": 98497836,
+          "bios_reads": [171, 184],
+          "read_commands": [81, 94],
+          "sectors_512": [342, 368],
+          "paths": [
+            {
+              "bdos": [799, 74388590],
+              "banked": [375, 73615295],
+              "read": [171, 41490917],
+              "write": [66, 23920279],
+              "lookup": [397, 266494],
+              "media_check": [50, 1061844],
+              "write_check": [66, 1268861]
+            },
+            {
+              "bdos": [826, 82873541],
+              "banked": [391, 82081633],
+              "read": [184, 44344210],
+              "write": [68, 24348847],
+              "lookup": [469, 313480],
+              "media_check": [52, 1003877],
+              "write_check": [68, 1307079]
+            }
+          ],
+          "previous_cycles": [90006349, 98497836]
+        }
+      },
+      "optimized": {
+        "lookup": {
+          "cold_cycles": 95009239,
+          "repeated_cycles": 103633946,
+          "bios_reads": [196, 210],
+          "read_commands": [196, 210],
+          "sectors_512": [392, 420],
+          "paths": [
+            {
+              "bdos": [799, 79762036],
+              "banked": [375, 79033940],
+              "read": [196, 49246798],
+              "write": [66, 21242327],
+              "lookup": [397, 270727],
+              "media_check": [50, 1375790],
+              "write_check": [66, 1272231]
+            },
+            {
+              "bdos": [826, 88389275],
+              "banked": [391, 87640789],
+              "read": [210, 51961315],
+              "write": [68, 22217185],
+              "lookup": [469, 314797],
+              "media_check": [52, 1032841],
+              "write_check": [68, 1306651]
+            }
+          ],
+          "previous_cycles": [94869733, 103615157]
+        },
+        "keep": {
+          "cold_cycles": 90852758,
+          "repeated_cycles": 99463664,
+          "bios_reads": [171, 184],
+          "paths": [
+            {
+              "bdos": [799, 75607186],
+              "banked": [375, 74879179],
+              "read": [171, 42505185],
+              "write": [66, 23859836],
+              "lookup": [397, 266459],
+              "media_check": [50, 1353130],
+              "write_check": [66, 1270796]
+            },
+            {
+              "bdos": [826, 84219235],
+              "banked": [391, 83473476],
+              "read": [184, 45335520],
+              "write": [68, 24464786],
+              "lookup": [469, 312448],
+              "media_check": [52, 1289423],
+              "write_check": [68, 1309875]
+            }
+          ]
+        },
+        "burst": {
+          "cold_cycles": 93865155,
+          "repeated_cycles": 102457284,
+          "bios_reads": [196, 210]
+        },
+        "stream": {
+          "cold_cycles": 89612497,
+          "repeated_cycles": 98084288,
+          "bios_reads": [171, 184],
+          "read_commands": [81, 94],
+          "sectors_512": [342, 368],
+          "paths": [
+            {
+              "bdos": [799, 74373418],
+              "banked": [375, 73641868],
+              "read": [171, 41508492],
+              "write": [66, 23888094],
+              "lookup": [397, 270283],
+              "media_check": [50, 1086699],
+              "write_check": [66, 1267858]
+            },
+            {
+              "bdos": [826, 82836987],
+              "banked": [391, 82089989],
+              "read": [184, 44287432],
+              "write": [68, 24421294],
+              "lookup": [469, 313269],
+              "media_check": [52, 1010883],
+              "write_check": [68, 1307323]
+            }
+          ],
+          "previous_cycles": [89612497, 98084288]
+        }
+      }
+    },
+    "x128 (VICE 3.10)-stock": {
+      "original": {
+        "lookup": {
+          "cold_cycles": 92956605,
+          "repeated_cycles": 101490823,
+          "bios_reads": [196, 210]
+        },
+        "keep": {
+          "cold_cycles": 88925414,
+          "repeated_cycles": 97195225,
+          "bios_reads": [171, 184]
+        },
+        "stream": {
+          "cold_cycles": 87603656,
+          "repeated_cycles": 95916594,
+          "bios_reads": [171, 184]
+        }
+      },
+      "optimized": {
+        "lookup": {
+          "cold_cycles": 92370466,
+          "repeated_cycles": 100957598,
+          "bios_reads": [196, 210]
+        },
+        "keep": {
+          "cold_cycles": 88429950,
+          "repeated_cycles": 96781594,
+          "bios_reads": [171, 184]
+        },
+        "stream": {
+          "cold_cycles": 87151910,
+          "repeated_cycles": 95522547,
+          "bios_reads": [171, 184]
+        }
+      }
+    },
+    "x128 (VICE 3.10)-directory": {
+      "original": {
+        "lookup": {
+          "cold_cycles": 102753862,
+          "repeated_cycles": 114486985,
+          "bios_reads": [196, 210]
+        },
+        "keep": {
+          "cold_cycles": 98570819,
+          "repeated_cycles": 110097052,
+          "bios_reads": [171, 184]
+        },
+        "stream": {
+          "cold_cycles": 97470459,
+          "repeated_cycles": 108992154,
+          "bios_reads": [171, 184]
+        }
+      },
+      "optimized": {
+        "lookup": {
+          "cold_cycles": 102201582,
+          "repeated_cycles": 113952938,
+          "bios_reads": [196, 210]
+        },
+        "keep": {
+          "cold_cycles": 97946045,
+          "repeated_cycles": 109621709,
+          "bios_reads": [171, 184]
+        },
+        "stream": {
+          "cold_cycles": 96937164,
+          "repeated_cycles": 108540390,
+          "bios_reads": [171, 184]
+        }
+      }
+    }
+  },
+  "swaps": {
+    "1541-0-close": [12, 0, 16],
+    "1541-0-delete": [12, 0, 16],
+    "1541-0-flush": [12, 0, 16],
+    "1541-0-make": [12, 0, 16],
+    "1541-0-open": [12, 0, 16],
+    "1541-0-payload": [12, 0, 16],
+    "1541-0-search": [12, 0, 16],
+    "1541-1-close": [12, 0, 16],
+    "1541-1-delete": [12, 0, 16],
+    "1541-1-flush": [12, 0, 16],
+    "1541-1-make": [12, 0, 16],
+    "1541-1-open": [12, 0, 16],
+    "1541-1-payload": [12, 0, 16],
+    "1541-1-search": [12, 0, 16],
+    "1571-0-close": [12, 0, 13],
+    "1571-0-delete": [12, 0, 13],
+    "1571-0-flush": [12, 0, 13],
+    "1571-0-make": [12, 0, 13],
+    "1571-0-open": [12, 0, 13],
+    "1571-0-payload": [12, 0, 13],
+    "1571-0-search": [12, 0, 13],
+    "1571-1-close": [12, 0, 13],
+    "1571-1-delete": [12, 0, 13],
+    "1571-1-flush": [12, 0, 13],
+    "1571-1-make": [12, 0, 13],
+    "1571-1-open": [12, 0, 13],
+    "1571-1-payload": [12, 0, 13],
+    "1571-1-search": [12, 0, 13],
+    "1581-0-close": [12, 0, 18],
+    "1581-0-delete": [12, 0, 18],
+    "1581-0-flush": [12, 0, 18],
+    "1581-0-make": [12, 0, 18],
+    "1581-0-open": [12, 0, 18],
+    "1581-0-payload": [12, 0, 18],
+    "1581-0-search": [12, 0, 18],
+    "1581-1-close": [12, 0, 18],
+    "1581-1-delete": [12, 0, 18],
+    "1581-1-flush": [12, 0, 18],
+    "1581-1-make": [12, 0, 18],
+    "1581-1-open": [12, 0, 18],
+    "1581-1-payload": [12, 0, 18],
+    "1581-1-search": [12, 0, 18],
+    "directory-0-close": [12, 0, 18],
+    "directory-0-delete": [12, 0, 18],
+    "directory-0-flush": [12, 0, 18],
+    "directory-0-make": [12, 0, 18],
+    "directory-0-open": [12, 0, 18],
+    "directory-0-payload": [12, 0, 18],
+    "directory-0-search": [12, 0, 18],
+    "directory-1-close": [12, 0, 18],
+    "directory-1-delete": [12, 0, 18],
+    "directory-1-flush": [12, 0, 18],
+    "directory-1-make": [12, 0, 18],
+    "directory-1-open": [12, 0, 18],
+    "directory-1-payload": [12, 0, 18],
+    "directory-1-search": [12, 0, 18]
+  },
+  "formats": {
+    "original": {
+      "Commodore": [108607844, 34627331, 48920427],
+      "GP": [100724134, 35857214, 49512014]
+    },
+    "optimized": {
+      "Commodore": [108608125, 34627818, 48920475],
+      "GP": [100724147, 35854881, 49512051]
+    }
+  },
+  "bench1571": {
+    "original": [1844461, 8728568, 1278905, 3884071, 15650767],
+    "optimized": [1800289, 8772706, 1278729, 3882218, 15652819]
+  },
+  "workloads": {
+    "multi": {
+      "input": "57738582fd932df745f6d7b07b1c07c25af74fc166c8677223fbec1d34b67427",
+      "original": {
+        "lookup": [23469357, 25688758],
+        "stream": [23507903, 25809443]
+      },
+      "optimized": {
+        "lookup": [23455912, 25702781],
+        "stream": [23552013, 25803400]
+      }
+    },
+    "launch": {
+      "input": "02809be53fa51faccce291b834734dea8c4562d438d345513983c3ae950a2e70",
+      "original": {
+        "lookup": [8137745, 9989090],
+        "stream": [7820988, 9772540]
+      },
+      "optimized": {
+        "lookup": [8118586, 9945609],
+        "stream": [7820826, 9767766]
+      }
+    },
+    "pip": {
+      "input": "c060e672e2b7ef8c5634df4e2897c1387b4dbc5d750bda98f8d150c0eccf4256",
+      "original": {
+        "lookup": [28433551, 30500862],
+        "stream": [26405523, 28574985]
+      },
+      "optimized": {
+        "lookup": [28452768, 30423764],
+        "stream": [26521128, 28536164]
+      }
+    },
+    "multi128": {
+      "input": "a0c9be5ebb6d12cae497e4fb91a626b434343392d345ed118c767d795b1f2434",
+      "original": {
+        "lookup": [23144581, 25542947],
+        "stream": [22320164, 24613057]
+      },
+      "optimized": {
+        "lookup": [23188711, 25403065],
+        "stream": [22306788, 24626396]
+      }
+    }
+  },
+  "session_input": "395ea800570a68fca5881394e5a76a2d2450902ecde94e420a8176f56d3977c4"
+}

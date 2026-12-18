@@ -16,8 +16,11 @@ hardware = variant.removesuffix('-zccp')
 geo = hardware.endswith('-geo')
 parts = hardware.removesuffix('-geo').split('-')
 profile = parts.pop(0)
-mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combined', 'media', 'ordered', 'walk', 'lookup', 'clean') else None
-media = mode in ('media', 'ordered', 'walk', 'lookup', 'clean')
+lookup_modes = ('lookup', 'burst', 'keep', 'stream', 'clean')
+media_modes = ('media', 'ordered', 'walk', *lookup_modes)
+modes = ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combined', *media_modes)
+mode = parts.pop(0) if parts and parts[0] in modes else None
+media = mode in media_modes
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
     parts.pop(0)
@@ -121,6 +124,8 @@ with tempfile.TemporaryDirectory() as tmp:
         submit = drive / 'CZ.SUB'
         submit.write_bytes(b'mac qtermirq $$pz-s\r\n' + submit.read_bytes())
     (drive / 'PROFILE.LIB').write_bytes((
+        f"zburst equ {int(mode in ('burst', 'stream'))}\r\n"
+        f"zkeep equ {int(mode in ('keep', 'stream'))}\r\n"
         f"zclean equ {int(mode == 'clean')}\r\n"
         f"zmedia equ {int(media)}\r\n"
         f"bank23 equ {int(profile == 'expanded')}\r\nacia equ {int(bool(port))}\r\n"
@@ -202,7 +207,7 @@ with tempfile.TemporaryDirectory() as tmp:
         memory[hook+1:hook+3] = entry
         for index in (1, 5, 9, 12, 15):
             memory[table+index:table+index+2] = word(int.from_bytes(vectors[index:index+2], 'little'))
-        if mode in ('ordered', 'lookup', 'clean'):
+        if mode == 'ordered' or mode in lookup_modes:
             # Three sorted, zero-terminated tables share this loop. CP B
             # returns NC with Z on equality and NZ on a larger entry.
             # SUB 1 wraps the terminator to FF, preserving a miss as NZ.
@@ -211,7 +216,7 @@ with tempfile.TemporaryDirectory() as tmp:
             pos = start + 0x116c
             assert memory[pos:pos+9] == bytes.fromhex('7e b8 c8 23 b7 20 f9 3c c9')
             memory[pos:pos+9] = bytes.fromhex('7e b8 d0 23 d6 01 30 f8 c9')
-        if mode in ('walk', 'lookup', 'clean'):
+        if mode == 'walk' or mode in lookup_modes:
             # Assemble against this GENCPM address. Leave the existing
             # one-buffer path, relink and subsector accounting in place.
             (drive/'SYMBOLS.LIB').write_bytes(f'base equ 0{bank:04x}h\r\n\x1a'.encode())

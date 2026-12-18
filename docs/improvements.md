@@ -80,6 +80,8 @@ The [linked media experiment](zpm3-linked.md) addresses a local finding in ZPM3.
 
 The [second ZPM3 review](zpm3-review.md) profiles Simeon Cran’s resident and banked code. Local experiments shorten sorted function searches and buffer selection (`-lookup`) and defer a clean CLOSE probe (`-clean`). The report records linked-code comparisons, application timings, exchange tests and the changed CLOSE result.
 
+The [physical I/O experiment](zpm3-io.md) extends the local media check to reuse directory buffers on confirmed unchanged native disks and groups ZPM3 MULTIO reads within a Commodore 1581 head. The opt-in `-stream` build combines both. The report covers drive command counts, RAMBoard directory, exchange tests and error handling limitations.
+
 ## Comparison material
 
 The [application inventory and regression](application-testing.md) uses Microsoft BASIC-80 5.21 from XmikeX's 2018 reference disk against my BIOS, with synthetic arithmetic and file write/readback. It passes both hardware profiles and both TPA layouts with the original ROM. The timed matrix now covers Turbo Pascal 3.00A and WordStar 3.00 as well. These applications and MBASIC are included on D81 at my request. dBASE and TE_C128 remain candidates for subsequent workloads; personal data stays outside tests and releases.

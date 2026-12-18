@@ -52,7 +52,7 @@ def test(image, profile, work, kib=12, benchmark=False, directory=False):
     (work / 'DONE.COM').write_bytes(done)
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    suffix = re.sub(r'^-(head|both|read|dir[134]|cpir|hash|combined|media|ordered|walk|lookup|clean)(?=-|$)', '', os.getenv('PROFILE_SUFFIX', ''))
+    suffix = re.sub(r'^-(head|both|read|dir[134]|cpir|hash|combined|media|ordered|walk|lookup|burst|keep|stream|clean)(?=-|$)', '', os.getenv('PROFILE_SUFFIX', ''))
     addr = suffix.removeprefix('-tpa60').removeprefix('-reumove').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
     geo_active = not benchmark and image.stem.removesuffix('-zccp').endswith('-geo')
     reu = profile == 'expanded' and not benchmark and addr != 'df00' and not geo_active
