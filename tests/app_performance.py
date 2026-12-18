@@ -15,12 +15,13 @@ from d81 import pack, toolkit_files
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--image', type=Path, default=root/'build/standard.d81')
-parser.add_argument('--workloads', nargs='+', choices=['launch', 'switch', 'edit', 'session', 'qterm', 'pip', 'single', 'multi', 'scatter', 'overwrite', 'com', 'basic', 'pascal', 'wordstar', 'type'],
+parser.add_argument('--workloads', nargs='+', choices=['controls', 'launch', 'switch', 'edit', 'session', 'qterm', 'pip', 'single', 'multi', 'scatter', 'overwrite', 'com', 'basic', 'pascal', 'wordstar', 'type'],
                     default=['basic', 'pascal', 'wordstar', 'type'])
 parser.add_argument('--systems', nargs='+', choices=['stock', 'zpm', 'ours'], default=['stock', 'zpm', 'ours'])
 parser.add_argument('--rom-project', type=Path, default=root.parent/'c128-z80-rom-optimized')
 parser.add_argument('--stock-rom', type=Path, help='original U35 318020-05 (defaults to companion fixture)')
 parser.add_argument('--optimized-rom', action='store_true', help='also time every selected workload/system with the companion ROM')
+parser.add_argument('--fixed-media', action='store_true', help='simulate non-swappable media for the local ZPM3 benchmark')
 parser.add_argument('--output', type=Path, default=root/'build/application-benchmark')
 args = parser.parse_args()
 full_banks = args.image.stem.startswith('expanded')
@@ -92,6 +93,7 @@ commands = {
     'multi': ['PROBE DATA.BIN'],
     'overwrite': ['PROBE DATA.BIN'],
     'com': ['PROBE'],
+    'controls': ['PROBE'],
     'basic': ['MBASIC SMOKE.BAS'],
     'pascal': ['TURBO'],
     'wordstar': ['WS DOC.TXT'],
@@ -160,6 +162,13 @@ def trial(system, workload, optimized=False):
             payload[name] = file_from(source, name)
         payload['ECHO.CHT'] = b'-Q-Q-30-1-2-0-\r\n!Q\r\n\x1a'
     probe = workload in ('single', 'multi', 'scatter', 'overwrite', 'com')
+    if workload == 'controls':
+        assert system == 'ours'
+        # Direct BDOS 2 calls bracketed by unique RETs in the guest.
+        chars = bytes.fromhex('41 08 09 11 13 7f 42')
+        payload['PROBE.COM'] = (bytes.fromhex('21 05 5f 36 c9 cd 05 5f') +
+            b''.join(bytes([0x1e, c, 0x0e, 2, 0xcd, 5, 0]) for c in chars) +
+            bytes.fromhex('21 06 5f 36 c9 cd 06 5f c3 00 00'))
     if workload == 'com':
         payload['PROBE.COM'] = bytes.fromhex('21 04 5f 36 c9 cd 04 5f c3 00 00').ljust(8192, b'X')
     elif probe:
@@ -235,6 +244,14 @@ def trial(system, workload, optimized=False):
                 'break 5f02 if HL == $5f02', 'g', 'stopwatch', 'delete', 'stopwatch reset',
                 'break 5f03 if HL == $5f03', 'g', 'stopwatch', 'r', 'bank vdc',
                 'bsave "screen" 0 0000 07cf', 'detach 9', 'detach 8', 'quit']
+    if args.fixed_media:
+        from zpm3_profile import directory_table, media_commands
+        assert system == 'ours'
+        table = directory_table(system_data)
+        pos = monitor.index('stopwatch reset')
+        monitor[pos:pos] = media_commands(table)
+        pos = monitor.index('bank vdc')
+        monitor[pos:pos] = media_commands(table, restore=True)
     # Derive the banked BDOS origin from the linked head comparison.
     trace_head = workload in ('single', 'scatter') and system == 'ours'
     if trace_head:
@@ -254,6 +271,12 @@ def trial(system, workload, optimized=False):
         for marker in ('5f02', '5f03'):
             pos = monitor.index(f'break {marker} if HL == ${marker}')
             monitor.insert(pos, 'trace exec 0138 if HL == $0051')
+    if workload == 'controls':
+        res = int(re.search(rb'RESBDOS3 SPR +([0-9A-F]{4})', system_data[:256])[1], 16)
+        for marker in ('5f02', '5f03'):
+            pos = monitor.index(f'break {marker} if HL == ${marker}')
+            monitor[pos:pos] = ['trace exec 5f05 if HL == $5f05', 'trace exec 5f06 if HL == $5f06',
+                                f'trace exec {res+0x117:04x}', f'trace exec {res+0xf1:04x}']
     if probe:
         io_trace = [f'trace exec {entry+36:04x} if BC == $2000', f'trace exec {entry+39:04x}']
         if workload == 'overwrite':
@@ -288,6 +311,11 @@ def trial(system, workload, optimized=False):
     if workload == 'launch':
         assert all(len(re.findall(r'\.C:0138 +C9 +RET', part, re.I)) == 1
                    for part in trace.split('Stopwatch:')[:2])
+    if workload == 'controls':
+        for part in trace.lower().split('stopwatch:')[:2]:
+            segment, = re.findall(r'\.c:5f05 +c9 +ret(.*?)\.c:5f06 +c9 +ret', part, re.S)
+            exits = re.findall(fr'\.c:({res+0x117:04x}|{res+0xf1:04x}) ', segment)
+            assert exits == [f'{res+0xf1:04x}'] + [f'{res+0x117:04x}']*5 + [f'{res+0xf1:04x}'], exits
     if 'pip' in tasks:
         for dest in ('COPY1.BIN', 'COPY2.BIN'):
             assert file_from(work/'data.d81', dest) == payload['SOURCE.BIN']
@@ -317,6 +345,8 @@ def trial(system, workload, optimized=False):
                   boot_image_sha256=digest(source.read_bytes()), application_disk_sha256=digest(data),
                   rom_sha256=digest(rom.read_bytes()),
                   application_hashes={name:digest(content) for name,content in tools})
+    if args.fixed_media:
+        result['fixed_media'] = True
     if workload in sessions:
         result['bios_reads'] = [part.lower().count(f'.c:{entry+39:04x} ')
                                 for part in trace.split('Stopwatch:')[:2]]

@@ -1,6 +1,7 @@
 """Run unmodified BIOS code with a guest workload on disposable disks."""
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -17,7 +18,7 @@ def run(args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
 
 
-def test(image, profile, work, kib=12, benchmark=False):
+def test(image, profile, work, kib=12, benchmark=False, directory=False):
     disk = work / 'boot.d71'
     shutil.copyfile(image, disk)
     guest = work / 'A/0'
@@ -35,7 +36,7 @@ def test(image, profile, work, kib=12, benchmark=False):
     run([root / 'build/RunCPM'], cwd=work, input=b'mac bench $pz-s\nexit\n',
         stdout=subprocess.DEVNULL, timeout=15)
     listing = (guest / 'BENCH.PRN').read_bytes()
-    if re.search(rb'(?m)^[A-Z?] +\t', listing):
+    if re.search(rb'(?m)^[A-Z?](?: +\t|[0-9A-F]{4}[ \t])', listing):
         raise ValueError('MAC reported errors in BENCH.PRN')
     hexfile = guest / 'BENCH.HEX'
     hexfile.write_bytes(hexfile.read_bytes().split(b'\x1a')[0])
@@ -51,7 +52,7 @@ def test(image, profile, work, kib=12, benchmark=False):
     (work / 'DONE.COM').write_bytes(done)
     commands = ['bench']
     full_banks = profile in ('expanded', 'expanded-no-reu')
-    suffix = re.sub(r'^-(head|both|read)(?=-|$)', '', os.getenv('PROFILE_SUFFIX', ''))
+    suffix = re.sub(r'^-(head|both|read|dir4|cpir|hash)(?=-|$)', '', os.getenv('PROFILE_SUFFIX', ''))
     addr = suffix.removeprefix('-tpa60').removeprefix('-reumove').removesuffix('-zccp').removesuffix('-geo').lstrip('-') if image.stem != 'cpmfast' else ''
     geo_active = not benchmark and image.stem.removesuffix('-zccp').endswith('-geo')
     reu = profile == 'expanded' and not benchmark and addr != 'df00' and not geo_active
@@ -93,8 +94,10 @@ def test(image, profile, work, kib=12, benchmark=False):
     run([ctools, disk, 'e', 'profile.sub'], capture_output=True)
     for name in (('dir.com', 'gencom.com', 'ed.com', 'keyfig.com') if addr else ('initdir.com', 'ed.com')):
         run([ctools, disk, 'e', name], capture_output=True)
-    run([ctools, disk, 'p', *[work / f for f in ('PROFILE.SUB', 'BENCH.COM', 'TIMING.BIN', 'DONE.COM')]],
-        capture_output=True)
+    files = ['PROFILE.SUB', 'BENCH.COM', 'TIMING.BIN', 'DONE.COM']
+    if directory == 'late':
+        files.remove('TIMING.BIN')
+    run([ctools, disk, 'p', *[work / f for f in files]], capture_output=True)
     if serial:
         run([ctools, disk, 'p', work / 'SERIAL.COM', work / 'ECHO.CHT'], capture_output=True)
     if benchmark:
@@ -102,6 +105,8 @@ def test(image, profile, work, kib=12, benchmark=False):
         entries = [work / f'X{i:03}.TMP' for i in range(64)]
         for entry in entries:
             entry.touch()
+        if directory == 'late':
+            entries.append(work / 'TIMING.BIN')
         run([ctools, disk, 'p', *entries], capture_output=True)
     args = [os.getenv('X128', 'x128'), '-default', '-console', '-warp', '+sound', '-80col',
             '-drive8type', '1571', '-drive8truedrive', '-8', disk]
@@ -129,10 +134,17 @@ def test(image, profile, work, kib=12, benchmark=False):
     # Keep this breakpoint across both the initial CCP save and warm reloads.
     check_irq = not benchmark
     monitor = ['break fdfd if @io:$d506 == $09', 'command 1 "quit"'] if check_irq else []
+    if directory:
+        from zpm3_profile import checkpoints, media_commands, profile_directory
+        points, table = checkpoints(image, (work/'BENCH.COM').read_bytes())
     first = 2 if check_irq else 1
     for number, marker in enumerate(range(0x5f01, 0x5f07), first):
+        if directory and marker >= 0x5f03:
+            monitor += [f'trace exec {addr:04x}' for addr in points.values()]
         monitor += [f'break {marker:04x}',
                     'g', f'delete {number}' if check_irq else 'delete', 'stopwatch', 'stopwatch reset']
+        if directory == 'fixed' and marker in (0x5f04, 0x5f06):
+            monitor += media_commands(table, restore=marker == 0x5f06)
     if serial:
         monitor += ['break 5f09', 'break 5f07', 'g', 'r',
                     'bsave "serial-byte" 0 5f08 5f08',
@@ -163,6 +175,11 @@ def test(image, profile, work, kib=12, benchmark=False):
     if len(times) != 6 or len(re.findall(r'\.C:5f0[1-6] +C9 +RET', log, re.I)) != 6:
         raise ValueError(f'Unexpected benchmark checkpoints: {log}')
     print(profile, f'{kib} KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles):', *times[1:])
+    if directory:
+        stats = profile_directory(log, times, points)
+        if directory == 'fixed':
+            assert stats['lookups']['invalidate'] == stats['scans']['invalidate'] == 0
+        print(json.dumps(stats), flush=True)
     if printer == 1 and (work / 'printer.out').read_bytes() != b'K':
         raise ValueError('IEC printer output mismatch')
     if serial:
@@ -196,8 +213,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--benchmark-kib', type=int, choices=range(1, 32), metavar='1..31',
                         help='measure file reads without running the drive-copy regressions')
+    parser.add_argument('--directory', choices=['normal', 'fixed', 'late'],
+                        help='trace ZPM3 with normal layout, unchanged media or the test file last')
     parser.add_argument('profiles', nargs='*')
     options = parser.parse_args()
+    if options.directory and not options.benchmark_kib:
+        parser.error('--directory requires --benchmark-kib')
     for name in options.profiles or ['standard', 'expanded', 'expanded-no-reu']:
         suffix = os.getenv('PROFILE_SUFFIX', '')
         image = root / 'build' / (name + suffix + '.d71')
@@ -211,7 +232,7 @@ if __name__ == '__main__':
             image = Path(name).resolve()
         with tempfile.TemporaryDirectory() as temp:
             try:
-                test(image, name, Path(temp), options.benchmark_kib or 12, options.benchmark_kib is not None)
+                test(image, name, Path(temp), options.benchmark_kib or 12, options.benchmark_kib is not None, options.directory)
             except Exception:
                 failed = Path(tempfile.mkdtemp(prefix='c128-test-'))
                 shutil.copytree(temp, failed, dirs_exist_ok=True)

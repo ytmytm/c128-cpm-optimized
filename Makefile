@@ -310,3 +310,11 @@ RELEASE_JOBS ?= 4
 RELEASE_GROUP ?= all
 test-release: family
 	python3 -B tests/release.py --jobs $(RELEASE_JOBS) --group $(RELEASE_GROUP) --rom-project "$(ROM_PROJECT)" $(family_disks)
+
+.PHONY: disassemble-zpm3 benchmark-directory
+disassemble-zpm3:
+	python3 -B tools/disassemble_zpm3.py
+
+DIRECTORY ?= normal
+benchmark-directory: $(expanded_disk)
+	PROFILE_SUFFIX="$(suffix)" python3 -B tests/vice.py --directory $(DIRECTORY) --benchmark-kib $(KIB) expanded
