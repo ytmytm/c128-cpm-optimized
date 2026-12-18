@@ -21,7 +21,9 @@ parser.add_argument('--systems', nargs='+', choices=['stock', 'zpm', 'ours'], de
 parser.add_argument('--rom-project', type=Path, default=root.parent/'c128-z80-rom-optimized')
 parser.add_argument('--stock-rom', type=Path, help='original U35 318020-05 (defaults to companion fixture)')
 parser.add_argument('--optimized-rom', action='store_true', help='also time every selected workload/system with the companion ROM')
-parser.add_argument('--fixed-media', action='store_true', help='simulate non-swappable media for the local ZPM3 benchmark')
+media = parser.add_mutually_exclusive_group()
+media.add_argument('--poll-media', action='store_true', help='probe 1581 unit 9 before OPEN and CLOSE')
+media.add_argument('--fixed-media', action='store_true', help='simulate non-swappable media for the local ZPM3 benchmark')
 parser.add_argument('--output', type=Path, default=root/'build/application-benchmark')
 args = parser.parse_args()
 full_banks = args.image.stem.startswith('expanded')
@@ -252,6 +254,11 @@ def trial(system, workload, optimized=False):
         monitor[pos:pos] = media_commands(table)
         pos = monitor.index('bank vdc')
         monitor[pos:pos] = media_commands(table, restore=True)
+    if args.poll_media:
+        from zpm3_poll import poll_commands
+        assert system == 'ours'
+        pos = monitor.index('stopwatch reset')
+        monitor[pos:pos] = poll_commands(work, system_data, source.stem, '1581')
     # Derive the banked BDOS origin from the linked head comparison.
     trace_head = workload in ('single', 'scatter') and system == 'ours'
     if trace_head:
@@ -259,7 +266,7 @@ def trial(system, workload, optimized=False):
         assert resident.count(tail) == 1
         pos = resident.index(tail)
         page = resident[pos-1]
-        loads = '5e 23 56' if '-head-' in source.stem else '56 23 5e'
+        loads = '5e 23 56' if any(part in source.stem.split('-') for part in ('head', 'combined')) else '56 23 5e'
         assert resident[pos-9:pos] == bytes.fromhex(f'2a 6c {page:02x} {loads} 2a 68 {page:02x}')
         head_ret = (page - 0x28)*256 + 0x2adf
     if workload in sessions:
@@ -347,6 +354,8 @@ def trial(system, workload, optimized=False):
                   application_hashes={name:digest(content) for name,content in tools})
     if args.fixed_media:
         result['fixed_media'] = True
+    if args.poll_media:
+        result['poll_media'] = True
     if workload in sessions:
         result['bios_reads'] = [part.lower().count(f'.c:{entry+39:04x} ')
                                 for part in trace.split('Stopwatch:')[:2]]
@@ -357,7 +366,7 @@ def trial(system, workload, optimized=False):
                 result[field] = [len(re.findall(fr'\.C:{address:04x} +{opcode} ', part, re.I))
                                  for part in intervals]
             assert min(result['hits']) > 0
-            if source.stem == 'expanded-head-d700':
+            if source.stem in ('expanded-head-d700', 'expanded-combined-d700'):
                 if workload == 'single':
                     assert result['relinks'] == [0, 0]
                 else:

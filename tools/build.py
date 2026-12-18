@@ -16,7 +16,7 @@ hardware = variant.removesuffix('-zccp')
 geo = hardware.endswith('-geo')
 parts = hardware.removesuffix('-geo').split('-')
 profile = parts.pop(0)
-mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head', 'dir4', 'cpir', 'hash') else None
+mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head', 'dir4', 'cpir', 'hash', 'combined') else None
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
     parts.pop(0)
@@ -66,17 +66,17 @@ with tempfile.TemporaryDirectory() as tmp:
     (output/'CXEQU.LIB').write_bytes((sources/'CXEQU.LIB').read_bytes())
     for src in sources.iterdir():
         data = src.read_bytes()
-        if mode == 'hash' and src.name == 'RESBDOS3.SPR':
+        if mode in ('hash', 'combined') and src.name == 'RESBDOS3.SPR':
             # Hash miss. Keep HL on the slot and update the two stack
             # counters using DE and BC. JR NZ still targets $0348.
             assert data[0x45a:0x466] == bytes.fromhex('eb e1 23 e3 2b 7d b4 e3 e5 eb 20 e2')
             data = data[:0x45a] + bytes.fromhex('d1 13 c1 0b 78 b1 c5 d5 20 e4 00 00') + data[0x466:]
-        if mode == 'cpir' and src.name == 'RESBDOS3.SPR':
+        if mode in ('cpir', 'combined') and src.name == 'RESBDOS3.SPR':
             # BDOS 2 checks five special characters before calling CONST.
             # LD BC,5 / CPIR / JR Z,$0117 / NOP. Keep both exits in place.
             assert data[0x1e9:0x1f1] == bytes.fromhex('06 05 be 28 29 23 10 fa')
             data = data[:0x1e9] + bytes.fromhex('01 05 00 ed b1 28 27 00') + data[0x1f1:]
-        if mode == 'head' and src.name == 'BNKBDOS3.SPR':
+        if mode in ('head', 'combined') and src.name == 'BNKBDOS3.SPR':
             # Read the BCB list head in the same little-endian order as
             # the link traversal. A hit on the first BCB needs no relink.
             assert data[0x2bce:0x2bd7] == bytes.fromhex('2a 6c 28 56 23 5e 2a 68 28')

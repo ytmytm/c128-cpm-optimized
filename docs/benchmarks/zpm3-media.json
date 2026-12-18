@@ -1,0 +1,1873 @@
+{
+  "base": "4d500dc",
+  "emulator": "x128 (VICE 3.8 SVN r44935)",
+  "rom_sha256": {
+    "original": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "optimized": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1"
+  },
+  "drive_rom_sha256": {
+    "dos1541-325302-01+901229-05.bin": "d1d45afb46fd4e2b48d93ca367b889d75654a3b7acf73044e51f6d880c09369e",
+    "dos1571-310654-05.bin": "1fd73459b54a72a737609a879c283645acc37835de2c121633153db9fac81d45",
+    "dos1581-318045-02.bin": "8f689277f36be357f5f105e6e606c35c42e73c581cdeec14b58f31850dfbcfcb"
+  },
+  "images": {
+    "standard": {
+      "sha256": "88476a823082639afcb052ca24647e51ea31ef6e946ae991750f48671c6af00c",
+      "options": {
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded": {
+      "sha256": "77714e3c1a3e09a9990adb8c12df7d20b0265d5e4c7787a1e5839c9155f176aa",
+      "options": {
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-d700": {
+      "sha256": "df9413ff71817ca5dd4d4d3a5dcb08a70dede7fe37e7d30cd6d096316fecbf36",
+      "options": {
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "standard-combined": {
+      "sha256": "f0c6e99d4c81ba4380ae1afdef7fcb44d3374443405a25054bee388019c44051",
+      "options": {
+        "zpm3_experiment": "combined",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-combined": {
+      "sha256": "4949bc81d23248d3d629ecd919075031be1af3d15270ccbe00992665b98d385b",
+      "options": {
+        "zpm3_experiment": "combined",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    },
+    "expanded-combined-d700": {
+      "sha256": "8e06e3608431295037182cbd0f48547d1a77a2e995e2a48d956916e44f3a5cdd",
+      "options": {
+        "zpm3_experiment": "combined",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      }
+    }
+  },
+  "bench1571": {
+    "original": {
+      "base": {
+        "standard": [
+          1855309,
+          10278121,
+          1675394,
+          25096886,
+          17368007
+        ],
+        "expanded": [
+          1855231,
+          10278678,
+          1675483,
+          25097104,
+          17368499
+        ],
+        "functional": "passed"
+      },
+      "combined": {
+        "standard": [
+          1844014,
+          10090683,
+          1646071,
+          25128324,
+          17366792
+        ],
+        "expanded": [
+          1844292,
+          10091637,
+          1645568,
+          25127896,
+          17367414
+        ],
+        "functional": "passed"
+      }
+    },
+    "optimized": {
+      "base": {
+        "standard": [
+          1811300,
+          10124655,
+          1675794,
+          25097087,
+          17368094
+        ],
+        "expanded": [
+          1811807,
+          10125426,
+          1675256,
+          25096768,
+          17368650
+        ],
+        "functional": "passed"
+      },
+      "combined": {
+        "standard": [
+          1800648,
+          10134137,
+          1646078,
+          25128296,
+          17366785
+        ],
+        "expanded": [
+          1800328,
+          10135651,
+          1645588,
+          25127876,
+          17367410
+        ],
+        "functional": "passed"
+      }
+    }
+  },
+  "profiles1571": {
+    "original": {
+      "base": {
+        "normal": {
+          "cold": {
+            "cycles": 10278678,
+            "read_cycles": 8924874,
+            "other_cycles": 1353804,
+            "hash_skip": 34,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1675483,
+            "read_cycles": 343625,
+            "other_cycles": 1331858,
+            "hash_skip": 34,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 25097104,
+            "read_cycles": 23563691,
+            "other_cycles": 1533413,
+            "hash_skip": 2176,
+            "read": 64,
+            "invalidate": 128,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 24762880,
+            "open_reads": 64,
+            "close_cycles": 305178,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 17368499,
+            "read_cycles": 8737595,
+            "other_cycles": 8630904,
+            "hash_skip": 8,
+            "read": 32,
+            "invalidate": 8,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        },
+        "late": {
+          "cold": {
+            "cycles": 10063354,
+            "read_cycles": 8697049,
+            "other_cycles": 1366305,
+            "hash_skip": 99,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1675270,
+            "read_cycles": 332794,
+            "other_cycles": 1342476,
+            "hash_skip": 99,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 25096764,
+            "read_cycles": 22877798,
+            "other_cycles": 2218966,
+            "hash_skip": 6336,
+            "read": 64,
+            "invalidate": 128,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 24761959,
+            "open_reads": 64,
+            "close_cycles": 305760,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 17387210,
+            "read_cycles": 8756102,
+            "other_cycles": 8631108,
+            "hash_skip": 8,
+            "read": 32,
+            "invalidate": 8,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        },
+        "fixed": {
+          "cold": {
+            "cycles": 10278678,
+            "read_cycles": 8924874,
+            "other_cycles": 1353804,
+            "hash_skip": 34,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1675483,
+            "read_cycles": 343625,
+            "other_cycles": 1331858,
+            "hash_skip": 34,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 1723879,
+            "read_cycles": 243627,
+            "other_cycles": 1480252,
+            "hash_skip": 2176,
+            "read": 1,
+            "invalidate": 0,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 1389055,
+            "open_reads": 1,
+            "close_cycles": 305733,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 15674651,
+            "read_cycles": 7045220,
+            "other_cycles": 8629431,
+            "hash_skip": 8,
+            "read": 24,
+            "invalidate": 0,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        }
+      },
+      "combined": {
+        "normal": {
+          "cold": {
+            "cycles": 10091637,
+            "read_cycles": 8767178,
+            "other_cycles": 1324459,
+            "hash_skip": 34,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1645568,
+            "read_cycles": 345276,
+            "other_cycles": 1300292,
+            "hash_skip": 34,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 25127896,
+            "read_cycles": 23624989,
+            "other_cycles": 1502907,
+            "hash_skip": 2176,
+            "read": 64,
+            "invalidate": 128,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 24793699,
+            "open_reads": 64,
+            "close_cycles": 305114,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 17367414,
+            "read_cycles": 8950647,
+            "other_cycles": 8416767,
+            "hash_skip": 8,
+            "read": 32,
+            "invalidate": 8,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        }
+      }
+    },
+    "optimized": {
+      "base": {
+        "normal": {
+          "cold": {
+            "cycles": 10125426,
+            "read_cycles": 8770097,
+            "other_cycles": 1355329,
+            "hash_skip": 34,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1675256,
+            "read_cycles": 343390,
+            "other_cycles": 1331866,
+            "hash_skip": 34,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 25096768,
+            "read_cycles": 23562647,
+            "other_cycles": 1534121,
+            "hash_skip": 2176,
+            "read": 64,
+            "invalidate": 128,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 24761773,
+            "open_reads": 64,
+            "close_cycles": 304961,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 17368650,
+            "read_cycles": 8736356,
+            "other_cycles": 8632294,
+            "hash_skip": 8,
+            "read": 32,
+            "invalidate": 8,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        },
+        "late": {
+          "cold": {
+            "cycles": 9910044,
+            "read_cycles": 8544388,
+            "other_cycles": 1365656,
+            "hash_skip": 99,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1675366,
+            "read_cycles": 332906,
+            "other_cycles": 1342460,
+            "hash_skip": 99,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 25096703,
+            "read_cycles": 22878717,
+            "other_cycles": 2217986,
+            "hash_skip": 6336,
+            "read": 64,
+            "invalidate": 128,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 24761459,
+            "open_reads": 64,
+            "close_cycles": 305822,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 17387107,
+            "read_cycles": 8754036,
+            "other_cycles": 8633071,
+            "hash_skip": 8,
+            "read": 32,
+            "invalidate": 8,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        },
+        "fixed": {
+          "cold": {
+            "cycles": 10125426,
+            "read_cycles": 8770097,
+            "other_cycles": 1355329,
+            "hash_skip": 34,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1675256,
+            "read_cycles": 343390,
+            "other_cycles": 1331866,
+            "hash_skip": 34,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 1724263,
+            "read_cycles": 243732,
+            "other_cycles": 1480531,
+            "hash_skip": 2176,
+            "read": 1,
+            "invalidate": 0,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 1389778,
+            "open_reads": 1,
+            "close_cycles": 305689,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 15674037,
+            "read_cycles": 7045249,
+            "other_cycles": 8628788,
+            "hash_skip": 8,
+            "read": 24,
+            "invalidate": 0,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        }
+      },
+      "combined": {
+        "normal": {
+          "cold": {
+            "cycles": 10135651,
+            "read_cycles": 8811292,
+            "other_cycles": 1324359,
+            "hash_skip": 34,
+            "read": 21,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "warm": {
+            "cycles": 1645588,
+            "read_cycles": 345302,
+            "other_cycles": 1300286,
+            "hash_skip": 34,
+            "read": 1,
+            "invalidate": 2,
+            "open": 1,
+            "close": 1,
+            "first": 0,
+            "next": 0
+          },
+          "lookups": {
+            "cycles": 25127876,
+            "read_cycles": 23624049,
+            "other_cycles": 1503827,
+            "hash_skip": 2176,
+            "read": 64,
+            "invalidate": 128,
+            "open": 64,
+            "close": 64,
+            "first": 0,
+            "next": 0,
+            "open_cycles": 24793093,
+            "open_reads": 64,
+            "close_cycles": 305390,
+            "close_reads": 0
+          },
+          "scans": {
+            "cycles": 17367410,
+            "read_cycles": 8950591,
+            "other_cycles": 8416819,
+            "hash_skip": 8,
+            "read": 32,
+            "invalidate": 8,
+            "open": 0,
+            "close": 0,
+            "first": 8,
+            "next": 792
+          }
+        }
+      }
+    }
+  },
+  "apps1581": {
+    "launch": {
+      "input_sha256": "02809be53fa51faccce291b834734dea8c4562d438d345513983c3ae950a2e70",
+      "original": {
+        "base": {
+          "cold_cycles": 9087342,
+          "repeated_cycles": 10997242
+        },
+        "combined": {
+          "cold_cycles": 9087702,
+          "repeated_cycles": 10996896
+        },
+        "poll": {
+          "cold_cycles": 8156612,
+          "repeated_cycles": 9965359
+        },
+        "joint": {
+          "cold_cycles": 8157217,
+          "repeated_cycles": 9965103
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 9087706,
+          "repeated_cycles": 10953512
+        },
+        "combined": {
+          "cold_cycles": 9068239,
+          "repeated_cycles": 10973002
+        },
+        "poll": {
+          "cold_cycles": 8137774,
+          "repeated_cycles": 9888312
+        },
+        "joint": {
+          "cold_cycles": 8137840,
+          "repeated_cycles": 9888240
+        }
+      }
+    },
+    "qterm": {
+      "input_sha256": "d30397f5222251f7573bf766931da7cce7292d50d0313728b9bdf429169b8eae",
+      "original": {
+        "base": {
+          "cold_cycles": 6942137,
+          "repeated_cycles": 8237054
+        },
+        "combined": {
+          "cold_cycles": 6942152,
+          "repeated_cycles": 8275691
+        },
+        "poll": {
+          "cold_cycles": 5114523,
+          "repeated_cycles": 7124568
+        },
+        "joint": {
+          "cold_cycles": 5114750,
+          "repeated_cycles": 7105145
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 6860336,
+          "repeated_cycles": 8203387
+        },
+        "combined": {
+          "cold_cycles": 6860310,
+          "repeated_cycles": 8160235
+        },
+        "poll": {
+          "cold_cycles": 5037776,
+          "repeated_cycles": 7042714
+        },
+        "joint": {
+          "cold_cycles": 5013488,
+          "repeated_cycles": 7028801
+        }
+      }
+    },
+    "pip": {
+      "input_sha256": "c060e672e2b7ef8c5634df4e2897c1387b4dbc5d750bda98f8d150c0eccf4256",
+      "original": {
+        "base": {
+          "cold_cycles": 28134301,
+          "repeated_cycles": 30211779
+        },
+        "combined": {
+          "cold_cycles": 28110740,
+          "repeated_cycles": 30178069
+        },
+        "poll": {
+          "cold_cycles": 27625849,
+          "repeated_cycles": 29693151
+        },
+        "joint": {
+          "cold_cycles": 27645045,
+          "repeated_cycles": 29694038
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 28072329,
+          "repeated_cycles": 30158843
+        },
+        "combined": {
+          "cold_cycles": 28148837,
+          "repeated_cycles": 30178395
+        },
+        "poll": {
+          "cold_cycles": 27645337,
+          "repeated_cycles": 29712698
+        },
+        "joint": {
+          "cold_cycles": 27625870,
+          "repeated_cycles": 29630840
+        }
+      }
+    },
+    "switch": {
+      "input_sha256": "cf667dc940c59b12f3b6dc669ba7b2cd01a2b77df7e8aca67f2f00e332be54b3",
+      "original": {
+        "base": {
+          "cold_cycles": 35985531,
+          "repeated_cycles": 34779626,
+          "bios_reads": [
+            86,
+            81
+          ]
+        },
+        "combined": {
+          "cold_cycles": 35922919,
+          "repeated_cycles": 34683288,
+          "bios_reads": [
+            86,
+            81
+          ]
+        },
+        "poll": {
+          "cold_cycles": 31462870,
+          "repeated_cycles": 31227781,
+          "bios_reads": [
+            76,
+            71
+          ]
+        },
+        "joint": {
+          "cold_cycles": 31462890,
+          "repeated_cycles": 31246963,
+          "bios_reads": [
+            76,
+            71
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 35922958,
+          "repeated_cycles": 34683606,
+          "bios_reads": [
+            86,
+            81
+          ]
+        },
+        "combined": {
+          "cold_cycles": 35865279,
+          "repeated_cycles": 34664430,
+          "bios_reads": [
+            86,
+            81
+          ]
+        },
+        "poll": {
+          "cold_cycles": 31462945,
+          "repeated_cycles": 31208817,
+          "bios_reads": [
+            76,
+            71
+          ]
+        },
+        "joint": {
+          "cold_cycles": 31462786,
+          "repeated_cycles": 31151025,
+          "bios_reads": [
+            76,
+            71
+          ]
+        }
+      }
+    },
+    "edit": {
+      "input_sha256": "ca3edf693d3a2e3a6c85c78e1f44b3edbca69ed9a4404dc103eead49f580c8c8",
+      "original": {
+        "base": {
+          "cold_cycles": 67618880,
+          "repeated_cycles": 71435862,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "combined": {
+          "cold_cycles": 67503713,
+          "repeated_cycles": 71334397,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "poll": {
+          "cold_cycles": 60066439,
+          "repeated_cycles": 64695545,
+          "bios_reads": [
+            128,
+            133
+          ]
+        },
+        "joint": {
+          "cold_cycles": 60066378,
+          "repeated_cycles": 64517445,
+          "bios_reads": [
+            128,
+            133
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 67263097,
+          "repeated_cycles": 71022741,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "combined": {
+          "cold_cycles": 67109671,
+          "repeated_cycles": 71061045,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "poll": {
+          "cold_cycles": 59806936,
+          "repeated_cycles": 64402463,
+          "bios_reads": [
+            128,
+            133
+          ]
+        },
+        "joint": {
+          "cold_cycles": 59806949,
+          "repeated_cycles": 64382761,
+          "bios_reads": [
+            128,
+            133
+          ]
+        }
+      }
+    },
+    "session": {
+      "input_sha256": "395ea800570a68fca5881394e5a76a2d2450902ecde94e420a8176f56d3977c4",
+      "original": {
+        "base": {
+          "cold_cycles": 101359821,
+          "repeated_cycles": 110663696,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "combined": {
+          "cold_cycles": 101201179,
+          "repeated_cycles": 110957349,
+          "bios_reads": [
+            211,
+            225
+          ]
+        },
+        "poll": {
+          "cold_cycles": 94138931,
+          "repeated_cycles": 102500076,
+          "bios_reads": [
+            196,
+            209
+          ]
+        },
+        "joint": {
+          "cold_cycles": 94023741,
+          "repeated_cycles": 102591293,
+          "bios_reads": [
+            196,
+            210
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 100965145,
+          "repeated_cycles": 110365881,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "combined": {
+          "cold_cycles": 100965095,
+          "repeated_cycles": 110601934,
+          "bios_reads": [
+            211,
+            225
+          ]
+        },
+        "poll": {
+          "cold_cycles": 93768868,
+          "repeated_cycles": 102139079,
+          "bios_reads": [
+            196,
+            209
+          ]
+        },
+        "joint": {
+          "cold_cycles": 93687110,
+          "repeated_cycles": 102279222,
+          "bios_reads": [
+            196,
+            210
+          ]
+        }
+      }
+    },
+    "type": {
+      "input_sha256": "e1196e70474eebacdc6cafbc7d71e4255795ea7098dbbdb9a7cd94cdde19c52c",
+      "original": {
+        "base": {
+          "cold_cycles": 24598198,
+          "repeated_cycles": 24775913
+        },
+        "combined": {
+          "cold_cycles": 24496865,
+          "repeated_cycles": 24718313
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 23651741,
+          "repeated_cycles": 23886317
+        },
+        "combined": {
+          "cold_cycles": 23588991,
+          "repeated_cycles": 23790296
+        }
+      }
+    },
+    "controls": {
+      "input_sha256": "0853cd79245580f8ac0285761a735189f776087d83262735ee150e60a9c0d98e",
+      "original": {
+        "base": {
+          "cold_cycles": 2176344,
+          "repeated_cycles": 2938935
+        },
+        "combined": {
+          "cold_cycles": 2171628,
+          "repeated_cycles": 2905830
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 2170948,
+          "repeated_cycles": 2905833
+        },
+        "combined": {
+          "cold_cycles": 2170974,
+          "repeated_cycles": 2905871
+        }
+      }
+    },
+    "single": {
+      "input_sha256": "044f9982869f9b6e4b23aba6972d30bfbdf6b8ab568b2c25070b6e86adf4c557",
+      "original": {
+        "base": {
+          "cold_cycles": 30231618,
+          "repeated_cycles": 32559230,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "combined": {
+          "cold_cycles": 29977290,
+          "repeated_cycles": 32338320,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            0,
+            0
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 30212784,
+          "repeated_cycles": 32534690,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "combined": {
+          "cold_cycles": 29977291,
+          "repeated_cycles": 32318760,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "scatter": {
+      "input_sha256": "40a7884348bf6c021100f58d8bc1ce94117d6de7f90014674e4ed7326190645f",
+      "original": {
+        "base": {
+          "cold_cycles": 65612473,
+          "repeated_cycles": 67921158,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            1439,
+            1439
+          ]
+        },
+        "combined": {
+          "cold_cycles": 65511818,
+          "repeated_cycles": 67800631,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            672,
+            672
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 65574179,
+          "repeated_cycles": 67877461,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            1439,
+            1439
+          ]
+        },
+        "combined": {
+          "cold_cycles": 65492465,
+          "repeated_cycles": 67819981,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            672,
+            672
+          ]
+        }
+      }
+    }
+  },
+  "formats": {
+    "original": [
+      [
+        109002235,
+        36086085,
+        51088504
+      ],
+      [
+        101906463,
+        37474963,
+        51284953
+      ]
+    ],
+    "optimized": [
+      [
+        109002284,
+        35996488,
+        51088653
+      ],
+      [
+        101906508,
+        37453794,
+        51284898
+      ]
+    ]
+  },
+  "swap": {
+    "1541": {
+      "original": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 2560301,
+          "reads": [
+            1,
+            4
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 65998,
+          "reads": [
+            0,
+            4
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16611,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 65998,
+          "reads": [
+            0,
+            4
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "open_only_cycles": 40792
+      },
+      "image_sha256": [
+        "0d950a49b237f761d9d4ae4b8c31bda06457e57b643d424e7970b0f04b464e1c",
+        "d3305714feeff7426be15927982c037b3b0ce5577b51a8743e8875d8d70920ad"
+      ],
+      "optimized": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 2560224,
+          "reads": [
+            1,
+            4
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 65969,
+          "reads": [
+            0,
+            4
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16656,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 65969,
+          "reads": [
+            0,
+            4
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "open_only_cycles": 40857
+      }
+    },
+    "1571": {
+      "original": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 394294,
+          "reads": [
+            1,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54662,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16702,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54401,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "open_only_cycles": 35316
+      },
+      "image_sha256": [
+        "23ca8a0eab948a7a41fb49892fcd0ddc9fcf0601c159f6fbbc0c77d6a585551e",
+        "d33377aa1433e4d94bb6a79e24a7c0396f0078670bb216c89c8675f267a36aee"
+      ],
+      "optimized": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 394378,
+          "reads": [
+            1,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54857,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16702,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54473,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "open_only_cycles": 35272
+      }
+    },
+    "1581": {
+      "original": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 155066,
+          "reads": [
+            1,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54272,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16369,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54313,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "open_only_cycles": 35445
+      },
+      "image_sha256": [
+        "6a9bc8478079b52e61869c5cd8a76a551318d9b8ef9942a27e5b75fdeeeeabd1",
+        "faba44aabcb93f2e04ad24ccf21ce09c01dfbaac746476d051e6c0ac33acb971"
+      ],
+      "optimized": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 155364,
+          "reads": [
+            1,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54310,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16640,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54546,
+          "reads": [
+            0,
+            6
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "open_only_cycles": 34846
+      }
+    },
+    "gp": {
+      "original": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 92431,
+          "reads": [
+            1,
+            10
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54239,
+          "reads": [
+            0,
+            10
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16309,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54263,
+          "reads": [
+            0,
+            10
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        }
+      },
+      "image_sha256": [
+        "7e6928704926730326373d98ab5b0f32f9005497504f2e059299f93f590ed1e8",
+        "e8fe6ae0f48da3c95ebe04392a3537cdd68fd560cd689ee29b42eb063c4885ec"
+      ],
+      "optimized": {
+        "normal": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 92423,
+          "reads": [
+            1,
+            10
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "poll": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54715,
+          "reads": [
+            0,
+            10
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        },
+        "fixed": {
+          "records": [
+            1,
+            1,
+            1,
+            3
+          ],
+          "repeat_cycles": 16626,
+          "reads": [
+            0,
+            0
+          ],
+          "flag": [
+            0,
+            1
+          ]
+        },
+        "ro": {
+          "records": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "repeat_cycles": 54640,
+          "reads": [
+            0,
+            10
+          ],
+          "flag": [
+            0,
+            1
+          ],
+          "reply": [
+            0,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "formats_reference_sha256": "55e6ef927ceefa07a6da28c463cd10fb8130691446f7e5bade7727e4ad2c17e0"
+}

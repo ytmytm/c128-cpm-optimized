@@ -1,0 +1,137 @@
+"""Probe repeated OPEN and a same-format disk swap on disposable drive 9."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from bootmedia import root
+from d81 import pack
+from zpm3_poll import assemble, poll_commands
+from zpm3_profile import directory_table, media_commands
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('drive', choices=['1541', '1571', '1581', 'gp'])
+parser.add_argument('mode', choices=['normal', 'fixed', 'poll'])
+parser.add_argument('work', type=Path)
+parser.add_argument('--read-only', action='store_true')
+args = parser.parse_args()
+drive = '1581' if args.drive == 'gp' else args.drive
+args.work.mkdir(exist_ok=True, parents=True)
+scratch = tempfile.TemporaryDirectory(dir=args.work)
+work = Path(scratch.name).resolve()
+tools = root / 'build/ctools'
+
+
+def run(*cmd, **kwargs):
+    subprocess.run(cmd, check=True, cwd=work, timeout=180, **kwargs)
+
+
+assemble(work, 'SWAP')
+shutil.copyfile(root / 'build/expanded.d71', work / 'boot.d71')
+(work / 'PROFILE.SUB').write_bytes(b'SWAP\r\n\x1a')
+for f in ('profile.sub', 'ed.com'):
+    run(tools / 'ctools', 'boot.d71', 'e', f, capture_output=True)
+run(tools / 'ctools', 'boot.d71', 'p', 'PROFILE.SUB', 'SWAP.COM', capture_output=True)
+
+
+def medium(name, size):
+    single = args.drive == '1541'
+    path = work / (name + ('.d64' if single else '.d71'))
+    run(tools / 'cformat', '-1' if single else '-2', path, capture_output=True)
+    (work / 'MEDIA.BIN').write_bytes(bytes([size]) * size * 128)
+    run(tools / 'ctools', path, 'p', 'MEDIA.BIN', capture_output=True)
+    if drive == '1581':
+        raw = pack(path.read_bytes(), (root / 'assets/1581-system-track.bin').read_bytes(), [])
+        if args.drive == 'gp':
+            # GP uses all 80 tracks. Drop the reserved Commodore half-track.
+            raw = raw[:0x61800] + raw[0x62C00:] + bytes([0xE5]) * 5120
+        path = path.with_suffix('.d81')
+        path.write_bytes(raw)
+    else:
+        raw = bytearray(path.read_bytes())
+        raw[:256] = (root / 'build' / ('expanded' + path.suffix)).read_bytes()[:256]
+        path.write_bytes(raw)
+    return path.name
+
+
+first, second = medium('first', 1), medium('second', 3)
+system = (root / 'build/expanded/CPM+.SYS').read_bytes()
+table = directory_table(system)
+read = int.from_bytes(system[4:6], 'little') + 39
+flag = 0x25 if drive == '1581' else 0x1C
+monitor = []
+selectors = (0x5F30,) if args.mode == 'fixed' else (0x5F30, 0x5F35)
+for marker in (0x5F30, 0x5F31, 0x5F32, 0x5F33, 0x5F35, 0x5F34):
+    monitor += [f'break {marker:04x} if HL == ${marker:04x}', 'g', 'delete']
+    if marker == 0x5F30:
+        if args.mode == 'poll':
+            monitor += poll_commands(work, system, 'expanded', drive)
+        if args.mode == 'fixed':
+            monitor += media_commands(table)
+    elif marker == 0x5F31:
+        monitor += [f'trace exec {read:04x}', 'stopwatch reset']
+    elif marker == 0x5F32:
+        monitor += ['bank ram00', 'bsave "poll1" 0 21ff 21ff', 'bank cpu']
+        monitor += ['stopwatch', 'bsave "before" 0 9:0000 9:03ff', 'detach 9', f'attach "{second}" 9']
+    elif marker == 0x5F33:
+        monitor += ['bsave "after" 0 9:0000 9:03ff', f'trace exec {read:04x}']
+    elif marker == 0x5F35:
+        monitor += ['bank ram00', 'bsave "poll2" 0 21ff 21ff', 'bank cpu']
+    if args.drive == 'gp' and marker in selectors:
+        (match,) = re.finditer(
+            rb'\xcd..\x04\x28\xfa\x05\x78\xfe\x01\x20\x16\x79\xe6\x04\x28\x02\x3e\x80\x32..\xcd(..)',
+            system,
+            re.DOTALL,
+        )
+        pc = int.from_bytes(match[1], 'little') - 0x73
+        # The second login already points at GP. Reset the empty key queue.
+        monitor += [f'break {pc:04x}', 'g', 'bank ram']
+        if marker == 0x5F30:
+            monitor += ['> fd5f 63 fd 65 fd 56 00', 'g']  # right from Epson
+        monitor += [
+            'delete',
+            'bank vdc',
+            f'bsave "choice{marker}.bin" 0 0000 07cf',
+            'bank ram',
+            '> fd5f 63 fd 65 fd 01 04',
+            'bank cpu',
+        ]  # Ctrl+Return
+monitor += ['bank ram01', 'bsave "result" 0 6000 6003', 'quit']
+(work / 'test.mon').write_text('\n'.join(monitor) + '\n')
+with (work / 'vice.log').open('w') as log:
+    run(os.getenv('X128', 'x128'), '-default', '-console', '-warp', '+sound', '-80col',
+        '-c128fullbanks', '+reu', '+georam', '-drive8type', '1571', '-drive8truedrive', '-8', 'boot.d71',
+        '-drive9type', drive, '-drive9truedrive', '-attach9ro' if args.read_only else '-attach9rw',
+        '-9', first, '-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname',
+        'monitor', '-limitcycles', '240000000', stdout=log, stderr=log)
+if args.drive == 'gp':
+    for marker in selectors:
+        assert b'1581 GP' in (work / f'choice{marker}.bin').read_bytes()
+trace = (work / 'monitor').read_text().lower()
+assert re.findall(r'\.c:5f3([0-5]) +c9 +ret', trace) == list('012354')
+result = list((work / 'result').read_bytes())
+assert result == [1, 1, 1 if args.mode == 'fixed' else 3, 3], result
+(cycles,) = re.findall(r'stopwatch: +(\d+)', trace)
+reads = [p.count(f'.c:{read:04x} ') for p in trace.split('stopwatch:')]
+assert reads[0] == int(args.mode == 'normal') and bool(reads[1]) == (args.mode != 'fixed'), reads
+stats = {
+    'drive': args.drive,
+    'read_only': args.read_only,
+    'mode': args.mode,
+    'records': result,
+    'repeat_cycles': int(cycles),
+    'reads': reads,
+    'flag': [(work / n).read_bytes()[flag] for n in ('before', 'after')],
+    'images': [hashlib.sha256((work / n).read_bytes()).hexdigest() for n in (first, second)],
+}
+assert stats['flag'] == [0, 1], stats
+if args.mode == 'poll':
+    stats['reply'] = [(work / n).read_bytes()[0] for n in ('poll1', 'poll2')]
+    assert stats['reply'] == [0, 1], stats
+print(json.dumps(stats))
