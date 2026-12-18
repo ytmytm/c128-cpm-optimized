@@ -16,6 +16,7 @@ hardware = variant.removesuffix('-zccp')
 geo = hardware.endswith('-geo')
 parts = hardware.removesuffix('-geo').split('-')
 profile = parts.pop(0)
+mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head') else None
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
     parts.pop(0)
@@ -58,12 +59,32 @@ with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(['git', 'apply', str(root/'tests/experiments/z80-bios'/(patch+'.patch'))],
                            cwd=sources.parent, check=True)
     (output/'optimizations.json').write_text(json.dumps({
+        **({'zpm3_experiment': mode} if mode else {}),
         'flags': flags, 'applied_patches': enabled,
         'tpa60_omits_common_ldi': tpa60,
     }, indent=2)+'\n')
     (output/'CXEQU.LIB').write_bytes((sources/'CXEQU.LIB').read_bytes())
     for src in sources.iterdir():
         data = src.read_bytes()
+        if mode == 'head' and src.name == 'BNKBDOS3.SPR':
+            # Read the BCB list head in the same little-endian order as
+            # the link traversal. A hit on the first BCB needs no relink.
+            assert data[0x2bce:0x2bd7] == bytes.fromhex('2a 6c 28 56 23 5e 2a 68 28')
+            data = data[:0x2bd1] + bytes.fromhex('5e 23 56') + data[0x2bd4:]
+        if mode == 'read' and src.name == 'BNKBDOS3.SPR':
+            # Only change the read caller. LD A,(PSM) / OR A / JR NZ to
+            # the buffered path at $1A95. PSM=0 still falls through to READ.
+            assert data[0x1a7c:0x1a84] == bytes.fromhex('cd a3 19 da 42 10 20 11')
+            assert data[0x1aa7:0x1aaa] == bytes.fromhex('3a 0b 28')
+            assert data[0x322f:0x3231] == bytes.fromhex('92 42')
+            data = bytearray(data)
+            data[0x1a7c:0x1a82] = bytes.fromhex('3a 0b 28 b7 00 00')
+            # Keep the relocated address at $1A7D, drop the old JP C high byte.
+            data[0x3230] &= ~0x40
+        if mode == 'both' and src.name == 'BNKBDOS3.SPR':
+            # CP 129 keeps all legal counts on the buffered path.
+            assert data[0x1acc:0x1ad3] == bytes.fromhex('3a 14 28 fe 02 38 ed')
+            data = data[:0x1ad0] + b'\x81' + data[0x1ad1:]
         if src.suffix != '.SPR':
             if src.name == 'CZ.SUB' and profile == 'standard':
                 data = data.replace(b'rmac cxram23d $$pz-s\n', b'').replace(b',cxram23d,', b',')

@@ -15,7 +15,7 @@ from d81 import pack, toolkit_files
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--image', type=Path, default=root/'build/standard.d81')
-parser.add_argument('--workloads', nargs='+', choices=['basic', 'pascal', 'wordstar', 'type'],
+parser.add_argument('--workloads', nargs='+', choices=['launch', 'switch', 'edit', 'session', 'qterm', 'pip', 'single', 'multi', 'scatter', 'overwrite', 'com', 'basic', 'pascal', 'wordstar', 'type'],
                     default=['basic', 'pascal', 'wordstar', 'type'])
 parser.add_argument('--systems', nargs='+', choices=['stock', 'zpm', 'ours'], default=['stock', 'zpm', 'ours'])
 parser.add_argument('--rom-project', type=Path, default=root.parent/'c128-z80-rom-optimized')
@@ -23,6 +23,7 @@ parser.add_argument('--stock-rom', type=Path, help='original U35 318020-05 (defa
 parser.add_argument('--optimized-rom', action='store_true', help='also time every selected workload/system with the companion ROM')
 parser.add_argument('--output', type=Path, default=root/'build/application-benchmark')
 args = parser.parse_args()
+full_banks = args.image.stem.startswith('expanded')
 output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
 ctools = root/'build/ctools/ctools'
@@ -83,11 +84,22 @@ def text(data):
 
 
 commands = {
+    'launch': ['TURBO'],
+    'pip': ['PIP COPY1.BIN=SOURCE.BIN[ORW]'],
+    'qterm': ['QTERM ECHO.CHT'],
+    'single': ['PROBE DATA.BIN'],
+    'scatter': ['PROBE DATA.BIN'],
+    'multi': ['PROBE DATA.BIN'],
+    'overwrite': ['PROBE DATA.BIN'],
+    'com': ['PROBE'],
     'basic': ['MBASIC SMOKE.BAS'],
     'pascal': ['TURBO'],
     'wordstar': ['WS DOC.TXT'],
     'type': ['TYPE README.TXT [NOPAGE]'],
 }
+sessions = {'switch': ['pascal', 'basic'],
+            'edit': ['pascal', 'basic', 'wordstar'],
+            'session': ['pascal', 'basic', 'wordstar', 'qterm', 'pip']}
 manifest = json.loads((root/'assets/baselines/manifest.json').read_text())
 fixtures = {}
 for item in manifest:
@@ -116,7 +128,7 @@ def trial(system, workload, optimized=False):
     label = f'{system}-{workload}' + ('-optimized-rom' if optimized else '')
     work = output/label
     work.mkdir(exist_ok=True)
-    for name in ('data.d71', 'monitor', 'screen'):
+    for name in ('data.d71', 'monitor', 'screen', 'wire', 'result.json'):
         (work/name).unlink(missing_ok=True)
     source = fixtures[system]
     bootdisk = work/'boot.d81'
@@ -126,7 +138,13 @@ def trial(system, workload, optimized=False):
     for name, marker in [('BEG', 0x5f01), ('MID', 0x5f02), ('DONE', 0x5f03)]:
         (work/(name+'.COM')).write_bytes(bytes.fromhex('21') + marker.to_bytes(2,'little')
             + bytes.fromhex('36 c9 cd') + marker.to_bytes(2,'little') + bytes.fromhex('c3 00 00'))
-    sequence = ['B:', 'BEG', *commands[workload], 'MID', *commands[workload], 'DONE']
+    tasks = sessions.get(workload, [workload])
+    run = [cmd for task in tasks for cmd in commands[task]]
+    sequence = ['B:']
+    if 'qterm' in tasks:
+        assert args.image.stem.endswith('-d700') and system == 'ours'
+        sequence.append('INITACIA')
+    sequence += ['BEG', *run, 'MID', *(cmd.replace('COPY1.', 'COPY2.') for cmd in run), 'DONE']
     payload = {'RUN.SUB': text('\n'.join(sequence)+'\n'), 'SMOKE.BAS': text(basic),
                'SMOKE.PAS': text(pascal), 'DOC.TXT': text(document),
                'BASRES.TXT': text(' -1 \n'*100),
@@ -134,12 +152,39 @@ def trial(system, workload, optimized=False):
                'BASPASS.TXT': text('0\n'), 'TPPASS.TXT': text('0\n')}
     for name in ('SUBMIT.COM', 'TYPE.COM'):
         payload[name] = file_from(args.image.resolve(), name)
+    if 'pip' in tasks:
+        payload['PIP.COM'] = file_from(source, 'PIP.COM')
+        payload['SOURCE.BIN'] = bytes((i ^ (i >> 8)) & 255 for i in range(32768))
+    if 'qterm' in tasks:
+        for name in ('INITACIA.COM', 'QTERM.COM'):
+            payload[name] = file_from(source, name)
+        payload['ECHO.CHT'] = b'-Q-Q-30-1-2-0-\r\n!Q\r\n\x1a'
+    probe = workload in ('single', 'multi', 'scatter', 'overwrite', 'com')
+    if workload == 'com':
+        payload['PROBE.COM'] = bytes.fromhex('21 04 5f 36 c9 cd 04 5f c3 00 00').ljust(8192, b'X')
+    elif probe:
+        guest = work/'A/0'
+        guest.mkdir(parents=True, exist_ok=True)
+        for name in ('mac.com', 'EXIT.COM'):
+            shutil.copyfile(root/'tools/cpm'/name, guest/name.upper())
+        asm = 'OVERWRITE.ASM' if workload == 'overwrite' else 'CACHE.ASM'
+        (guest/'CACHE.ASM').write_bytes((root/'tests'/asm).read_bytes().replace(b'\n', b'\r\n')+b'\x1a')
+        (guest/'WORKLOAD.LIB').write_bytes(text(
+            f"batch equ {8 if workload == 'multi' else 1}\nscatter equ {int(workload == 'scatter')}\n"))
+        subprocess.run([root/'build/RunCPM'], cwd=work, input=b'mac cache $pz-s\nexit\n', check=True, capture_output=True)
+        assert not re.search(rb'(?m)^[A-Z?](?: +\t|[0-9A-F]{4}[ \t])', (guest/'CACHE.PRN').read_bytes())
+        obj = guest/'CACHE.HEX'
+        obj.write_bytes(obj.read_bytes().split(b'\x1a')[0])
+        subprocess.run(['objcopy','-I','ihex','-O','binary',obj,work/'PROBE.COM'], check=True)
+        payload['PROBE.COM'] = (work/'PROBE.COM').read_bytes()
+        records = 128 if workload == 'overwrite' else 768
+        payload['DATA.BIN'] = b''.join(i.to_bytes(2,'little')*64 for i in range(records))
     for name, data in payload.items():
         (work/name).write_bytes(data)
     names = [work/name for name in [*payload, 'BEG.COM', 'MID.COM', 'DONE.COM']]
     ct(stage, 'p', *names)
     tools = measured_toolkit()
-    if workload == 'pascal':
+    if 'pascal' in tasks or workload == 'launch':
         # Turbo uses BIOS input directly, bypassing GET. Automate only its
         # blocking character input; leave output, compiler and file I/O intact.
         original = dict(tools)['TURBO.COM']
@@ -151,14 +196,14 @@ def trial(system, workload, optimized=False):
         stub = (bytes.fromhex('11 06 00 21') + keys_address.to_bytes(2,'little')
                 + bytes.fromhex('7e 23 22') + operand.to_bytes(2,'little')
                 + bytes.fromhex('6f 26 00 c9 00'))
-        keys = b'NWSMOKE.PAS\rR Q'
+        keys = b'NQ' if workload == 'launch' else b'NWSMOKE.PAS\rR Q'
         program = bytearray(original)
         assert program[address-256:address-256+len(stub)] == bytes(len(stub))
         program[address-256:address-256+len(stub)] = stub
         program[keys_address-256:keys_address-256+len(keys)] = keys
         program[0x220:0x223] = b'\xc3' + address.to_bytes(2,'little')
         tools = [(name, bytes(program) if name == 'TURBO.COM' else content) for name,content in tools]
-    if workload == 'wordstar':
+    if 'wordstar' in tasks:
         # WordStar's documented user hooks supply the four scripted keys.
         # The editor, overlays, output and file operations are unchanged.
         program = bytearray(dict(tools)['WS.COM'])
@@ -190,14 +235,46 @@ def trial(system, workload, optimized=False):
                 'break 5f02 if HL == $5f02', 'g', 'stopwatch', 'delete', 'stopwatch reset',
                 'break 5f03 if HL == $5f03', 'g', 'stopwatch', 'r', 'bank vdc',
                 'bsave "screen" 0 0000 07cf', 'detach 9', 'detach 8', 'quit']
+    # Derive the banked BDOS origin from the linked head comparison.
+    trace_head = workload in ('single', 'scatter') and system == 'ours'
+    if trace_head:
+        tail = bytes.fromhex('b7 e5 ed 52 d1 7c b5 eb c8 18 ad')
+        assert resident.count(tail) == 1
+        pos = resident.index(tail)
+        page = resident[pos-1]
+        loads = '5e 23 56' if '-head-' in source.stem else '56 23 5e'
+        assert resident[pos-9:pos] == bytes.fromhex(f'2a 6c {page:02x} {loads} 2a 68 {page:02x}')
+        head_ret = (page - 0x28)*256 + 0x2adf
+    if workload in sessions:
+        for marker in ('5f02', '5f03'):
+            pos = monitor.index(f'break {marker} if HL == ${marker}')
+            monitor.insert(pos, f'trace exec {entry+39:04x}')
+    if workload == 'launch':
+        # The temporary Turbo keyboard adapter returns each key in HL.
+        for marker in ('5f02', '5f03'):
+            pos = monitor.index(f'break {marker} if HL == ${marker}')
+            monitor.insert(pos, 'trace exec 0138 if HL == $0051')
+    if probe:
+        io_trace = [f'trace exec {entry+36:04x} if BC == $2000', f'trace exec {entry+39:04x}']
+        if workload == 'overwrite':
+            io_trace += ['trace exec 5f05', 'trace exec 5f06', f'trace exec {entry+69:04x} if C == $10',
+                         f'trace exec {entry+42:04x}']
+        if trace_head:
+            io_trace += [f'trace exec {head_ret:04x}', f'trace exec {head_ret+1:04x}']
+        for marker in ('5f02', '5f03'):
+            pos = monitor.index(f'break {marker} if HL == ${marker}')
+            monitor[pos:pos] = [*io_trace, 'trace exec 5f04 if HL == $5f04']
     (work/'test.mon').write_text('\n'.join(monitor)+'\n')
     rom = optimized_rom if optimized else stock_rom
     cmd = [os.getenv('X128','x128'), '-default', '-model', 'c128', '-pal', '-VDC16KB', '-console', '-warp', '+sound', '-80col',
-           '+reu', '+georam', '+c128fullbanks', '-kernal', rom.resolve(),
+           '+reu', '+georam', '-c128fullbanks' if full_banks else '+c128fullbanks', '-kernal', rom.resolve(),
            '-drive8type', '1581', '-drive8truedrive', '-8', bootdisk,
            '-drive9type', '1581', '-drive9truedrive', '-9', work/'data.d81',
            '-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname', 'monitor',
            '-limitcycles', '900000000']
+    if 'qterm' in tasks:
+        cmd += ['-acia1', '-acia1mode', '1', '-acia1base', '0xd700',
+                '-myaciadev', '0', '-rsdev1', '|tee -a wire']
     if os.getenv('VICE_DATA'):
         cmd += ['-directory', os.environ['VICE_DATA']]
     with (work/'vice.log').open('w') as log:
@@ -208,19 +285,31 @@ def trial(system, workload, optimized=False):
     cycles = [int(n) for n in re.findall(r'Stopwatch:\s*(\d+)', trace)]
     assert len(cycles) == 2
     screen = bytes(c & 127 for c in (work/'screen').read_bytes())
-    if workload in ('basic', 'pascal'):
+    if workload == 'launch':
+        assert all(len(re.findall(r'\.C:0138 +C9 +RET', part, re.I)) == 1
+                   for part in trace.split('Stopwatch:')[:2])
+    if 'pip' in tasks:
+        for dest in ('COPY1.BIN', 'COPY2.BIN'):
+            assert file_from(work/'data.d81', dest) == payload['SOURCE.BIN']
+    if 'qterm' in tasks:
+        assert (work/'wire').read_bytes() == b'QQ'
+    for task, prefix in [('basic','BAS'), ('pascal','TP')]:
+        if task not in tasks:
+            continue
         if workload == 'basic':
             assert b'BASIC TEST DONE' in screen and b'READBACK FAILED' not in screen
-            assert int(file_from(work/'data.d81', 'BASPASS.TXT').split(b'\x1a')[0].strip()) == 2
-        else:
-            assert int(file_from(work/'data.d81', 'TPPASS.TXT').split(b'\x1a')[0].strip()) == 2
-        result = file_from(work/'data.d81', 'BASRES.TXT' if workload == 'basic' else 'TPRES.TXT')
+        assert int(file_from(work/'data.d81', prefix+'PASS.TXT').split(b'\x1a')[0].strip()) == 2
+        result = file_from(work/'data.d81', prefix+'RES.TXT')
         values = [int(n) for n in result.split(b'\x1a')[0].split()]
         assert values == [i*i for i in range(1,101)]
-    elif workload == 'wordstar':
+    if 'wordstar' in tasks:
         assert bytes(c & 127 for c in file_from(work/'data.d81', 'DOC.TXT').split(b'\x1a')[0]) == text(document).split(b'\x1a')[0]
         file_from(work/'data.d81', 'DOC.BAK')  # a real save, rather than immediate exit
-    else:
+    elif probe:
+        intervals = trace.split('Stopwatch:')[:2]
+        assert all(len(re.findall(r'\.C:5f04 +C9 +RET', part, re.I)) == 1 for part in intervals)
+        reads = [part.lower().count(f'.c:{entry+39:04x} ') for part in intervals]
+    elif workload == 'type':
         assert b'Keep backup copies of work disks' in screen
     result = dict(system=system, workload=workload, optimized_rom=optimized,
                   cold_cycles=cycles[0], repeated_cycles=cycles[1],
@@ -228,6 +317,38 @@ def trial(system, workload, optimized=False):
                   boot_image_sha256=digest(source.read_bytes()), application_disk_sha256=digest(data),
                   rom_sha256=digest(rom.read_bytes()),
                   application_hashes={name:digest(content) for name,content in tools})
+    if workload in sessions:
+        result['bios_reads'] = [part.lower().count(f'.c:{entry+39:04x} ')
+                                for part in trace.split('Stopwatch:')[:2]]
+    if probe:
+        result['bios_reads'] = reads
+        if trace_head:
+            for field, address, opcode in [('hits', head_ret, 'C8'), ('relinks', head_ret+1, '18')]:
+                result[field] = [len(re.findall(fr'\.C:{address:04x} +{opcode} ', part, re.I))
+                                 for part in intervals]
+            assert min(result['hits']) > 0
+            if source.stem == 'expanded-head-d700':
+                if workload == 'single':
+                    assert result['relinks'] == [0, 0]
+                else:
+                    assert all(0 < moves < hits for moves, hits in zip(result['relinks'], result['hits']))
+        if workload == 'overwrite':
+            assert file_from(work/'data.d81', 'DATA.BIN') == bytes((x+2)&255 for x in payload['DATA.BIN'])
+            result['write_cycles'] = []
+            result['write_multio_16'] = []
+            result['bios_writes'] = []
+            result['readback_reads'] = []
+            for part in intervals:
+                start, end = re.findall(r'\.C:5f0[56] +C9 +RET +(\d+)', part, re.I)
+                result['write_cycles'].append(int(end)-int(start))
+                writes, after = part.lower().split('.c:5f05')[1].split('.c:5f06')
+                result['write_multio_16'].append(writes.count(f'.c:{entry+69:04x} '))
+                result['bios_writes'].append(writes.count(f'.c:{entry+42:04x} '))
+                result['readback_reads'].append(after.split('.c:5f04')[0].count(f'.c:{entry+39:04x} '))
+            if system == 'ours' and full_banks:
+                assert result['write_multio_16'] == ([0, 0] if '-both-' in source.stem else [1, 1])
+        elif workload != 'com':
+            result['setdma_2000'] = [part.lower().count(f'.c:{entry+36:04x} ') for part in intervals]
     (work/'result.json').write_text(json.dumps(result, indent=2)+'\n')
     print(label, 'cold / repeated cycles:', *cycles, flush=True)
     return result
@@ -242,7 +363,7 @@ if args.optimized_rom:
         for workload in args.workloads:
             results.append(trial(system, workload, True))
 version = subprocess.run([os.getenv('X128','x128'), '-version'], capture_output=True, text=True, check=True).stdout.strip()
-report = dict(emulator=version, machine='PAL C128, 128 KiB, 80 columns, original 16 KiB VDC; REU/GeoRAM off',
+report = dict(emulator=version, machine=f'PAL C128, {256 if full_banks else 128} KiB, 80 columns, original 16 KiB VDC; REU/GeoRAM off',
               drives='1581 true-drive emulation on 8 (OS) and 9 (identical application disk)',
               application_hashes={name:digest(data) for name,data in measured_toolkit()}, results=results)
 (output/'results.json').write_text(json.dumps(report,indent=2)+'\n')

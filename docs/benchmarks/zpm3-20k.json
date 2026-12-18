@@ -1,0 +1,1433 @@
+{
+  "base": "54298d2",
+  "emulator": "x128 (VICE 3.8 SVN r44935)",
+  "rom_sha256": {
+    "original": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "optimized": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1"
+  },
+  "bnkbdos3_sha256": "974711103bef5a74fbda0957fb313d7a219913f407082fd2b5cd49f6352ada1f",
+  "images": {
+    "standard": {
+      "options": {
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [],
+      "disk_sha256": "88476a823082639afcb052ca24647e51ea31ef6e946ae991750f48671c6af00c"
+    },
+    "expanded": {
+      "options": {
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [],
+      "disk_sha256": "77714e3c1a3e09a9990adb8c12df7d20b0265d5e4c7787a1e5839c9155f176aa"
+    },
+    "expanded-d700": {
+      "options": {
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [],
+      "disk_sha256": "df9413ff71817ca5dd4d4d3a5dcb08a70dede7fe37e7d30cd6d096316fecbf36"
+    },
+    "standard-both": {
+      "options": {
+        "zpm3_buffered": "both",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x4850"
+      ],
+      "disk_sha256": "c26c952f4676d76bf6442db5e55d9bb04ecefa5abf3b7b516c77566866c1e5b6"
+    },
+    "expanded-both": {
+      "options": {
+        "zpm3_buffered": "both",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x4a50"
+      ],
+      "disk_sha256": "6f45e386e0bc030e9f9bbce114fe42aa0a8c6ff176d76df9a2ef60b6d4013429"
+    },
+    "expanded-both-d700": {
+      "options": {
+        "zpm3_buffered": "both",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x4b50"
+      ],
+      "disk_sha256": "2a387198f61f9c976f31575fc71815387b2992f462198d770f2bd779f7cbf1b6"
+    },
+    "standard-read": {
+      "options": {
+        "zpm3_buffered": "read",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x4800",
+        "0x4801",
+        "0x48fc",
+        "0x48fd",
+        "0x48fe",
+        "0x48ff"
+      ],
+      "disk_sha256": "53cb3f171963df9244786b1890bac5b781472c28a83f83cec5d2612785948a3e"
+    },
+    "expanded-read": {
+      "options": {
+        "zpm3_buffered": "read",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x4a00",
+        "0x4a01",
+        "0x4afc",
+        "0x4afd",
+        "0x4afe",
+        "0x4aff"
+      ],
+      "disk_sha256": "a618be6cca4f6685f4e5a5ff198d174263221c548c522b5bd37b5ad950ec5f07"
+    },
+    "expanded-read-d700": {
+      "options": {
+        "zpm3_buffered": "read",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x4b00",
+        "0x4b01",
+        "0x4bfc",
+        "0x4bfd",
+        "0x4bfe",
+        "0x4bff"
+      ],
+      "disk_sha256": "2f28f67912405a8640671972d7fe922df5d574cab58f425650ceed005ab1f92d"
+    },
+    "standard-head": {
+      "options": {
+        "zpm3_experiment": "head",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x3751",
+        "0x3753"
+      ],
+      "disk_sha256": "12b3545d74cf240253859db6c010971f97ae86b105948e9d5e329612b83ec08a"
+    },
+    "expanded-head": {
+      "options": {
+        "zpm3_experiment": "head",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x3951",
+        "0x3953"
+      ],
+      "disk_sha256": "ec2066fb4588a723a8d9a15e32b2d89f20a8b7e7eab05587b7531880994f33c7"
+    },
+    "expanded-head-d700": {
+      "options": {
+        "zpm3_experiment": "head",
+        "flags": {
+          "OPT_CONST": "y",
+          "OPT_AUXIST": "y",
+          "OPT_GEORAM": "y",
+          "OPT_BANK23": "y",
+          "OPT_MOVE_LDI": "y",
+          "OPT_ADM31": "y",
+          "OPT_PRINTER": "y"
+        },
+        "applied_patches": [
+          "const-empty",
+          "acia-status",
+          "n-hybrid",
+          "bank1-ldi",
+          "adm31-base",
+          "printer-short"
+        ],
+        "tpa60_omits_common_ldi": false
+      },
+      "changed_sys_offsets": [
+        "0x3a51",
+        "0x3a53"
+      ],
+      "disk_sha256": "9b9e88a34807d15146017ae98152d5d78bb84737b8d81a5f49211a45da17bde4"
+    }
+  },
+  "bench1571": {
+    "original": {
+      "base": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1855309,
+          10278121,
+          1675394,
+          25096886,
+          17368007
+        ],
+        "expanded": [
+          1855231,
+          10278678,
+          1675483,
+          25097104,
+          17368499
+        ]
+      },
+      "both": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1855374,
+          10278134,
+          1675354,
+          25096917,
+          17368047
+        ],
+        "expanded": [
+          1855182,
+          10278744,
+          1675474,
+          25097128,
+          17368493
+        ]
+      },
+      "read": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1855143,
+          10277888,
+          1663884,
+          25108847,
+          17368057
+        ],
+        "expanded": [
+          1855245,
+          10278245,
+          1663662,
+          25109395,
+          17368518
+        ]
+      },
+      "head": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1855322,
+          10276604,
+          1645994,
+          25127995,
+          17366799
+        ],
+        "expanded": [
+          1855231,
+          10277492,
+          1645834,
+          25128142,
+          17367333
+        ]
+      }
+    },
+    "optimized": {
+      "base": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1811300,
+          10124655,
+          1675794,
+          25097087,
+          17368094
+        ],
+        "expanded": [
+          1811807,
+          10125426,
+          1675256,
+          25096768,
+          17368650
+        ]
+      },
+      "both": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1811426,
+          10124623,
+          1675787,
+          25097134,
+          17368064
+        ],
+        "expanded": [
+          1811540,
+          10125655,
+          1675218,
+          25096825,
+          17368632
+        ]
+      },
+      "read": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1811650,
+          10123946,
+          1663876,
+          25109576,
+          17368007
+        ],
+        "expanded": [
+          1811566,
+          10125166,
+          1663482,
+          25109026,
+          17368665
+        ]
+      },
+      "head": {
+        "standard_and_expanded_check": "pass",
+        "standard": [
+          1811100,
+          10123606,
+          1646097,
+          25128279,
+          17366808
+        ],
+        "expanded": [
+          1811683,
+          10124238,
+          1645596,
+          25127879,
+          17367419
+        ]
+      }
+    }
+  },
+  "applications1581": {
+    "launch": {
+      "input_sha256": "02809be53fa51faccce291b834734dea8c4562d438d345513983c3ae950a2e70",
+      "original": {
+        "base": {
+          "cold_cycles": 9087342,
+          "repeated_cycles": 10997242
+        },
+        "both": {
+          "cold_cycles": 10264954,
+          "repeated_cycles": 12597324
+        },
+        "read": {
+          "cold_cycles": 10265026,
+          "repeated_cycles": 12597349
+        },
+        "head": {
+          "cold_cycles": 9087662,
+          "repeated_cycles": 10996952
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 9087706,
+          "repeated_cycles": 10953512
+        },
+        "both": {
+          "cold_cycles": 10269987,
+          "repeated_cycles": 12597242
+        },
+        "read": {
+          "cold_cycles": 10250722,
+          "repeated_cycles": 12554147
+        },
+        "head": {
+          "cold_cycles": 9087707,
+          "repeated_cycles": 10953427
+        }
+      }
+    },
+    "com": {
+      "input_sha256": "786860809240620d925ffa668f2604ea56a47a8148807df737231574d91118df",
+      "original": {
+        "base": {
+          "cold_cycles": 3800661,
+          "repeated_cycles": 5430732,
+          "bios_reads": [
+            11,
+            12
+          ]
+        },
+        "both": {
+          "cold_cycles": 4108192,
+          "repeated_cycles": 3292606,
+          "bios_reads": [
+            11,
+            4
+          ]
+        },
+        "read": {
+          "cold_cycles": 4108151,
+          "repeated_cycles": 3292615,
+          "bios_reads": [
+            11,
+            4
+          ]
+        },
+        "head": {
+          "cold_cycles": 3776390,
+          "repeated_cycles": 5397413,
+          "bios_reads": [
+            11,
+            12
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 3776751,
+          "repeated_cycles": 5397353,
+          "bios_reads": [
+            11,
+            12
+          ]
+        },
+        "both": {
+          "cold_cycles": 4094031,
+          "repeated_cycles": 3287543,
+          "bios_reads": [
+            11,
+            4
+          ]
+        },
+        "read": {
+          "cold_cycles": 4093420,
+          "repeated_cycles": 3307069,
+          "bios_reads": [
+            11,
+            4
+          ]
+        },
+        "head": {
+          "cold_cycles": 3776757,
+          "repeated_cycles": 5397330,
+          "bios_reads": [
+            11,
+            12
+          ]
+        }
+      }
+    },
+    "qterm": {
+      "input_sha256": "d30397f5222251f7573bf766931da7cce7292d50d0313728b9bdf429169b8eae",
+      "original": {
+        "base": {
+          "cold_cycles": 6942137,
+          "repeated_cycles": 8237054
+        },
+        "both": {
+          "cold_cycles": 7528222,
+          "repeated_cycles": 5262757
+        },
+        "read": {
+          "cold_cycles": 7528264,
+          "repeated_cycles": 5262726
+        },
+        "head": {
+          "cold_cycles": 6942098,
+          "repeated_cycles": 8275795
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 6860336,
+          "repeated_cycles": 8203387
+        },
+        "both": {
+          "cold_cycles": 7451454,
+          "repeated_cycles": 5186205
+        },
+        "read": {
+          "cold_cycles": 7393825,
+          "repeated_cycles": 5185789
+        },
+        "head": {
+          "cold_cycles": 6860280,
+          "repeated_cycles": 8203328
+        }
+      }
+    },
+    "pip": {
+      "input_sha256": "c060e672e2b7ef8c5634df4e2897c1387b4dbc5d750bda98f8d150c0eccf4256",
+      "original": {
+        "base": {
+          "cold_cycles": 28134301,
+          "repeated_cycles": 30211779
+        },
+        "both": {
+          "cold_cycles": 30571305,
+          "repeated_cycles": 33332130
+        },
+        "read": {
+          "cold_cycles": 29725522,
+          "repeated_cycles": 32009079
+        },
+        "head": {
+          "cold_cycles": 28091247,
+          "repeated_cycles": 30235665
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 28072329,
+          "repeated_cycles": 30158843
+        },
+        "both": {
+          "cold_cycles": 30557194,
+          "repeated_cycles": 33389933
+        },
+        "read": {
+          "cold_cycles": 29686884,
+          "repeated_cycles": 31971023
+        },
+        "head": {
+          "cold_cycles": 28091496,
+          "repeated_cycles": 30178091
+        }
+      }
+    },
+    "switch": {
+      "input_sha256": "cf667dc940c59b12f3b6dc669ba7b2cd01a2b77df7e8aca67f2f00e332be54b3",
+      "original": {
+        "base": {
+          "cold_cycles": 35985531,
+          "repeated_cycles": 34779626,
+          "bios_reads": [
+            86,
+            81
+          ]
+        },
+        "both": {
+          "cold_cycles": 38051789,
+          "repeated_cycles": 40201496,
+          "bios_reads": [
+            86,
+            87
+          ]
+        },
+        "read": {
+          "cold_cycles": 38008493,
+          "repeated_cycles": 40182368,
+          "bios_reads": [
+            86,
+            87
+          ]
+        },
+        "head": {
+          "cold_cycles": 36023685,
+          "repeated_cycles": 34779609,
+          "bios_reads": [
+            86,
+            81
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 35922958,
+          "repeated_cycles": 34683606,
+          "bios_reads": [
+            86,
+            81
+          ]
+        },
+        "both": {
+          "cold_cycles": 37974989,
+          "repeated_cycles": 40139164,
+          "bios_reads": [
+            86,
+            87
+          ]
+        },
+        "read": {
+          "cold_cycles": 37974949,
+          "repeated_cycles": 40139109,
+          "bios_reads": [
+            86,
+            87
+          ]
+        },
+        "head": {
+          "cold_cycles": 35865276,
+          "repeated_cycles": 34683657,
+          "bios_reads": [
+            86,
+            81
+          ]
+        }
+      }
+    },
+    "edit": {
+      "input_sha256": "ca3edf693d3a2e3a6c85c78e1f44b3edbca69ed9a4404dc103eead49f580c8c8",
+      "original": {
+        "base": {
+          "cold_cycles": 67618880,
+          "repeated_cycles": 71435862,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "both": {
+          "cold_cycles": 70333702,
+          "repeated_cycles": 74137248,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "read": {
+          "cold_cycles": 70333727,
+          "repeated_cycles": 74117751,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "head": {
+          "cold_cycles": 67541672,
+          "repeated_cycles": 71354285,
+          "bios_reads": [
+            142,
+            146
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 67263097,
+          "repeated_cycles": 71022741,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "both": {
+          "cold_cycles": 69868181,
+          "repeated_cycles": 73757365,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "read": {
+          "cold_cycles": 69906307,
+          "repeated_cycles": 73757333,
+          "bios_reads": [
+            142,
+            146
+          ]
+        },
+        "head": {
+          "cold_cycles": 67225244,
+          "repeated_cycles": 71060631,
+          "bios_reads": [
+            142,
+            146
+          ]
+        }
+      }
+    },
+    "session": {
+      "input_sha256": "395ea800570a68fca5881394e5a76a2d2450902ecde94e420a8176f56d3977c4",
+      "original": {
+        "base": {
+          "cold_cycles": 101359821,
+          "repeated_cycles": 110663696,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "both": {
+          "cold_cycles": 106477791,
+          "repeated_cycles": 116498937,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "read": {
+          "cold_cycles": 106203873,
+          "repeated_cycles": 115570477,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "head": {
+          "cold_cycles": 101297002,
+          "repeated_cycles": 110644681,
+          "bios_reads": [
+            211,
+            223
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 100965145,
+          "repeated_cycles": 110365881,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "both": {
+          "cold_cycles": 106179989,
+          "repeated_cycles": 116123837,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "read": {
+          "cold_cycles": 105733312,
+          "repeated_cycles": 115196081,
+          "bios_reads": [
+            211,
+            223
+          ]
+        },
+        "head": {
+          "cold_cycles": 100945930,
+          "repeated_cycles": 110289059,
+          "bios_reads": [
+            211,
+            223
+          ]
+        }
+      }
+    },
+    "multi": {
+      "input_sha256": "57738582fd932df745f6d7b07b1c07c25af74fc166c8677223fbec1d34b67427",
+      "original": {
+        "base": {
+          "cold_cycles": 25699471,
+          "repeated_cycles": 27263268,
+          "bios_reads": [
+            101,
+            101
+          ],
+          "setdma_2000": [
+            96,
+            96
+          ]
+        },
+        "both": {
+          "cold_cycles": 29164484,
+          "repeated_cycles": 31535603,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ]
+        },
+        "read": {
+          "cold_cycles": 29164467,
+          "repeated_cycles": 31535660,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ]
+        },
+        "head": {
+          "cold_cycles": 25700092,
+          "repeated_cycles": 27263283,
+          "bios_reads": [
+            101,
+            101
+          ],
+          "setdma_2000": [
+            96,
+            96
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 25699823,
+          "repeated_cycles": 27224874,
+          "bios_reads": [
+            101,
+            101
+          ],
+          "setdma_2000": [
+            96,
+            96
+          ]
+        },
+        "both": {
+          "cold_cycles": 29188773,
+          "repeated_cycles": 31530543,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ]
+        },
+        "read": {
+          "cold_cycles": 29145633,
+          "repeated_cycles": 31477714,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ]
+        },
+        "head": {
+          "cold_cycles": 25699825,
+          "repeated_cycles": 27224859,
+          "bios_reads": [
+            101,
+            101
+          ],
+          "setdma_2000": [
+            96,
+            96
+          ]
+        }
+      }
+    },
+    "overwrite": {
+      "input_sha256": "9dae33f86601488f5b749d31b98b1c3a46fbeeb2eb400f259adb763b10e0a4d5",
+      "original": {
+        "base": {
+          "cold_cycles": 17892213,
+          "repeated_cycles": 19416958,
+          "bios_reads": [
+            40,
+            40
+          ],
+          "write_cycles": [
+            6090702,
+            5989372
+          ],
+          "write_multio_16": [
+            1,
+            1
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            17,
+            17
+          ]
+        },
+        "both": {
+          "cold_cycles": 15801558,
+          "repeated_cycles": 13640553,
+          "bios_reads": [
+            24,
+            8
+          ],
+          "write_cycles": [
+            6161287,
+            6163005
+          ],
+          "write_multio_16": [
+            0,
+            0
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            1,
+            1
+          ]
+        },
+        "read": {
+          "cold_cycles": 19074258,
+          "repeated_cycles": 16912977,
+          "bios_reads": [
+            40,
+            24
+          ],
+          "write_cycles": [
+            6076015,
+            6014079
+          ],
+          "write_multio_16": [
+            1,
+            1
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            17,
+            17
+          ]
+        },
+        "head": {
+          "cold_cycles": 17930594,
+          "repeated_cycles": 19479544,
+          "bios_reads": [
+            40,
+            40
+          ],
+          "write_cycles": [
+            6110130,
+            6057822
+          ],
+          "write_multio_16": [
+            1,
+            1
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            17,
+            17
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 17853148,
+          "repeated_cycles": 19474908,
+          "bios_reads": [
+            40,
+            40
+          ],
+          "write_cycles": [
+            6052542,
+            6071905
+          ],
+          "write_multio_16": [
+            1,
+            1
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            17,
+            17
+          ]
+        },
+        "both": {
+          "cold_cycles": 15762859,
+          "repeated_cycles": 13602400,
+          "bios_reads": [
+            24,
+            8
+          ],
+          "write_cycles": [
+            6134413,
+            6171015
+          ],
+          "write_multio_16": [
+            0,
+            0
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            1,
+            1
+          ]
+        },
+        "read": {
+          "cold_cycles": 19093397,
+          "repeated_cycles": 16995041,
+          "bios_reads": [
+            40,
+            24
+          ],
+          "write_cycles": [
+            6052053,
+            6115482
+          ],
+          "write_multio_16": [
+            1,
+            1
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            17,
+            17
+          ]
+        },
+        "head": {
+          "cold_cycles": 17853164,
+          "repeated_cycles": 19455672,
+          "bios_reads": [
+            40,
+            40
+          ],
+          "write_cycles": [
+            6052530,
+            6071860
+          ],
+          "write_multio_16": [
+            1,
+            1
+          ],
+          "bios_writes": [
+            17,
+            17
+          ],
+          "readback_reads": [
+            17,
+            17
+          ]
+        }
+      }
+    },
+    "single": {
+      "input_sha256": "044f9982869f9b6e4b23aba6972d30bfbdf6b8ab568b2c25070b6e86adf4c557",
+      "original": {
+        "base": {
+          "cold_cycles": 30231618,
+          "repeated_cycles": 32559230,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "both": {
+          "cold_cycles": 30207666,
+          "repeated_cycles": 32559269,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "read": {
+          "cold_cycles": 30207614,
+          "repeated_cycles": 32559324,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "head": {
+          "cold_cycles": 29977300,
+          "repeated_cycles": 32338223,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            0,
+            0
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 30212784,
+          "repeated_cycles": 32534690,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "both": {
+          "cold_cycles": 30212747,
+          "repeated_cycles": 32534679,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "read": {
+          "cold_cycles": 30212729,
+          "repeated_cycles": 32496616,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            677,
+            677
+          ]
+        },
+        "head": {
+          "cold_cycles": 29977344,
+          "repeated_cycles": 32318734,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            677,
+            677
+          ],
+          "relinks": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "scatter": {
+      "input_sha256": "40a7884348bf6c021100f58d8bc1ce94117d6de7f90014674e4ed7326190645f",
+      "original": {
+        "base": {
+          "cold_cycles": 65612473,
+          "repeated_cycles": 67921158,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            1439,
+            1439
+          ]
+        },
+        "head": {
+          "cold_cycles": 65574717,
+          "repeated_cycles": 67935058,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            672,
+            672
+          ]
+        }
+      },
+      "optimized": {
+        "base": {
+          "cold_cycles": 65574179,
+          "repeated_cycles": 67877461,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            1439,
+            1439
+          ]
+        },
+        "head": {
+          "cold_cycles": 65574176,
+          "repeated_cycles": 67877444,
+          "bios_reads": [
+            101,
+            102
+          ],
+          "setdma_2000": [
+            0,
+            0
+          ],
+          "hits": [
+            1439,
+            1439
+          ],
+          "relinks": [
+            672,
+            672
+          ]
+        }
+      }
+    }
+  }
+}
