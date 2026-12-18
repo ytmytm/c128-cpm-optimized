@@ -15,7 +15,8 @@ OPT_BANK23 ?= y
 OPT_MOVE_LDI ?= y
 OPT_ADM31 ?= y
 OPT_PRINTER ?= y
-optimization_flags := OPT_CONST OPT_AUXIST OPT_GEORAM OPT_BANK23 OPT_MOVE_LDI OPT_ADM31 OPT_PRINTER
+OPT_ZPM3 ?= y
+optimization_flags := OPT_CONST OPT_AUXIST OPT_GEORAM OPT_BANK23 OPT_MOVE_LDI OPT_ADM31 OPT_PRINTER OPT_ZPM3
 export $(optimization_flags)
 TEST_ROM ?=
 ifneq ($(strip $(TEST_ROM)),)
@@ -85,7 +86,7 @@ help:
 	@echo 'make test-family  Boot all 72 family disks and verify the installed ZCCP environment'
 	@echo 'make test-release  Paired ROM release suite, RELEASE_JOBS=4 RELEASE_GROUP=all'
 	@echo 'OPT_CONST/OPT_AUXIST/OPT_GEORAM/OPT_BANK23=y|n (all default y)'
-	@echo 'OPT_MOVE_LDI/OPT_ADM31/OPT_PRINTER=y|n (all default y; common LDI omitted for TPA60)'
+	@echo 'OPT_MOVE_LDI/OPT_ADM31/OPT_PRINTER/OPT_ZPM3=y|n (all default y; common LDI omitted for TPA60)'
 	@echo 'make image BANK23=y|n GEORAM=y|n ZCCP=y|n ACIA=y|n ACIA_ADDR=de00|df00|d700 (defaults n, n, n, n, de00)'
 	@echo 'REU_MOVE=y    Experimental interbank DMA; reserves 64 KiB on fresh REU volumes >=512 KiB (default n)'
 	@echo 'make trace-bios-paths REU_MOVE=y TRACE_WORKLOAD=file  Count actual REU-assisted moves during a 20 KiB PIP round trip'

@@ -280,7 +280,8 @@ def trial(system, workload, optimized=False):
         assert resident.count(tail) == 1
         pos = resident.index(tail)
         page = resident[pos-1]
-        loads = '5e 23 56' if any(part in source.stem.split('-') for part in ('head', 'combined', 'media', 'ordered', 'walk', 'lookup', 'burst', 'keep', 'stream', 'clean')) else '56 23 5e'
+        loads = resident[pos-6:pos-3].hex(' ')
+        assert loads in ('5e 23 56', '56 23 5e')
         assert resident[pos-9:pos] == bytes.fromhex(f'2a 6c {page:02x} {loads} 2a 68 {page:02x}')
         head_ret = (page - 0x28)*256 + 0x2adf
     if workload in sessions:

@@ -1,6 +1,6 @@
 # Reducing physical I/O in ZPM3
 
-Local experiment following [the BDOS profile](zpm3-review.md). Compare to `-lookup` at 26bd12e with the same U35. Keep the 2 KiB directory and 20 KiB data buffers, N: on expanded machines and 58 KiB TPA. Three opt-in suffixes isolate two changes. Default system images remain unchanged.
+Local experiment following [the BDOS profile](zpm3-review.md). Compare to `-lookup` at 26bd12e with the same U35. Keep the 2 KiB directory and 20 KiB data buffers, N: on expanded machines and 58 KiB TPA. Three opt-in suffixes isolate two changes. This measurement predates the [default switch and error tests](zpm3-crc.md).
 
 ## Directory reuse (-keep)
 
@@ -16,7 +16,7 @@ MULTIO already describes a contiguous sequence to the BIOS. On this geometry eac
 
 The kernel limits @CNT to 64 and clears it on SELDSK. Bit 7 records that a group has started. Subsequent READ calls for data already placed at DMA return success. Sector zero starts another command. The last call clears the count. Disk write entry and disk errors cancel the run. Single calls and the other formats retain their individual transfers. Writes remain ungrouped to preserve checks and avoid committing future records ahead of the caller.
 
-The contract requires consecutive sectors and DMA addresses for the full BIOS MULTIO run. A direct BIOS caller that abandons the run without resetting MULTIO or selecting a drive can receive stale data. A later sector error within a burst can be reported at the first READ of that group and leave partial DMA data. The emulator tests did not inject a bad sector. This is the principal reason to evaluate this separately from directory reuse. D700 moves the banked module down a page to $9300.
+The contract requires consecutive sectors and DMA addresses for the full BIOS MULTIO run. A direct BIOS caller that abandons the run without resetting MULTIO or selecting a drive can receive stale data. A later sector error within a burst can be reported at the first READ of that group and leave partial DMA data. The [follow-up](zpm3-crc.md) injects both CRC and late status errors. This is the principal reason to evaluate this separately from directory reuse. D700 moves the banked module down a page to $9300.
 
 ## Results
 
@@ -51,7 +51,18 @@ VICE 3.10 with the sibling project's RAM expansion support. Both units use the i
 | Directory | Original | 220.494 | 211.792 | 209.554 | 4.96% |
 | Directory | Companion | 219.391 | 210.676 | 208.554 | 4.94% |
 
-Directory takes about 12.5% longer than factory with -stream in this mix. Both have identical BIOS read counts. The measurement compares complete firmware images and does not isolate a cause.
+**Controller correction.** The above executable lacked the WD177x and J1 switches. Its 12.5% penalty does not generalize to a correctly paired controller and jumper. The [controlled rerun and executable hashes](benchmarks/zpm3-controller.json) use a separate VICE 3.10 x128 linked from the current objects. Set both drive8wd177x and drive9wd177x to the specified controller and both J1 options to -1 (automatic). The step control uses directory/stock-step with WD1772_FAST=0. All cases issued 171 then 184 BIOS reads. JSON pairs are first and repeated cycles. The hits rows use the old executable with drive traces. Stock means factory DOS.
+
+| Controller | Firmware | Original U35 (s) | Companion U35 (s) |
+|---|---|---:|---:|
+| WD1770 | Factory | 178.866 | 178.007 |
+| WD1770 | Directory, stock step | 179.646 | 178.465 |
+| WD1770 | Directory | 179.646 | 178.465 |
+| WD1772 | Factory | 186.468 | 185.410 |
+| WD1772 | Directory, stock step | 186.785 | 185.747 |
+| WD1772 | Directory | 175.491 | 174.491 |
+
+In the original traced directory run the two drives reached $DDA0 (candidate accepted) 8 and 24 times per pass, with zero hits at $DDA8. The CP/M directory starts at byte zero. The ROM extension caches logical DOS reads on its active directory track. The BIOS uses physical burst jobs $B2 and $B4. The WD1772 timing benefit tracks the faster step setting. Keep drive firmware changes separate from OS gains.
 
 ## Verification
 

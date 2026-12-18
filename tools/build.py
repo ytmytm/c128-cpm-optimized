@@ -20,6 +20,9 @@ lookup_modes = ('lookup', 'burst', 'keep', 'stream', 'clean')
 media_modes = ('media', 'ordered', 'walk', *lookup_modes)
 modes = ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combined', *media_modes)
 mode = parts.pop(0) if parts and parts[0] in modes else None
+flags = settings()
+if mode is None and flags['OPT_ZPM3'] == 'y':
+    mode = 'stream'
 media = mode in media_modes
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
@@ -46,9 +49,10 @@ with tempfile.TemporaryDirectory() as tmp:
     drive.mkdir(parents=True)
     for src in (root / 'tools/cpm').iterdir():
         shutil.copyfile(src, drive / src.name.upper())
-    flags = settings()
     enabled = []
     for flag,patch in PATCHES.items():
+        if patch is None:
+            continue
         applicable = {'OPT_AUXIST': bool(port), 'OPT_GEORAM': geo,
                       'OPT_BANK23': profile == 'expanded', 'OPT_MOVE_LDI': not tpa60}.get(flag, True)
         if flags[flag] == 'y' and applicable:

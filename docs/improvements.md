@@ -74,9 +74,11 @@ The existing `ZCCP=y` environment implements ZCPR 3.3 for CP/M Plus; [Winchester
 
 The [VDC demo slideshow](demo.md) is a presentation artifact, separate from performance measurements. `make demo-gif` captures eight actual VDC frames from a disposable D81 with REU and D700 ACIA, using the normal BIOS keyboard queue. Pascal compilation/execution, WordStar editing and QTERM's ATDT transmit stream are exercised with original and optimized ROMs. The local modem simulator makes no external connection. Each frame lasts three seconds.
 
-## ZPM3 experiment
+## ZPM3 disk optimizations
 
-The [linked media experiment](zpm3-linked.md) addresses a local finding in ZPM3. A 1571 disk exchange could return cached data from the previous disk when the two directories matched. The opt-in `-media` build checks the drive latch, invalidates the selected drive's buffers and rejects pending writes across detected exchanges. The swap guest checks both payloads and the replacement image. The test notes record the accompanying BCB, hash and console changes, emulator results and hardware limitations. Default images remain unchanged.
+On the optimization branch, OPT_ZPM3=y now selects the combined stream build for ordinary images. The [1581 fault tests](zpm3-crc.md) compare partial data, error status and recovery with individual and grouped reads. OPT_ZPM3=n restores the previous baseline. The following notes describe the original experiments.
+
+The [linked media experiment](zpm3-linked.md) addresses a local finding in ZPM3. A 1571 disk exchange could return cached data from the previous disk when the two directories matched. The opt-in `-media` build checks the drive latch, invalidates the selected drive's buffers and rejects pending writes across detected exchanges. The swap guest checks both payloads and the replacement image. The test notes record the accompanying BCB, hash and console changes, emulator results and hardware limitations.
 
 The [second ZPM3 review](zpm3-review.md) profiles Simeon Cran’s resident and banked code. Local experiments shorten sorted function searches and buffer selection (`-lookup`) and defer a clean CLOSE probe (`-clean`). The report records linked-code comparisons, application timings, exchange tests and the changed CLOSE result.
 

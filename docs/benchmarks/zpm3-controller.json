@@ -1,0 +1,95 @@
+{
+  "original_x128": "648225835da1aa594838418e253460ad87abc4e194b0f0eba7ca422bb1ebbbbe",
+  "relinked_x128": "e18ed1f8d69b28733f4806e6009166b2e6f3d2d5bfd22cffb7c39726ba1ea22e",
+  "directory": "cf4e8fb8278c90bf9673a2a7955ef481a38190760ac08c8faf1b9e150ef5d919",
+  "stock_step": "526ce28b89ec6400d8ab9c4a1b13a75528da92217b44668f79c339b156477c8f",
+  "factory": "8f689277f36be357f5f105e6e606c35c42e73c581cdeec14b58f31850dfbcfcb",
+  "u35": {
+    "original": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "optimized": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1"
+  },
+  "application_disk": "395ea800570a68fca5881394e5a76a2d2450902ecde94e420a8176f56d3977c4",
+  "system": "cffbb5f77020f7ee61a37b34e3b6ae702c82972678789505c9aa716b5d183d47",
+  "cycles": {
+    "hits-directory": {
+      "original": [
+        97470459,
+        108992154
+      ],
+      "optimized": [
+        96937164,
+        108540390
+      ]
+    },
+    "hits-step": {
+      "original": [
+        87819872,
+        96209944
+      ],
+      "optimized": [
+        87324791,
+        95681650
+      ]
+    },
+    "1770-stock": {
+      "original": [
+        84380103,
+        91846866
+      ],
+      "optimized": [
+        83986344,
+        91395004
+      ]
+    },
+    "1770-step": {
+      "original": [
+        84634762,
+        92361040
+      ],
+      "optimized": [
+        84144699,
+        91688041
+      ]
+    },
+    "1770-directory": {
+      "original": [
+        84634762,
+        92361040
+      ],
+      "optimized": [
+        84144704,
+        91688035
+      ]
+    },
+    "1772-stock": {
+      "original": [
+        87603660,
+        96113641
+      ],
+      "optimized": [
+        87151910,
+        95522547
+      ]
+    },
+    "1772-step": {
+      "original": [
+        87819872,
+        96209944
+      ],
+      "optimized": [
+        87324791,
+        95681650
+      ]
+    },
+    "1772-directory": {
+      "original": [
+        83013874,
+        89888213
+      ],
+      "optimized": [
+        82518701,
+        89398118
+      ]
+    }
+  }
+}
