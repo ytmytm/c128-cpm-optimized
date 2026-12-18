@@ -1,0 +1,148 @@
+--- a/vice/src/drive/driveimage.c
++++ b/vice/src/drive/driveimage.c
+@@ -128,6 +128,9 @@
+             break;
+         case DISK_IMAGE_TYPE_D81:
+             if (unit->type != DRIVE_TYPE_1581
++#ifdef VICE_1571_MFM
++                && unit->type != DRIVE_TYPE_1571
++#endif
+                 && unit->type != DRIVE_TYPE_2000
+                 && unit->type != DRIVE_TYPE_4000) {
+                 return -1;
+--- a/vice/src/drive/iec/fdd.c
++++ b/vice/src/drive/iec/fdd.c
+@@ -36,6 +36,7 @@
+ #include "diskconstants.h"
+ #include "diskimage.h"
+ #include "drive.h"
++#include "drivetypes.h"
+ #include "snapshot.h"
+
+ /* 3.5" mechs are usually specified for 80 physical tracks. However, using track
+@@ -73,6 +74,7 @@
+     int gap2; /* size of gap 2 */
+     int gap3; /* size of gap 3 */
+     int head_invert;
++    int mfm1571; /* D81 container on 1571 only, selected at attach */
+     int disk_rate;
+     int image_sectors;
+     unsigned int index_count;
+@@ -155,6 +157,7 @@
+         return;
+     }
+     drv->image = image;
++    drv->mfm1571 = 0;
+     switch (image->type) {
+         case DISK_IMAGE_TYPE_D1M:
+             drv->tracks = 80 + 3; /* FIXME */
+@@ -206,6 +209,18 @@
+             drv->gap2 = 22;
+             drv->gap3 = 35;
+             drv->image_sectors = 40;
++#ifdef VICE_1571_MFM
++            /* Test images use a padded D81 in cylinder/head/sector order.
++               1 = IBM-8 DS, 2 = KayPro IV, 3 = Maxi 1571. */
++            if (drv->drive->diskunit->type == DRIVE_TYPE_1571) {
++                drv->mfm1571 = VICE_1571_MFM;
++                drv->motor = 1;
++                drv->tracks = 40;
++                drv->head_invert = 0;
++                drv->sectors = drv->mfm1571 == 1 ? 8 : drv->mfm1571 == 2 ? 10 : 5;
++                drv->sector_size = drv->mfm1571 == 3 ? 3 : 2;
++            }
++#endif
+             break;
+     }
+     drv->raw.size = 25 * fdd_data_rates[drv->disk_rate];
+@@ -226,6 +241,10 @@
+         return;
+     }
+     fdd_flush_raw(drv);
++    if (drv->mfm1571) {
++        drv->mfm1571 = 0;
++        drv->motor = 0;
++    }
+     drv->image = NULL;
+     lib_free(drv->raw.data);
+     drv->raw.data = NULL;
+@@ -260,6 +279,16 @@
+         fdd_init_crc1021();
+     }
+     return (uint16_t)(crc1021[(crc >> 8) ^ b] ^ (crc << 8));
++}
++
++/* On writeback the VIA may have moved on. Use the buffered head. */
++static int fdd_sector_id(const fd_drive_t *drv, int s)
++{
++    switch (drv->mfm1571) {
++        case 2: return s + (drv->raw.track_head & 1) * 10;
++        case 3: return s;
++        default: return s + 1;
++    }
+ }
+
+ static void fdd_flush_raw(fd_drive_t *drv)
+@@ -337,7 +366,7 @@
+                         }
+                         break;
+                     case 5:
+-                        if (w == s + 1) {
++                        if (w == fdd_sector_id(drv, s)) {
+                             step++;
+                             continue;
+                         }
+@@ -439,6 +468,13 @@
+     uint16_t crc;
+     disk_addr_t dadr;
+
++    if (drv->mfm1571) {
++        /* The 1571 steps via the VIA, not WD RESTORE/SEEK. */
++        drv->track = drv->drive->current_half_track / 2 - 1;
++        if (drv->track < 0) {
++            drv->track = 0;
++        }
++    }
+     if (drv->track * 2 + drv->head == drv->raw.track_head) {
+         return;
+     }
+@@ -483,8 +519,8 @@
+             crc = fdd_crc(0xb230, (uint8_t)drv->track);
+             fdd_raw_write((uint8_t)(drv->head ^ drv->head_invert));
+             crc = fdd_crc(crc, (uint8_t)(drv->head ^ drv->head_invert));
+-            fdd_raw_write((uint8_t)(s + 1));
+-            crc = fdd_crc(crc, (uint8_t)(s + 1));
++            fdd_raw_write((uint8_t)fdd_sector_id(drv, s));
++            crc = fdd_crc(crc, (uint8_t)fdd_sector_id(drv, s));
+             fdd_raw_write((uint8_t)(drv->sector_size));
+             crc = fdd_crc(crc, (uint8_t)drv->sector_size);
+             fdd_raw_write((uint8_t)(crc >> 8));
+--- a/vice/src/drive/iec/wd1770.c
++++ b/vice/src/drive/iec/wd1770.c
+@@ -997,6 +997,26 @@
+
+ void wd1770d_store(diskunit_context_t *drv, uint16_t addr, uint8_t byte)
+ {
++#ifdef VICE_1571_MFM
++    if (drv->type == DRIVE_TYPE_1571 && !(addr & 3)) {
++        wd1770_t *wd = drv->wd1770;
++        /* 310654-05 starts VERIFY while the CRC low byte is in flight.
++           Finish that byte before replacing the write state machine.
++           Do not complete missing payload or intercept FORCE INTERRUPT. */
++        if (wd->command == WD_WRITE_SECTOR && byte == 0x88) {
++            wd1770_execute(wd);
++            if (wd->type == 2 && wd->step == 11 && wd->byte_count == 2) {
++                fdd_write(wd->fdd, wd->crc & 0xff);
++                wd->byte_count--;
++            }
++        }
++        wd1770_set_side(wd, drv->drives[0]->side);
++#ifdef VICE_1571_MFM_TRACE
++        fprintf(stderr, "CMD %02x T%d S%d HALF%d H%u\n", byte, drv->wd1770->track,
++                drv->wd1770->sector, drv->drives[0]->current_half_track, drv->drives[0]->side);
++#endif
++    }
++#endif
+     drv->cpu->cpu_last_data = byte;
+     wd1770_store(drv->wd1770, (uint16_t)(addr & 3), byte);
+ }
