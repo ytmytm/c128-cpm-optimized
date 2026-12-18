@@ -131,9 +131,10 @@ VDE 2.66 uses WordStar-style commands: **Ctrl-K S** saves and continues editing,
 
 `OPT_ZPM3=y` selects the integrated `mfmdir` path. The historical field
 `zpm3_experiment` in the build manifest identifies that path even on
-normal images. The builder checks the original instruction bytes before
-editing private SPR copies and relocates BIOS calls against the linked
-BDOS after GENCPM. The original SPR files stay intact. The optimization
+normal images. The [ZPM3 patch installer](../zpm3/README.md) checks both SPR hashes,
+assembles the fixed patches and edits private copies. After GENCPM it checks
+the linked code, resolves BIOS calls and assembles the buffer search at
+the selected BDOS address. The original SPR files stay intact. The optimization
 works with the classic CCP and ZCCP.
 
 The disk-change and verification routines run in bank 0 on 128 KiB,

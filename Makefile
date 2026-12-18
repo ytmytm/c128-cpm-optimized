@@ -147,7 +147,7 @@ build/%.d81: build/%.d71 assets/1581-system-track.bin tools/d81.py tools/ramcach
 .PHONY: optimization-force
 build/optimization-flags.json: optimization-force tools/optimizations.py
 	python3 -B tools/optimizations.py $@
-build/%.d71: build/1571.bin build/optimization-flags.json tools/build.py tools/optimizations.py tests/ZWALK.ASM $(wildcard tests/experiments/z80-bios/*.patch) $(if $(filter y,$(REU_MOVE)),tests/experiments/z80-bios/reu-move.patch) assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
+build/%.d71: build/1571.bin build/optimization-flags.json tools/build.py tools/optimizations.py $(wildcard zpm3/*.ASM zpm3/*.py) $(wildcard tests/experiments/z80-bios/*.patch) $(if $(filter y,$(REU_MOVE)),tests/experiments/z80-bios/reu-move.patch) assets/cpmfast.d71 $(wildcard bios/* tools/cpm/* assets/programs/*.COM assets/zccp/*) build/RunCPM build/ctools/ctools build/ctools/cformat
 	python3 -B tools/build.py $*
 test: all
 	PROFILE_SUFFIX="$(suffix)" python3 tests/vice.py

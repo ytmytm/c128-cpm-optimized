@@ -141,7 +141,7 @@ For a custom image, for example:
 make image BANK23=y GEORAM=y ACIA=y ACIA_ADDR=d700 ZCCP=y
 ```
 
-Bundled RunCPM and ctools run the original CP/M toolchain; no emulator or ROM is needed. Recommended `OPT_*` flags default to `y` and accept `n`. [Detailed build guide: every y/n option, defaults, combinations and examples](docs/building.md#configure-an-image). GitHub Actions **builds images only** and uploads them with checksums.
+Bundled RunCPM and ctools run the original CP/M toolchain; no emulator or ROM is needed. Recommended `OPT_*` flags default to `y` and accept `n`. [ZPM3 patch sources and offsets](zpm3/README.md). [Detailed build guide: every y/n option, defaults, combinations and examples](docs/building.md#configure-an-image). GitHub Actions **builds images only** and uploads them with checksums.
 
 ## Technical documentation
 

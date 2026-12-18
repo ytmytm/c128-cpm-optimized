@@ -12,7 +12,7 @@ PATCHES = {
     'OPT_MOVE_LDI': 'bank1-ldi',
     'OPT_ADM31': 'adm31-base',
     'OPT_PRINTER': 'printer-short',
-    'OPT_ZPM3': None,  # Linked after GENCPM in build.py.
+    'OPT_ZPM3': None,  # Applied by zpm3/patches.py before and after GENCPM.
 }
 
 

@@ -9,6 +9,7 @@ root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
     work=Path(temp)
     shutil.copytree(root/'bios',work/'bios')
+    shutil.copytree(root/'zpm3',work/'zpm3')
     (work/'tools').mkdir()
     for name in ('build.py','optimizations.py'):
         shutil.copyfile(root/'tools'/name,work/'tools'/name)

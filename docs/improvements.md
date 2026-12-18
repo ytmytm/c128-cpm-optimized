@@ -78,7 +78,7 @@ The [VDC demo slideshow](demo.md) is a presentation artifact, separate from perf
 
 ### Changes shipped in v20261218
 
-The default `OPT_ZPM3=y` applies these local changes to Simeon Cran’s ZPM3 and the C128 BIOS in both CCP and ZCCP images. The [application benchmarks](bios-optimization-integration.md#incremental-zpm3-effect) measure their combined effect with the other BIOS switches held constant.
+The default `OPT_ZPM3=y` applies [these local patches](../zpm3/README.md) to Simeon Cran’s ZPM3 and the C128 BIOS in both CCP and ZCCP images. The [application benchmarks](bios-optimization-integration.md#incremental-zpm3-effect) measure their combined effect with the other BIOS switches held constant.
 
 | Component | Change | Effect |
 | --- | --- | --- |
