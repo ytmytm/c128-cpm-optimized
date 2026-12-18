@@ -6,7 +6,39 @@ The [real-application comparison](application-performance.md) provides the ident
 
 ## What changed in ZPM3
 
-The [application comparison](bios-optimization-integration.md#incremental-zpm3-effect) holds the BIOS switches and ROM fixed while toggling `OPT_ZPM3`. On the original U35, the second BASIC-80 run dropped from 20.58 to 16.91 seconds. TYPE saved only 2.6% because it spends much of the run displaying text.
+### Application times with and without the ZPM3 patches
+
+Both builds use Simeon Cran’s ZPM3 with the same seven BIOS optimizations enabled. Only `OPT_ZPM3` changes. **Off** disables the [ZPM3 patches and associated BIOS changes](improvements.md#changes-shipped-in-v20261218). **On** enables the full set shipped in v20261218. Each row keeps the U35 ROM fixed.
+
+| U35 | Workload | First off (s) | First on (s) | Saved | Repeat off (s) | Repeat on (s) | Saved |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | BASIC-80 file I/O | 19.95 | 17.06 | 14.5% | 20.58 | 16.91 | 17.8% |
+| Original | Turbo Pascal compile/run | 17.75 | 15.10 | 14.9% | 18.29 | 16.03 | 12.4% |
+| Original | WordStar edit/save | 33.24 | 28.87 | 13.1% | 36.98 | 33.59 | 9.1% |
+| Original | TYPE text/scrolling | 24.88 | 23.58 | 5.2% | 25.19 | 24.53 | 2.6% |
+| Companion | BASIC-80 file I/O | 19.95 | 17.02 | 14.7% | 20.58 | 16.91 | 17.8% |
+| Companion | Turbo Pascal compile/run | 17.68 | 15.06 | 14.8% | 18.26 | 15.99 | 12.4% |
+| Companion | WordStar edit/save | 32.98 | 28.57 | 13.4% | 36.63 | 33.29 | 9.1% |
+| Companion | TYPE text/scrolling | 23.98 | 22.69 | 5.4% | 24.25 | 23.60 | 2.7% |
+
+On the original U35, BASIC-80 saved 3.67 seconds on the repeat. TYPE saved 0.65 seconds because it spends much of its time displaying text.
+
+Each trial started in a fresh VICE x128 3.8 r44935 session on a PAL 128 KiB C128 with 80 columns, 16 KiB VDC, no RAM cartridge and two emulated 1581 drives. Both runs include loading and disk I/O. The repeat uses the same session. Savings use unrounded cycles from a single pair of runs per configuration. [Cycles and ROM hashes](benchmarks/applications-zpm3.json) · [Comparison with Commodore CP/M 3.0](bios-optimization-integration.md#application-times)
+
+### Directory reuse and grouped reads measured separately
+
+An [earlier 1581 experiment](zpm3-io.md#results) isolated two changes on a 256 KiB C128 with ACIA at `$D700`. Each time covers two passes through Turbo Pascal, BASIC-80, WordStar, QTERM and PIP. The baseline already included the faster BDOS lookups. Each percentage compares with the first row under the same ROM.
+
+| Changes to the lookup build | Original U35 (s) | Saved | Companion U35 (s) | Saved | BIOS reads, first / repeat |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Neither change | 202.418 | — | 201.617 | — | 196 / 210 |
+| Directory reuse only | 193.888 | 4.21% | 193.166 | 4.19% | 171 / 184 |
+| Grouped reads only | 199.979 | 1.21% | 199.262 | 1.17% | 196 / 210 |
+| Both changes | 191.327 | 5.48% | 190.507 | 5.51% | 171 / 184 |
+
+Directory reuse eliminated 51 BIOS reads across the two passes. Grouping reduced the number of commands sent to the drive for the same BIOS reads. The application results above already include both changes.
+
+### How the changes work
 
 A directory hash narrows the search for a filename. ZPM3 still needs the directory record to confirm a match. Previously it could discard the directory buffer before checking a name, even on a disk that had stayed in the drive. The new path checks the drive first. A confirmed unchanged disk can satisfy repeated opens and searches directly from RAM. It also compares the buffer list head in the correct byte order, moves a hit to the front with less work and stops a sorted function search once the requested number has been passed. [BDOS analysis](zpm3-review.md)
 
