@@ -36,7 +36,7 @@
      switch (image->type) {
          case DISK_IMAGE_TYPE_D1M:
              drv->tracks = 80 + 3; /* FIXME */
-@@ -206,6 +209,18 @@
+@@ -206,6 +209,24 @@
              drv->gap2 = 22;
              drv->gap3 = 35;
              drv->image_sectors = 40;
@@ -44,7 +44,13 @@
 +            /* Test images use a padded D81 in cylinder/head/sector order.
 +               1 = IBM-8 DS, 2 = KayPro IV, 3 = Maxi 1571. */
 +            if (drv->drive->diskunit->type == DRIVE_TYPE_1571) {
++#if VICE_1571_MFM == 4
++                const char *name = disk_image_name_get(image);
++                drv->mfm1571 = strstr(name, "-maxi.d81") ? 3 : strstr(name, "-kaypro.d81") ? 2 : 1;
++                fprintf(stderr, "1571 MFM layout %d %s\n", drv->mfm1571, name);
++#else
 +                drv->mfm1571 = VICE_1571_MFM;
++#endif
 +                drv->motor = 1;
 +                drv->tracks = 40;
 +                drv->head_invert = 0;
@@ -55,7 +61,7 @@
              break;
      }
      drv->raw.size = 25 * fdd_data_rates[drv->disk_rate];
-@@ -226,6 +241,10 @@
+@@ -226,6 +247,10 @@
          return;
      }
      fdd_flush_raw(drv);
@@ -66,7 +72,7 @@
      drv->image = NULL;
      lib_free(drv->raw.data);
      drv->raw.data = NULL;
-@@ -260,6 +279,16 @@
+@@ -260,6 +285,16 @@
          fdd_init_crc1021();
      }
      return (uint16_t)(crc1021[(crc >> 8) ^ b] ^ (crc << 8));
@@ -83,7 +89,7 @@
  }
 
  static void fdd_flush_raw(fd_drive_t *drv)
-@@ -337,7 +366,7 @@
+@@ -337,7 +372,7 @@
                          }
                          break;
                      case 5:
@@ -92,7 +98,7 @@
                              step++;
                              continue;
                          }
-@@ -439,6 +468,13 @@
+@@ -439,6 +474,13 @@
      uint16_t crc;
      disk_addr_t dadr;
 
@@ -106,7 +112,7 @@
      if (drv->track * 2 + drv->head == drv->raw.track_head) {
          return;
      }
-@@ -483,8 +519,8 @@
+@@ -483,8 +525,8 @@
              crc = fdd_crc(0xb230, (uint8_t)drv->track);
              fdd_raw_write((uint8_t)(drv->head ^ drv->head_invert));
              crc = fdd_crc(crc, (uint8_t)(drv->head ^ drv->head_invert));

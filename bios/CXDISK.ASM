@@ -1211,7 +1211,7 @@ mfm$byte:
 	dcr	d
 	jrz	rd$1571$exit
 mfm$more:
-	push	psw
+	sta	cur$clk
 	lxi	b,0dc0dh
 mfm$wait:
 	inp	a
@@ -1225,7 +1225,7 @@ mfm$wait:
 	sta	mfm$checking
 mfm$equal:
 	inx	h
-	pop	psw
+	lda	cur$clk
 	jr	mfm$byte
 	endif
 
@@ -1925,7 +1925,7 @@ burst$one:
 	if	zmfm
 ; 310654-05 $8E91 branches on carry after $AA7C. Successful
 ; $8F10 keeps carry set from CPY, also producing error 7. Only
-; recover a single bank-0 MFM write with independent readback.
+; recover a single MFM write with independent readback.
 	cseg
 mfm$verify:
 	lhld	DPH$pointer
@@ -1934,9 +1934,6 @@ mfm$verify:
 	jz	test$error
 	call	mfm$active
 	jz	test$error
-	lda	@dbnk
-	ora	a
-	jnz	test$error
 	lda	vic$count
 	dcr	a
 	jnz	test$error
@@ -2069,7 +2066,11 @@ media$ready:
 	push	b
 	call	mfm$probe
 	pop	b
+	if	zmfmdir
+	rz			; same recognized 1571 MFM disk
+	else
 	jz	media$dir
+	endif
 	jr	media$changed
 media$native:
 	endif
@@ -2158,6 +2159,11 @@ media$drop:
 	push	b
 	call	media$data
 	call	media$dir
+	if	zmfm
+; OPEN may acknowledge a change while another FCB still holds old
+; block numbers. Use ZPM3 function 28 until drive reset/relogin.
+	call	media$ro
+	endif
 	pop	b
 	if	zmfm
 	bit	7,c
@@ -2194,6 +2200,9 @@ media$data:	jmp	11bah
 media$dir:	jmp	11bfh
 media$error:	jmp	0e11h
 	dw	media$entry
+	if	zmfm
+media$ro:	jmp	113eh
+	endif
 	endif
 	end
 

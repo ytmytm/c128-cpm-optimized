@@ -1,4 +1,5 @@
 """1571 MFM tests with the private VICE MFM fixture."""
+from itertools import groupby
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import subprocess
 import sys
 
 from bootmedia import root
+from mfm_apps import menu, pack_mfm
 from zpm3_poll import assemble
 from zpm3_profile import linked_bdos
 
@@ -20,17 +22,25 @@ fmt = os.getenv('MFM_FORMAT', 'ibm')
 sector, directory = {'ibm': (512, 8192), 'kaypro': (512, 5120), 'maxi': (1024, 0)}[fmt]
 offset = 39*8192+2048 if fmt == 'ibm' else directory + 77*2048
 assert kib in ((8, 10, 12, 20, 22) if fmt == 'maxi' else (8, 10, 12)) and (mode == 'swap' or kib == 8)
-dirty = {'verify': 0, 'control': 16, 'mismatch': 16, 'swap': 0, 'close': 16, 'open': 15, 'flush': 48}[mode]
+stale = mode == 'stale'
+from_gcr = mode == 'from-gcr'
+to_fmt = mode[3:] if mode.startswith('to-') else None
+if to_fmt:
+    assert to_fmt in ('ibm', 'kaypro', 'maxi') and to_fmt != fmt
+boundary = from_gcr or to_fmt is not None or mode in ('empty', 'gcr')
+dirty = 48 if boundary else {'stale': 0, 'verify': 0, 'control': 16, 'mismatch': 16,
+         'swap': 0, 'close': 16, 'open': 15, 'flush': 48}[mode]
 disk = root/'build'/profile
 system = (disk/'CPM+.SYS').read_bytes()
 read = int.from_bytes(system[4:6], 'little') + 39
 guest = 'MFMRW' if mode == 'verify' else 'SWAP'
 # Keep the return checkpoints and status bytes above the file DMA range.
 mark = 0x7f30 if kib > 12 else 0x5f30
-guarded = profile.endswith('-mfm')
+guarded = profile.endswith(('-mfm', '-mfmdir'))
 same = mode in ('control', 'mismatch')
-assert mode != 'mismatch' or guarded
-symbols = f'guarded equ {int(guarded)}\nmark equ {mark:04x}h\nendpage equ {32+4*kib}\npayload equ 1\ndirty equ {dirty}\nopened equ 0\nother equ 0\n'
+assert guarded or not (boundary or stale or mode == 'mismatch')
+symbols = (f'guarded equ {int(guarded)}\nmark equ {mark:04x}h\nendpage equ {32+4*kib}\npayload equ 1\n'
+           f'dirty equ {dirty}\nopened equ {int(stale)}\nother equ {2*stale}\n')
 assemble(work, guest, symbols)
 shutil.copyfile(disk.with_suffix('.d71'), work/'boot.d71')
 (work/'PROFILE.SUB').write_bytes((guest + '\r\n\x1a').encode())
@@ -48,6 +58,8 @@ def medium(tag):
     blocks = bytes(range(77, 77+kib//2)).ljust(16, b'\0')
     extent, records = divmod(8*kib-1, 128)
     image[directory:directory+32] = b'\0MEDIA   BIN' + bytes([extent, 0, 0, records+1]) + blocks
+    if stale:
+        image[directory+32:directory+64] = b'\0OTHER   BIN' + bytes([0, 0, 0, 1, 76]) + bytes(15)
     data = payload(tag)
     if fmt == 'ibm':
         for i in range(2*kib):
@@ -78,20 +90,24 @@ elif mode == 'verify':
     image = (work.parent/'3.d81').read_bytes()
     assert image == mixed
     (work/'1.d81').write_bytes(image)
-match, = re.finditer(rb'\xcd..\x04\x28\xfa\x05\x78\xfe\x01\x20\x16\x79\xe6\x04\x28\x02\x3e\x80\x32..\xcd(..)', system, re.S)
-pc = int.from_bytes(match[1], 'little') - 0x73
-choice = []
-if fmt != 'maxi':  # Maxi is the only match. KayPro IV is first, IBM-8 DS second.
-    choice = [f'break {pc:04x}', 'g']
-    if fmt == 'ibm':
-        choice += ['bank ram', '> fd5f 63 fd 65 fd 56 00', 'g']
-    choice += ['delete', 'bank vdc', 'bsave "choice48" 0 0000 07cf', 'bank ram',
-               '> fd5f 63 fd 65 fd 01 04', 'bank cpu']
+initial = '1.d81'
+if from_gcr:
+    initial = 'first.d71'
+    tools = root/'build/ctools'
+    subprocess.run([tools/'cformat', '-2', initial], cwd=work, check=True, capture_output=True)
+    (work/'MEDIA.BIN').write_bytes(payload(1))
+    subprocess.run([tools/'ctools', initial, 'p', 'MEDIA.BIN'], cwd=work, check=True, capture_output=True)
+    first = disk.with_suffix('.d71').read_bytes()[:256] + (work/initial).read_bytes()[256:]
+    (work/initial).write_bytes(first)
+elif to_fmt:
+    initial = f'first-{fmt}.d81'
+    (work/initial).write_bytes(first)
+choice = [] if from_gcr else menu(fmt, system)
 start = [f'trace exec {read:04x}', f'trace exec {read+3:04x}', 'stopwatch reset']
 diagnose = not guarded and mode in ('open', 'close', 'control')
 mon = []
 end = 0x2000+kib*1024-1
-markers = '06123' if diagnose else '0612354'
+markers = '06123' if diagnose or boundary else '0612354'
 if mode == 'verify':
     mon += choice
     markers = '0123'
@@ -113,7 +129,16 @@ for marker in markers:
     if marker == '2':
         mon += ['bank ram00', 'bsave "buffers" 0 0000 ffff', 'bank cpu', 'bsave "before" 0 9:0000 9:03ff']
         if not same:
-            mon += ['detach 9', 'attach "3.d81" 9']
+            mon.append('detach 9')
+            if mode != 'empty':
+                target, replacement = '3.d81', second
+                if mode == 'gcr':
+                    target, replacement = 'other.d71', disk.with_suffix('.d71').read_bytes()
+                elif to_fmt:
+                    target = f'other-{to_fmt}.d81'
+                    replacement = pack_mfm(to_fmt, [('MEDIA.BIN', payload(3))])
+                (work/target).write_bytes(replacement)
+                mon.append(f'attach "{target}" 9')
     if marker == '3':
         mon += ['bsave "after" 0 9:0000 9:03ff']
         if mode == 'mismatch':
@@ -123,18 +148,23 @@ for marker in markers:
                     'bsave "reply" 0 9:0300 9:03ff', '> 9:03ff 00', 'device c:']
     if marker in '613':
         mon += start
+    if boundary and marker == '3':
+        # Stop just after BDOS 48, before attempting to open a missing file.
+        listing = (work/'A/0/SWAP.PRN').read_text()
+        pc = re.search(r' ([0-9A-F]{4}) 22....\s+SHLD\s+RESULT\+4', listing)[1]
+        mon += [f'break {pc}', 'g', 'step', 'stopwatch']
 if diagnose:
     listing = (work/'A/0/SWAP.PRN').read_text()
     fail = re.search(r' ([0-9A-F]{4}) 76 +FAIL:', listing)[1].lower()
     close = re.search(r' ([0-9A-F]{4}) CA....\s+JZ\s+FAIL', listing.split('CLOSE:')[1])[1].lower()
     mon += [f'trace exec {close}', f'break {fail}', 'break 5f35 if HL == $5f35', 'g', 'r', 'stopwatch']
-mon += ['bank ram01', f'bsave "reset" 0 2000 {end:x}', f'bsave "status" 0 {mark+0xd0:x} {mark+0xd5:x}', 'detach 9', 'quit']
+mon += ['bank ram01', f'bsave "reset" 0 2000 {end:x}', f'bsave "status" 0 {mark+0xd0:x} {mark+0xdd:x}', 'detach 9', 'quit']
 (work/'test.mon').write_text('\n'.join(mon)+'\n')
 with (work/'vice.log').open('w') as log:
     subprocess.run([os.environ['X128'], '-default', '-directory', os.environ['VICE_DATA'], '-console', '-warp',
                     '+sound', '-80col', '-c128fullbanks', '+reu', '+georam', '-drive8type', '1573' if guarded else '1571',
                     '-drive8truedrive', '-8', 'boot.d71', '-drive9type', '1571', '-drive9truedrive',
-                    '-9', '1.d81', '-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname',
+                    '-9', initial, '-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname',
                     'monitor', '-limitcycles', '210000000'], cwd=work, stdout=log, stderr=log, timeout=180, check=True)
 trace = (work/'monitor').read_text().lower()
 assert re.findall(rf'\.c:{page}([0-6]) +c9 +ret', trace) == list(markers)
@@ -147,9 +177,32 @@ result = dict(cycles=list(map(int, re.findall(r'stopwatch: +(\d+)', trace))),
               writes=[x.count(f'.c:{read+3:04x} ') for x in parts])
 if guarded:
     wd = (work/'vice.log').read_text(errors='replace')
-    assert 'CMD 88 ' in wd, 'missing WD read trace'
+    assert from_gcr or 'CMD 88 ' in wd, 'missing WD read trace'
     result['wd_a8'] = wd.count('CMD a8 ')
     assert result['wd_a8'] == (2 if mode in ('control', 'mismatch') else 0), result
+if boundary:
+    assert (work/'status').read_bytes()[4:6] == b'\xff\x01'
+    assert (work/'cold').read_bytes() == payload(1)
+    assert (work/initial).read_bytes() == first
+    if mode != 'empty':
+        assert (work/target).read_bytes() == replacement
+    if to_fmt:
+        ids = {'ibm': '1', 'kaypro': '2', 'maxi': '3'}
+        # VICE can attach a drive image twice while initializing the unit.
+        layouts = re.findall('1571 MFM layout ([123])', wd)
+        assert [x for x, _ in groupby(layouts)] == [ids[fmt], ids[to_fmt]], layouts
+    assert (work/'after').read_bytes()[28] == 1
+    print(json.dumps(dict(bdos_hl='01ff', changed=0, flag=(work/'after').read_bytes()[28])))
+    sys.exit()
+if stale:
+    status = (work/'status').read_bytes()
+    assert (work/'cold').read_bytes() == (work/'warm').read_bytes() == payload(1)
+    actual = (work/'3.d81').read_bytes()
+    print(json.dumps(dict(status=status[4:].hex(), changed=sum(x != y for x,y in zip(actual, second)))))
+    assert status[4] != 255 and status[6:10] == b'\xff\x02\0\0'
+    assert status[10] & 2 and not status[12] & 2
+    assert actual == second and (work/'swap').read_bytes() == (work/'reset').read_bytes() == payload(3)
+    sys.exit()
 if mode == 'verify' and guarded:
     assert (work/'reset').read_bytes() == updated
     assert (work/'1.d81').read_bytes() == written

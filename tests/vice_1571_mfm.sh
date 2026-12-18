@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test-only x128. D81 containers use one fixed geometry per binary.
+# Test-only x128. The mixed fixture selects the geometry by filename.
 set -eu
 f=$PWD/build/mfm
 format=${1:-ibm}
@@ -7,6 +7,7 @@ case "$format" in
     ibm) geometry=1 ;;
     kaypro) geometry=2; f="$f/$format" ;;
     maxi) geometry=3; f="$f/$format" ;;
+    mixed) geometry=4; f="$f/$format" ;;
     *) exit 2 ;;
 esac
 patchfile=$PWD/tests/vice-1571-mfm.patch

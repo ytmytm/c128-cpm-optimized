@@ -26,8 +26,11 @@ media.add_argument('--poll-media', action='store_true', help='probe 1581 unit 9 
 media.add_argument('--poll-search', action='store_true', help='also probe before Search First on B:')
 media.add_argument('--fixed-media', action='store_true', help='simulate non-swappable media for the local ZPM3 benchmark')
 media.add_argument('--profile-zpm', action='store_true', help='measure linked ZPM3 paths in a session')
+parser.add_argument('--mfm', choices=['ibm', 'kaypro', 'maxi'], help='1571 MFM work disk on unit 9')
 parser.add_argument('--output', type=Path, default=root/'build/application-benchmark')
 args = parser.parse_args()
+if args.mfm and (args.systems != ['ours'] or args.profile_zpm or args.poll_media or args.poll_search or args.fixed_media):
+    parser.error('--mfm uses --systems ours and the linked BIOS media checks')
 full_banks = args.image.stem.startswith('expanded')
 output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
@@ -39,6 +42,9 @@ def digest(data):
 
 
 def file_from(image, filename):
+    if args.mfm and image.name == 'data.d81':
+        from mfm_apps import read_mfm
+        return read_mfm(args.mfm, image.read_bytes(), filename)
     files, _, _ = contents(image)
     stem, ext = filename.upper().split('.')
     return files[(0, (stem.ljust(8)+ext.ljust(3)).encode())]
@@ -135,7 +141,7 @@ def trial(system, workload, optimized=False):
     label = f'{system}-{workload}' + ('-optimized-rom' if optimized else '')
     work = output/label
     work.mkdir(exist_ok=True)
-    for name in ('data.d71', 'monitor', 'screen', 'wire', 'result.json'):
+    for name in ('data.d71', 'monitor', 'screen', 'choice48', 'wire', 'result.json'):
         (work/name).unlink(missing_ok=True)
     source = fixtures[system]
     bootdisk = work/'boot.d81'
@@ -229,7 +235,12 @@ def trial(system, workload, optimized=False):
         program[0x210:0x219] = bytes.fromhex('21 30 03 7e 23 22 11 03 c9')
         program[0x230:0x235] = b'\x07A\x0bX\0'
         tools = [(name, bytes(program) if name == 'WS.COM' else content) for name,content in tools]
-    data = pack(stage.read_bytes(), (root/'assets/1581-system-track.bin').read_bytes(), tools)
+    if args.mfm:
+        from mfm_apps import menu, pack_mfm
+        tools = [(n, d) for n, d in tools if n.startswith(('TURBO', 'WS', 'MBASIC', 'README'))]
+        data = pack_mfm(args.mfm, [(p.name, p.read_bytes()) for p in names] + tools)
+    else:
+        data = pack(stage.read_bytes(), (root/'assets/1581-system-track.bin').read_bytes(), tools)
     (work/'data.d81').write_bytes(data)
     system_data = file_from(source, 'CPM+.SYS')
     entry = int.from_bytes(system_data[4:6], 'little')
@@ -309,12 +320,22 @@ def trial(system, workload, optimized=False):
         for marker in ('5f02', '5f03'):
             pos = monitor.index(f'break {marker} if HL == ${marker}')
             monitor[pos:pos] = [*io_trace, 'trace exec 5f04 if HL == $5f04']
+    if args.mfm:
+        pos = monitor.index('break 0100')
+        choice = menu(args.mfm, system_data)
+        monitor[pos:pos] = choice
+        if choice and 'wordstar' in tasks:
+            # WordStar resets disks. Confirm the remembered geometry on
+            # subsequent prompts without ending a timed interval.
+            for pos in reversed([i for i, line in enumerate(monitor) if line == 'stopwatch reset']):
+                monitor[pos+1:pos+1] = [choice[0].replace('break', 'trace exec'),
+                                        'command 1 "> fd5f 63 fd 65 fd 01 04"']
     (work/'test.mon').write_text('\n'.join(monitor)+'\n')
     rom = optimized_rom if optimized else stock_rom
     cmd = [os.getenv('X128','x128'), '-default', '-model', 'c128', '-pal', '-VDC16KB', '-console', '-warp', '+sound', '-80col',
            '+reu', '+georam', '-c128fullbanks' if full_banks else '+c128fullbanks', '-kernal', rom.resolve(),
            '-drive8type', '1581', '-drive8truedrive', '-8', bootdisk,
-           '-drive9type', '1581', '-drive9truedrive', '-9', work/'data.d81',
+           '-drive9type', '1571' if args.mfm else '1581', '-drive9truedrive', '-9', work/'data.d81',
            '-initbreak', 'reset', '-moncommands', 'test.mon', '-monlog', '-monlogname', 'monitor',
            '-limitcycles', '900000000']
     if 'qterm' in tasks:
@@ -323,7 +344,9 @@ def trial(system, workload, optimized=False):
     if os.getenv('VICE_DATA'):
         cmd += ['-directory', os.environ['VICE_DATA']]
     with (work/'vice.log').open('w') as log:
-        subprocess.run(cmd, cwd=work, stdout=log, stderr=log, check=True, timeout=180)
+        subprocess.run(cmd, cwd=work, stdout=log, stderr=log, check=True, timeout=480 if args.mfm else 180)
+    if args.mfm and choice:
+        assert (b'KayPro IV' if args.mfm == 'kaypro' else b'IBM-8 DS') in (work/'choice48').read_bytes()
     trace = (work/'monitor').read_text()
     for marker in ('5f01', '5f02', '5f03'):
         assert re.search(r'\.C:'+marker+r' +C9 +RET', trace, re.I), f'{label}: checkpoint missing; see {work}'
@@ -430,7 +453,7 @@ if args.optimized_rom:
             results.append(trial(system, workload, True))
 version = subprocess.run([os.getenv('X128','x128'), '-version'], capture_output=True, text=True, check=True).stdout.strip()
 report = dict(emulator=version, machine=f'PAL C128, {256 if full_banks else 128} KiB, 80 columns, original 16 KiB VDC; REU/GeoRAM off',
-              drives='1581 true-drive emulation on 8 (OS) and 9 (identical application disk)',
+              drives=f'1581 boot, 1571 {args.mfm} MFM work' if args.mfm else '1581 true-drive emulation on 8 (OS) and 9 (identical application disk)',
               application_hashes={name:digest(data) for name,data in measured_toolkit()}, results=results)
 (output/'results.json').write_text(json.dumps(report,indent=2)+'\n')
 print(output/'results.json')

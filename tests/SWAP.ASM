@@ -26,7 +26,7 @@ result	equ	mark+0d0h
 	mvi	c,45
 	mvi	e,0ffh	; return disk errors to the caller
 	call	5
-	if	other
+	if	other eq 1
 	lxi	d,second
 	mvi	c,15
 	call	5
@@ -68,8 +68,28 @@ delay:	dcx	b
 	endif
 	lxi	h,mark+3
 	call	mark+3
+	if	other eq 2
+; OPEN Y consumes the change indication. Try a write via X's old FCB.
+	lxi	d,second
+	mvi	c,15
+	call	5
+	shld	result+4
+	lxi	d,2000h
+	mvi	c,26
+	call	5
+	lxi	d,fcb
+	mvi	c,21
+	call	5
+	shld	result+6
+	mvi	c,48
+	call	5
+	shld	result+8
+	mvi	c,29
+	call	5
+	shld	result+10
+	else
 	if	(dirty ne 0) or opened
-	if	other
+	if	other ne 0
 	lxi	d,second
 	else
 	lxi	d,fcb
@@ -77,6 +97,7 @@ delay:	dcx	b
 	mvi	c,dirty+16*opened
 	call	5
 	shld	result+4
+	endif
 	endif
 	call	open
 	sta	result+2
@@ -89,6 +110,11 @@ delay:	dcx	b
 	jnz	fail
 	call	open
 	sta	result+3
+	if	other eq 2
+	mvi	c,29
+	call	5
+	shld	result+12
+	endif
 	lxi	h,mark+4
 	call	mark+4
 	jmp	0
@@ -139,7 +165,7 @@ fail:	hlt
 	jmp	fail
 fcb:	db	2,'MEDIA   BIN'
 	ds	24
-	if	other
+	if	other ne 0
 second:	db	2,'OTHER   BIN'
 	db	0,0,0,0,0,0,0,0,0,0,0,0
 	db	0,0,0,0,0,0,0,0,0,0,0,0

@@ -15,7 +15,7 @@ from d81 import pack
 from zpm3_poll import assemble, poll_commands
 from zpm3_profile import directory_table, media_commands
 
-linked_modes = ('media', 'lookup', 'burst', 'keep', 'stream', 'mfm', 'clean')
+linked_modes = ('media', 'lookup', 'burst', 'keep', 'stream', 'mfm', 'mfmdir', 'clean')
 dirty_calls = {'close': 16, 'open': 15, 'flush': 48, 'other': 16, 'delete': 19, 'make': 22, 'search': 17}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('drive', choices=['1541', '1571', '1581', 'gp'])
@@ -24,8 +24,11 @@ parser.add_argument('work', type=Path)
 parser.add_argument('--read-only', action='store_true')
 parser.add_argument('--payload', action='store_true', help='compare 12 KiB files with identical directories')
 parser.add_argument('--dirty', choices=dirty_calls, help='exchange with an uncommitted record before the specified call')
+parser.add_argument('--stale', action='store_true', help='open Y on replacement and try writing via old X')
 parser.add_argument('--open-swap', action='store_true', help='exchange before closing an unmodified file')
 args = parser.parse_args()
+if args.stale:
+    args.open_swap = True
 if args.open_swap:
     if args.dirty or args.mode not in linked_modes or args.drive == 'gp':
         parser.error('open-swap requires a linked native-format build without --dirty')
@@ -50,7 +53,7 @@ def run(*cmd, **kwargs):
 
 dirty = dirty_calls.get(args.dirty, 0)
 assemble(work, 'SWAP', f'guarded equ 0\nmark equ 5f30h\nendpage equ 50h\npayload equ {int(args.payload)}\ndirty equ {dirty}\n'
-         f'opened equ {int(args.open_swap)}\nother equ {int(args.dirty == "other")}\n')
+         f'opened equ {int(args.open_swap)}\nother equ {2 if args.stale else int(args.dirty == "other")}\n')
 profile = 'expanded-' + args.mode if linked else 'expanded'
 shutil.copyfile(root / 'build' / (profile + '.d71'), work / 'boot.d71')
 (work / 'PROFILE.SUB').write_bytes(b'SWAP\r\n\x1a')
@@ -69,7 +72,7 @@ def medium(name, size):
     run(tools / 'cformat', '-1' if single else '-2', path, capture_output=True)
     (work / 'MEDIA.BIN').write_bytes(payload(size) if args.payload else bytes([size]) * size * 128)
     run(tools / 'ctools', path, 'p', 'MEDIA.BIN', capture_output=True)
-    if args.dirty == 'other':
+    if args.stale or args.dirty == 'other':
         (work / 'OTHER.BIN').write_bytes(bytes(128))
         run(tools / 'ctools', path, 'p', 'OTHER.BIN', capture_output=True)
     if drive == '1581':
@@ -141,7 +144,7 @@ for marker in (0x5F30, 0x5F31, 0x5F32, 0x5F33, 0x5F35, 0x5F34):
         monitor += ['break 5f36 if HL == $5f36', 'g', 'delete', f'trace exec {read:04x}', 'stopwatch reset']
 if args.payload:
     monitor += ['bank ram01', 'bsave "reset" 0 2000 4fff']
-monitor += ['bank ram01', 'bsave "result" 0 6000 6005', 'quit']
+monitor += ['bank ram01', 'bsave "result" 0 6000 600d', 'quit']
 (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
 with (work / 'vice.log').open('w') as log:
     run(os.getenv('X128', 'x128'), '-default', '-console', '-warp', '+sound', '-80col',
@@ -155,6 +158,14 @@ if args.drive == 'gp':
 trace = (work / 'monitor').read_text().lower()
 assert re.findall(r'\.c:5f3([0-5]) +c9 +ret', trace) == list('012354')
 result = list((work / 'result').read_bytes())
+if args.stale:
+    actual = (work/second).read_bytes()
+    print(json.dumps(dict(status=result[4:], changed=sum(x != y for x,y in zip(actual, original_second)))))
+    assert result[4] != 255 and result[6:10] == [255, 2, 0, 0]
+    assert result[10] & 2 and not result[12] & 2
+    assert actual == original_second and (work/'swapped').read_bytes() == (work/'reset').read_bytes() == payload(3)
+    raise SystemExit
+result = result[:6]
 if args.open_swap:
     assert result[4:] == ([0, 0] if args.mode == 'clean' else [255, 1]), result
 if args.dirty:

@@ -88,6 +88,8 @@ The [1571 MFM experiment](zpm3-mfm.md) measures the 20-entry cache with 512-byte
 
 The [optional MFM guard](zpm3-mfm-guard.md) checks the Commodore 310654-05 change latch, invalidates ZPM3 buffers and verifies ambiguous status 7 by reading back the sector. The project verified 72 guest cases and four injected mismatches using a [private VICE patch](vice-1571-mfm.md).
 
+The [MFM directory follow-up](zpm3-mfmdir.md) retains the directory after a confirmed unchanged 1571 probe. Project tests exposed stale FCB writes and bank-1 PIP failures. Both MFM builds now use ZPM3 function 28 after exchange and compare single-sector readback in the DMA bank. The follow-up covers 60 application trials, drive firmware comparisons and the rejected grouped-read experiment.
+
 ## Comparison material
 
 The [application inventory and regression](application-testing.md) uses Microsoft BASIC-80 5.21 from XmikeX's 2018 reference disk against my BIOS, with synthetic arithmetic and file write/readback. It passes both hardware profiles and both TPA layouts with the original ROM. The timed matrix now covers Turbo Pascal 3.00A and WordStar 3.00 as well. These applications and MBASIC are included on D81 at my request. dBASE and TE_C128 remain candidates for subsequent workloads; personal data stays outside tests and releases.

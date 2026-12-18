@@ -20,7 +20,14 @@ to CPPFLAGS for the build and rebuild the drive objects. The patch leaves
 | `-DVICE_1571_MFM=2` | KayPro IV | 409600 | 0–9 / 10–19 |
 | `-DVICE_1571_MFM=3` | Maxi 1571 | 409600 | 0–4 / 0–4 |
 
-All three use 40 cylinders. Store sectors in cylinder, head, ascending
+The optional fourth build (`bash tests/vice_1571_mfm.sh mixed`, or
+`-DVICE_1571_MFM=4`) selects the layout at attach time for exchange
+tests. Names containing `-maxi.d81` or `-kaypro.d81` select those layouts.
+Other names select IBM-8 DS. It logs the chosen layout for each attach.
+Use only disposable files and paths without those tokens in parent
+directory names. This is a test convention, not format detection.
+
+All three layouts use 40 cylinders. Store sectors in cylinder, head, ascending
 sector order. Pad the container to 819200 bytes. Maxi uses 1024-byte sectors,
 the other two use 512. The 1571 and 1581 continue to use separate geometries.
 
@@ -55,5 +62,5 @@ The independent read returned $A9. The patch completes that pending CRC byte
 before switching commands. It leaves missing payload, FORCE INTERRUPT, read
 CRC checks, drive status and the physical change latch alone. This is a
 timing approximation for this test fixture. It does not validate WD timing,
-door sensors or write protection on hardware. Reboot for each case. The
-geometry selector is build-time only and snapshot restore was not tested.
+door sensors or write protection on hardware. Reboot for each case. Snapshot
+restore was not tested.

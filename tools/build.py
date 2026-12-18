@@ -16,7 +16,7 @@ hardware = variant.removesuffix('-zccp')
 geo = hardware.endswith('-geo')
 parts = hardware.removesuffix('-geo').split('-')
 profile = parts.pop(0)
-lookup_modes = ('lookup', 'burst', 'keep', 'stream', 'mfm', 'clean')
+lookup_modes = ('lookup', 'burst', 'keep', 'stream', 'mfm', 'mfmdir', 'clean')
 media_modes = ('media', 'ordered', 'walk', *lookup_modes)
 modes = ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combined', *media_modes)
 mode = parts.pop(0) if parts and parts[0] in modes else None
@@ -24,6 +24,7 @@ flags = settings()
 if mode is None and flags['OPT_ZPM3'] == 'y':
     mode = 'stream'
 media = mode in media_modes
+mfm = mode in ('mfm', 'mfmdir')
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
     parts.pop(0)
@@ -116,8 +117,8 @@ with tempfile.TemporaryDirectory() as tmp:
             data = data.replace(b'NDTARECA = 14', f'NDTARECA = {22-directories:02X}'.encode())
         if src.name == 'GENCPM.DAT' and not geo and port != 'df00':
             data = data.replace(b'HASHDRVM = Y', b'HASHDRVM = N')
-        if src.name == 'GENCPM.DAT' and (tpa60 or geo):
-            buffers = 20 - 2 * tpa60 - geo
+        if src.name == 'GENCPM.DAT' and (tpa60 or geo or (mfm and port)):
+            buffers = 20 - 2 * tpa60 - geo - int(mfm and bool(port))
             data = data.replace(b'NDTARECA = 14', f'NDTARECA = {buffers:02X}'.encode())
         if src.name == 'GENCPM.DAT' and port == 'df00':
             # M: has no DPH in this configuration. N: owns its buffers.
@@ -128,10 +129,11 @@ with tempfile.TemporaryDirectory() as tmp:
         submit = drive / 'CZ.SUB'
         submit.write_bytes(b'mac qtermirq $$pz-s\r\n' + submit.read_bytes())
     (drive / 'PROFILE.LIB').write_bytes((
-        f"zburst equ {int(mode in ('burst', 'stream', 'mfm'))}\r\n"
-        f"zkeep equ {int(mode in ('keep', 'stream', 'mfm'))}\r\n"
+        f"zburst equ {int(mfm or mode in ('burst', 'stream'))}\r\n"
+        f"zkeep equ {int(mfm or mode in ('keep', 'stream'))}\r\n"
         f"zclean equ {int(mode == 'clean')}\r\n"
-        f"zmfm equ {int(mode == 'mfm')}\r\n"
+        f"zmfmdir equ {int(mode == 'mfmdir')}\r\n"
+        f"zmfm equ {int(mfm)}\r\n"
         f"zmedia equ {int(media)}\r\n"
         f"bank23 equ {int(profile == 'expanded')}\r\nacia equ {int(bool(port))}\r\n"
         f"tpa60 equ {int(tpa60)}\r\n"
@@ -152,7 +154,7 @@ with tempfile.TemporaryDirectory() as tmp:
     listing = (drive / 'FAST8502.PRN').read_bytes()
     symbols = {name: int(value, 16) for value, name in re.findall(
         rb'([0-9A-F]{4}) ([A-Z0-9_?@]+)', (drive / 'FAST8502.SYM').read_bytes())}
-    if media and symbols[b'MRCMD'] + (7 if mode == 'mfm' else 6) > 0x2c00:
+    if media and symbols[b'MRCMD'] + (7 if mfm else 6) > 0x2c00:
         sys.exit('8502 media probe overlaps the VIC screen')
     branches = re.findall(rb'(?m)^ ([0-9A-F]{4})[ \t]+(?:[\w$]+:[ \t]*)?'
                           rb'@B(?:CC|CS|EQ|MI|NE|PL|VC|VS)[ \t]+([\w$]+)', listing)
@@ -212,6 +214,12 @@ with tempfile.TemporaryDirectory() as tmp:
         memory[hook+1:hook+3] = entry
         for index in (1, 5, 9, 12, 15):
             memory[table+index:table+index+2] = word(int.from_bytes(vectors[index:index+2], 'little'))
+        if mfm:
+            ro = table + len(vectors) + 2
+            assert memory[ro:ro+3] == bytes.fromhex('c3 3e 11')
+            assert memory[start+0xea:start+0xec] == word(0x113e)
+            assert memory[start+0x113e:start+0x1147] == b'\x3a' + word(0x281f) + b'\x11' + word(0x27dc) + b'\xcd' + word(0x1dfa)
+            memory[ro+1:ro+3] = word(0x113e)
         if mode == 'ordered' or mode in lookup_modes:
             # Three sorted, zero-terminated tables share this loop. CP B
             # returns NC with Z on equality and NZ on a larger entry.

@@ -1,0 +1,5035 @@
+{
+  "vice": "3.10 157e7449f5 + RAMBoard local tree + tests/vice-1571-mfm.patch, PAL 80 columns, expanded-mfm, 8=1571CR stock GCR, 9=1571 MFM",
+  "u35": [
+    "kernal.318020-05.bin",
+    "C128-U35-318020-05-Z80-optimized-16K.bin"
+  ],
+  "sha256": {
+    "kernal.318020-05.bin": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "C128-U35-318020-05-Z80-optimized-16K.bin": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1",
+    "dos1571-310654-05.bin": "1fd73459b54a72a737609a879c283645acc37835de2c121633153db9fac81d45",
+    "dos1571cr-318047-01.bin": "5ecaa4906147c5f5e0a6a7f64b020b5ba09e50074a32c664b325c5c722f24d67",
+    "1571-rom.310654-05-patched.bin": "493baae4978502aef04ecfd44af41423266ec5cd948749ea146bb7e6b411a2fc",
+    "build/mfm/x128": "24e0fc816364d28cd53fef20f330db64eba87818516ca35001afb8332391306e",
+    "build/mfm/kaypro/x128": "3e491ddbce94330520fb87e33de8a4f36c21bd106bc0eb996ceb2d6809a17556",
+    "build/mfm/maxi/x128": "44bda6ec6c30d028d2f530f7056dc3209222931556c4b211d409025f42719d6b",
+    "tests/vice-1571-mfm.patch": "f2c6e7cd7e5fe07e8fcf7b7c05b4ed0992fdec8356ece9f69151fe8dc250e2e9",
+    "track-dev.bin": "5930a8e9f756cd88b017aa2bef614846c9f58c0d38eafba293f67997f4b0583f",
+    "track-ee1a75b.bin": "ee74c46c9d8e309d7ddd8e1c0f6f998fa9f8778a20756153bb902476d9fdfa96",
+    "dos1581-318045-02.bin": "8f689277f36be357f5f105e6e606c35c42e73c581cdeec14b58f31850dfbcfcb",
+    "patch-d6dcfe0": "77536007dff53d85d5111b29af98356b3642d3ce8d780ce07984b9c6c5131cf7",
+    "build/mfm/mixed/x128": "14cdf0f4591e03e26c52b807a01becb747695599f609342907c20efa75d7541f",
+    "build/expanded-mfmdir.d71": "ac4362097e5f97728e661399d8d116517a3fdfc43611fdb613b0eedfb7ab303f",
+    "build/expanded-mfmdir.d81": "70cf5808928cce3ddf4acf122ed81fb9d5d8cb203d51b6e93518eae051c9fba3",
+    "build/standard-mfmdir.d71": "def48ff7769691483e5b22435d57dc2285162fda205a3a16dc90360c80bfee0c",
+    "build/standard-mfmdir.d81": "f92b42323597f8d5edf5429cc72104c993e37bca2fb8328fc5254ad0c05a21e6",
+    "build/expanded-mfm.d71": "d54bc991cfd664975439549df0fdd31d7383daa0b55d7e56fa0379410e4cd57a",
+    "build/expanded-mfm.d81": "6caf57659f40ba5c5963f385aa719caaae4bf46811c2ef7964dfe0bee4a06d5b",
+    "build/expanded-mfm-d700.d71": "a31068b460cc060545ba4af2789822a5d9437a12bfcb28121307f7110df4e265",
+    "build/expanded-mfm-d700.d81": "6f5c9803448c314a5ec5df27d695f5158ba46ce7dfc34a5087bc926d25600da7",
+    "build/expanded-mfmdir-d700.d71": "d79e7c9950d4f8022a8c41df772274d756ded747c8c8f5a2bdf08274640365eb",
+    "build/expanded-mfmdir-d700.d81": "4a896dab86c3a7ac1c2794c1bf6410a7c43f295f197ae086702d3af3be9b573f",
+    "build/standard-mfmdir-d700.d71": "0f618eb47dcef4a60aedc79fb2107f0fee1bc69190889d5ddc290fc7cafa4c05",
+    "build/standard-mfmdir-d700.d81": "5f61ea92aee4f1ec98b52fa90739131074efa93932b47a9840230dbb856ac93a"
+  },
+  "options": {
+    "expanded-mfmdir": {
+      "zpm3_experiment": "mfmdir",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "y"
+      },
+      "applied_patches": [
+        "const-empty",
+        "n-hybrid",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    },
+    "standard-mfmdir": {
+      "zpm3_experiment": "mfmdir",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "y"
+      },
+      "applied_patches": [
+        "const-empty",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    },
+    "expanded-mfm": {
+      "zpm3_experiment": "mfm",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "y"
+      },
+      "applied_patches": [
+        "const-empty",
+        "n-hybrid",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    },
+    "expanded-mfm-d700": {
+      "zpm3_experiment": "mfm",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "y"
+      },
+      "applied_patches": [
+        "const-empty",
+        "acia-status",
+        "n-hybrid",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    },
+    "expanded-mfmdir-d700": {
+      "zpm3_experiment": "mfmdir",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "y"
+      },
+      "applied_patches": [
+        "const-empty",
+        "acia-status",
+        "n-hybrid",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    },
+    "standard-mfmdir-d700": {
+      "zpm3_experiment": "mfmdir",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "y"
+      },
+      "applied_patches": [
+        "const-empty",
+        "acia-status",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    }
+  },
+  "notes": "See ../zpm3-mfmdir.md. All times are emulated cycles. Track = 493b, dev = 5930, fixed = ee74. 1581 boot for apps only. App rows have paired application disks and U35.",
+  "applications": {
+    "ibm-0-launch": {
+      "disk": "e90870fc6fbf57d906bba393dee445eb5c6fc34836ff02e05da5ebcb9474c01c",
+      "mfm": [
+        15647169,
+        17465155
+      ],
+      "mfmdir": [
+        15054941,
+        16676692
+      ]
+    },
+    "ibm-0-pascal": {
+      "disk": "1391eb2aaf9c275f7a46f2346ca1d7048d139253ac0f82f7814d3f8c7e494ef8",
+      "mfm": [
+        28457024,
+        29880257
+      ],
+      "mfmdir": [
+        25894044,
+        26332273
+      ]
+    },
+    "ibm-0-wordstar": {
+      "disk": "6d187453e293ff001788b9eba10878bc99b6606a3a3e45e355e7e6d9e436b63c",
+      "mfm": [
+        48556824,
+        52740103
+      ],
+      "mfmdir": [
+        45206043,
+        47222652
+      ]
+    },
+    "ibm-0-pip": {
+      "disk": "daffa51b61194ada2eca76d5e40f163f393d4e777d0a1ff4346d3b7439a06f5c",
+      "mfm": [
+        77965394,
+        79696531
+      ],
+      "mfmdir": [
+        75796966,
+        77331855
+      ]
+    },
+    "ibm-0-session": {
+      "disk": "b5be0a74c30d2340bca0835a9e42dc51e4b7d03dba0edd839ab49e2851c39047",
+      "mfm": [
+        190102840,
+        197744803
+      ],
+      "mfm_bios_reads": [
+        354,
+        365
+      ],
+      "mfmdir": [
+        176898510,
+        183161454
+      ],
+      "mfmdir_bios_reads": [
+        314,
+        326
+      ]
+    },
+    "ibm-1-launch": {
+      "disk": "e90870fc6fbf57d906bba393dee445eb5c6fc34836ff02e05da5ebcb9474c01c",
+      "mfm": [
+        15646750,
+        17465062
+      ],
+      "mfmdir": [
+        15056063,
+        16479101
+      ]
+    },
+    "ibm-1-pascal": {
+      "disk": "1391eb2aaf9c275f7a46f2346ca1d7048d139253ac0f82f7814d3f8c7e494ef8",
+      "mfm": [
+        28456396,
+        29683292
+      ],
+      "mfmdir": [
+        25500263,
+        26333105
+      ]
+    },
+    "ibm-1-wordstar": {
+      "disk": "6d187453e293ff001788b9eba10878bc99b6606a3a3e45e355e7e6d9e436b63c",
+      "mfm": [
+        47965829,
+        52345673
+      ],
+      "mfmdir": [
+        44812282,
+        46827739
+      ]
+    },
+    "ibm-1-pip": {
+      "disk": "daffa51b61194ada2eca76d5e40f163f393d4e777d0a1ff4346d3b7439a06f5c",
+      "mfm": [
+        77965423,
+        79696644
+      ],
+      "mfmdir": [
+        75796986,
+        77331610
+      ]
+    },
+    "ibm-1-session": {
+      "disk": "b5be0a74c30d2340bca0835a9e42dc51e4b7d03dba0edd839ab49e2851c39047",
+      "mfm": [
+        189511734,
+        197351353
+      ],
+      "mfm_bios_reads": [
+        354,
+        365
+      ],
+      "mfmdir": [
+        176307263,
+        182570155
+      ],
+      "mfmdir_bios_reads": [
+        314,
+        326
+      ]
+    },
+    "kaypro-0-launch": {
+      "disk": "e66f44ce692a8bdc868953738735da6146eac34f3c147d68fc6c50da4dfd08a9",
+      "mfm": [
+        15257932,
+        16830200
+      ],
+      "mfmdir": [
+        14863377,
+        16238584
+      ]
+    },
+    "kaypro-0-pascal": {
+      "disk": "fbd83a9e537a0d1a9927be1e71961b26eadd864562a284cd75c11773cbaff38e",
+      "mfm": [
+        27476720,
+        28260459
+      ],
+      "mfmdir": [
+        25110986,
+        25697983
+      ]
+    },
+    "kaypro-0-wordstar": {
+      "disk": "d1ec4ac02bd70de35768ba07bc37c0e6c823cd35f59fafa29fe208212c8a75b6",
+      "mfm": [
+        45212438,
+        49740883
+      ],
+      "mfmdir": [
+        42452557,
+        46391062
+      ]
+    },
+    "kaypro-0-pip": {
+      "disk": "fbb382ccb078bf92744d7a61807fb189cb87338a0f3a414d97fe2a2e566511ff",
+      "mfm": [
+        76542393,
+        78716650
+      ],
+      "mfmdir": [
+        74769142,
+        76745229
+      ]
+    },
+    "kaypro-0-session": {
+      "disk": "d9b660144209c6e489ec65d3c05dd6e209aac4c7ef2cc29e224870dee307fab7",
+      "mfm": [
+        184344416,
+        193415907
+      ],
+      "mfm_bios_reads": [
+        358,
+        369
+      ],
+      "mfmdir": [
+        173307825,
+        180999637
+      ],
+      "mfmdir_bios_reads": [
+        318,
+        330
+      ]
+    },
+    "kaypro-1-launch": {
+      "disk": "e66f44ce692a8bdc868953738735da6146eac34f3c147d68fc6c50da4dfd08a9",
+      "mfm": [
+        15257756,
+        16830419
+      ],
+      "mfmdir": [
+        14863474,
+        16041833
+      ]
+    },
+    "kaypro-1-pascal": {
+      "disk": "fbd83a9e537a0d1a9927be1e71961b26eadd864562a284cd75c11773cbaff38e",
+      "mfm": [
+        27476631,
+        28457028
+      ],
+      "mfmdir": [
+        24914253,
+        25501350
+      ]
+    },
+    "kaypro-1-wordstar": {
+      "disk": "d1ec4ac02bd70de35768ba07bc37c0e6c823cd35f59fafa29fe208212c8a75b6",
+      "mfm": [
+        44818306,
+        49543702
+      ],
+      "mfmdir": [
+        42059035,
+        46193314
+      ]
+    },
+    "kaypro-1-pip": {
+      "disk": "fbb382ccb078bf92744d7a61807fb189cb87338a0f3a414d97fe2a2e566511ff",
+      "mfm": [
+        76542548,
+        78716683
+      ],
+      "mfmdir": [
+        74768434,
+        76745593
+      ]
+    },
+    "kaypro-1-session": {
+      "disk": "d9b660144209c6e489ec65d3c05dd6e209aac4c7ef2cc29e224870dee307fab7",
+      "mfm": [
+        183950276,
+        193021394
+      ],
+      "mfm_bios_reads": [
+        358,
+        369
+      ],
+      "mfmdir": [
+        172716504,
+        180408644
+      ],
+      "mfmdir_bios_reads": [
+        318,
+        330
+      ]
+    },
+    "maxi-0-launch": {
+      "disk": "8d1cdf0d403e28aff9c6723b82b2dac6ee91644b1280fe92fa1423bb7b63b6f0",
+      "mfm": [
+        10339228,
+        11699468
+      ],
+      "mfmdir": [
+        9354088,
+        10910383
+      ]
+    },
+    "maxi-0-pascal": {
+      "disk": "132cfdf46a7c2cc1feb07f3f6aed03270704a51a19c16b3841886c5ba9760e0e",
+      "mfm": [
+        22754144,
+        23326500
+      ],
+      "mfmdir": [
+        19995868,
+        20566505
+      ]
+    },
+    "maxi-0-wordstar": {
+      "disk": "22938bd216ba11a5cb8ab62c9c9dfbe5d7a66129680032ddcb93033a2de75692",
+      "mfm": [
+        41672288,
+        45397272
+      ],
+      "mfmdir": [
+        36746002,
+        40273578
+      ]
+    },
+    "maxi-0-pip": {
+      "disk": "c5f3ab58ea9aee8e1e383a4d3784c40f6adc02d40637fa069447eb81636c0507",
+      "mfm": [
+        47959770,
+        49360478
+      ],
+      "mfmdir": [
+        44806504,
+        46404059
+      ]
+    },
+    "maxi-0-session": {
+      "disk": "005b806107ec9c100ef1dfc4410f528a436fa2ecb87cf4df6ab14702ae1d2bb7",
+      "mfm": [
+        138809301,
+        147894933
+      ],
+      "mfm_bios_reads": [
+        205,
+        215
+      ],
+      "mfmdir": [
+        125999153,
+        134494424
+      ],
+      "mfmdir_bios_reads": [
+        168,
+        178
+      ]
+    },
+    "maxi-1-launch": {
+      "disk": "8d1cdf0d403e28aff9c6723b82b2dac6ee91644b1280fe92fa1423bb7b63b6f0",
+      "mfm": [
+        10339269,
+        11699658
+      ],
+      "mfmdir": [
+        9354239,
+        10910901
+      ]
+    },
+    "maxi-1-pascal": {
+      "disk": "132cfdf46a7c2cc1feb07f3f6aed03270704a51a19c16b3841886c5ba9760e0e",
+      "mfm": [
+        22557396,
+        23326708
+      ],
+      "mfmdir": [
+        19798680,
+        20567185
+      ]
+    },
+    "maxi-1-wordstar": {
+      "disk": "22938bd216ba11a5cb8ab62c9c9dfbe5d7a66129680032ddcb93033a2de75692",
+      "mfm": [
+        41081138,
+        45002881
+      ],
+      "mfmdir": [
+        36351700,
+        39879732
+      ]
+    },
+    "maxi-1-pip": {
+      "disk": "c5f3ab58ea9aee8e1e383a4d3784c40f6adc02d40637fa069447eb81636c0507",
+      "mfm": [
+        47762949,
+        49360244
+      ],
+      "mfmdir": [
+        44609471,
+        46403718
+      ]
+    },
+    "maxi-1-session": {
+      "disk": "005b806107ec9c100ef1dfc4410f528a436fa2ecb87cf4df6ab14702ae1d2bb7",
+      "mfm": [
+        138218525,
+        147106960
+      ],
+      "mfm_bios_reads": [
+        205,
+        215
+      ],
+      "mfmdir": [
+        125802494,
+        134100682
+      ],
+      "mfmdir_bios_reads": [
+        168,
+        178
+      ]
+    }
+  },
+  "guard": {
+    "ibm-stock-0-10-swap": {
+      "cycles": [
+        4882125,
+        636599,
+        5807800
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-0-8-close": {
+      "cycles": [
+        4016329,
+        553190,
+        5026289
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-0-8-verify": {
+      "cycles": [
+        3468600,
+        311110,
+        4160951
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-stock-0-8-control": {
+      "cycles": [
+        4016329,
+        553190,
+        3492039
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-0-8-flush": {
+      "cycles": [
+        4016329,
+        553190,
+        5026217
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-0-8-open": {
+      "cycles": [
+        4016329,
+        553190,
+        5026389
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-1-10-swap": {
+      "cycles": [
+        4882508,
+        636642,
+        5808161
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-1-8-close": {
+      "cycles": [
+        4017488,
+        553003,
+        5026394
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-1-8-verify": {
+      "cycles": [
+        3469922,
+        310377,
+        4160787
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-stock-1-8-control": {
+      "cycles": [
+        4017488,
+        553003,
+        3491236
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-1-8-flush": {
+      "cycles": [
+        4017488,
+        553003,
+        5026015
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-stock-1-8-open": {
+      "cycles": [
+        4017488,
+        553003,
+        5026040
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-0-10-swap": {
+      "cycles": [
+        4882172,
+        636789,
+        5807841
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-0-8-close": {
+      "cycles": [
+        4015991,
+        552918,
+        5026983
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-0-8-verify": {
+      "cycles": [
+        3480098,
+        311947,
+        4148304
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-dev-0-8-control": {
+      "cycles": [
+        4015991,
+        552918,
+        3008808
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-0-8-flush": {
+      "cycles": [
+        4015991,
+        552918,
+        5026582
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-0-8-open": {
+      "cycles": [
+        4015991,
+        552918,
+        5026837
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-1-10-swap": {
+      "cycles": [
+        4882212,
+        637037,
+        5807393
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-1-8-close": {
+      "cycles": [
+        4016763,
+        552823,
+        5026686
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-1-8-verify": {
+      "cycles": [
+        3479079,
+        310603,
+        4151389
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-dev-1-8-control": {
+      "cycles": [
+        4016763,
+        552823,
+        3008137
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-1-8-flush": {
+      "cycles": [
+        4016763,
+        552823,
+        5026945
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-dev-1-8-open": {
+      "cycles": [
+        4016763,
+        552823,
+        5026546
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-0-10-swap": {
+      "cycles": [
+        4684844,
+        636813,
+        5019360
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-0-8-close": {
+      "cycles": [
+        3819681,
+        553357,
+        4238172
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-0-8-verify": {
+      "cycles": [
+        3469845,
+        310497,
+        3766062
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-stock-0-8-control": {
+      "cycles": [
+        3819681,
+        553357,
+        2781192
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-0-8-flush": {
+      "cycles": [
+        3819681,
+        553357,
+        4238378
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-0-8-open": {
+      "cycles": [
+        3819681,
+        553357,
+        4238239
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-1-10-swap": {
+      "cycles": [
+        4685198,
+        636839,
+        5019674
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-1-8-close": {
+      "cycles": [
+        3819774,
+        552552,
+        4237865
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-1-8-verify": {
+      "cycles": [
+        3471210,
+        309793,
+        3765896
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-stock-1-8-control": {
+      "cycles": [
+        3819774,
+        552552,
+        2781089
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-1-8-flush": {
+      "cycles": [
+        3819774,
+        552552,
+        4237885
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-stock-1-8-open": {
+      "cycles": [
+        3819774,
+        552552,
+        4238612
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-0-10-swap": {
+      "cycles": [
+        4685624,
+        637000,
+        5019207
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-0-8-close": {
+      "cycles": [
+        3820007,
+        553120,
+        4238601
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-0-8-verify": {
+      "cycles": [
+        3479009,
+        310897,
+        3756000
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-dev-0-8-control": {
+      "cycles": [
+        3820007,
+        553120,
+        2296752
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-0-8-flush": {
+      "cycles": [
+        3820007,
+        553120,
+        4238584
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-0-8-open": {
+      "cycles": [
+        3820007,
+        553120,
+        4238749
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-1-10-swap": {
+      "cycles": [
+        4685016,
+        636674,
+        5019527
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-1-8-close": {
+      "cycles": [
+        3819538,
+        553051,
+        4238503
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-1-8-verify": {
+      "cycles": [
+        3477699,
+        310211,
+        3758387
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-dev-1-8-control": {
+      "cycles": [
+        3819538,
+        553051,
+        2296468
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-1-8-flush": {
+      "cycles": [
+        3819538,
+        553051,
+        4238084
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-dev-1-8-open": {
+      "cycles": [
+        3819538,
+        553051,
+        4237824
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-0-20-swap": {
+      "cycles": [
+        8821710,
+        1160566,
+        9606825
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-0-8-close": {
+      "cycles": [
+        3626769,
+        523677,
+        4260497
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-0-8-verify": {
+      "cycles": [
+        3468898,
+        310468,
+        2372800
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-stock-0-8-control": {
+      "cycles": [
+        3626769,
+        523677,
+        2974372
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-0-8-flush": {
+      "cycles": [
+        3626769,
+        523677,
+        4260650
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-0-8-open": {
+      "cycles": [
+        3626769,
+        523677,
+        4260687
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-1-20-swap": {
+      "cycles": [
+        8821763,
+        1160902,
+        9606752
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-1-8-close": {
+      "cycles": [
+        3625662,
+        523906,
+        4260858
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-1-8-verify": {
+      "cycles": [
+        3466804,
+        309699,
+        2374818
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-stock-1-8-control": {
+      "cycles": [
+        3625662,
+        523906,
+        2974043
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-1-8-flush": {
+      "cycles": [
+        3625662,
+        523906,
+        4261522
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-stock-1-8-open": {
+      "cycles": [
+        3625662,
+        523906,
+        4261480
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-0-20-swap": {
+      "cycles": [
+        8821011,
+        1160958,
+        9606139
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-0-8-close": {
+      "cycles": [
+        3625421,
+        523781,
+        4261041
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-0-8-verify": {
+      "cycles": [
+        3477163,
+        310822,
+        2363136
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-dev-0-8-control": {
+      "cycles": [
+        3625421,
+        523781,
+        2223001
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-0-8-flush": {
+      "cycles": [
+        3625421,
+        523781,
+        4260947
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-0-8-open": {
+      "cycles": [
+        3625421,
+        523781,
+        4260993
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-1-20-swap": {
+      "cycles": [
+        8822039,
+        1160665,
+        9605826
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-1-8-close": {
+      "cycles": [
+        3626441,
+        524177,
+        4260510
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-1-8-verify": {
+      "cycles": [
+        3476999,
+        310429,
+        2364954
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-dev-1-8-control": {
+      "cycles": [
+        3626441,
+        524177,
+        2222306
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-1-8-flush": {
+      "cycles": [
+        3626441,
+        524177,
+        4260362
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-dev-1-8-open": {
+      "cycles": [
+        3626441,
+        524177,
+        4260508
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-0-10-swap": {
+      "cycles": [
+        4882172,
+        636789,
+        5807841
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-0-8-close": {
+      "cycles": [
+        4015991,
+        552918,
+        5026983
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-0-8-verify": {
+      "cycles": [
+        3480098,
+        311947,
+        4148304
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-track-0-8-control": {
+      "cycles": [
+        4015991,
+        552918,
+        3492737
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-0-8-flush": {
+      "cycles": [
+        4015991,
+        552918,
+        5026582
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-0-8-open": {
+      "cycles": [
+        4015991,
+        552918,
+        5026837
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-1-10-swap": {
+      "cycles": [
+        4882212,
+        637037,
+        5807393
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-1-8-close": {
+      "cycles": [
+        4016763,
+        552823,
+        5026686
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-1-8-verify": {
+      "cycles": [
+        3479079,
+        310603,
+        4151389
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-track-1-8-control": {
+      "cycles": [
+        4016763,
+        552823,
+        3493431
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-1-8-flush": {
+      "cycles": [
+        4016763,
+        552823,
+        5026945
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-track-1-8-open": {
+      "cycles": [
+        4016763,
+        552823,
+        5026546
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-0-10-swap": {
+      "cycles": [
+        4685624,
+        637000,
+        5019207
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-0-8-close": {
+      "cycles": [
+        3820007,
+        553120,
+        4238601
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-0-8-verify": {
+      "cycles": [
+        3479009,
+        310897,
+        3756000
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-track-0-8-control": {
+      "cycles": [
+        3820007,
+        553120,
+        2782266
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-0-8-flush": {
+      "cycles": [
+        3820007,
+        553120,
+        4238584
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-0-8-open": {
+      "cycles": [
+        3820007,
+        553120,
+        4238749
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-1-10-swap": {
+      "cycles": [
+        4685016,
+        636674,
+        5019527
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-1-8-close": {
+      "cycles": [
+        3819538,
+        553051,
+        4238503
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-1-8-verify": {
+      "cycles": [
+        3477699,
+        310211,
+        3758387
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-track-1-8-control": {
+      "cycles": [
+        3819538,
+        553051,
+        2780446
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-1-8-flush": {
+      "cycles": [
+        3819538,
+        553051,
+        4238084
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-track-1-8-open": {
+      "cycles": [
+        3819538,
+        553051,
+        4237824
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-0-20-swap": {
+      "cycles": [
+        8821011,
+        1160958,
+        9606139
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-0-8-close": {
+      "cycles": [
+        3625421,
+        523781,
+        4261041
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-0-8-verify": {
+      "cycles": [
+        3477163,
+        310822,
+        2363136
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-track-0-8-control": {
+      "cycles": [
+        3625421,
+        523781,
+        2974665
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-0-8-flush": {
+      "cycles": [
+        3625421,
+        523781,
+        4260947
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-0-8-open": {
+      "cycles": [
+        3625421,
+        523781,
+        4260993
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-1-20-swap": {
+      "cycles": [
+        8822039,
+        1160665,
+        9605826
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-1-8-close": {
+      "cycles": [
+        3626441,
+        524177,
+        4260510
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-1-8-verify": {
+      "cycles": [
+        3476999,
+        310429,
+        2364954
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-track-1-8-control": {
+      "cycles": [
+        3626441,
+        524177,
+        2974757
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-1-8-flush": {
+      "cycles": [
+        3626441,
+        524177,
+        4260362
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-track-1-8-open": {
+      "cycles": [
+        3626441,
+        524177,
+        4260508
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-0-10-swap": {
+      "cycles": [
+        4882172,
+        636789,
+        5807841
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-0-8-close": {
+      "cycles": [
+        4015991,
+        552918,
+        5026983
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-0-8-verify": {
+      "cycles": [
+        3480098,
+        311947,
+        4148304
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-fixed-0-8-control": {
+      "cycles": [
+        4015991,
+        552918,
+        3008808
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-0-8-flush": {
+      "cycles": [
+        4015991,
+        552918,
+        5026582
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-0-8-open": {
+      "cycles": [
+        4015991,
+        552918,
+        5026837
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-1-10-swap": {
+      "cycles": [
+        4882212,
+        637037,
+        5807393
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-1-8-close": {
+      "cycles": [
+        4016763,
+        552823,
+        5026686
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-1-8-verify": {
+      "cycles": [
+        3479079,
+        310603,
+        4151389
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-fixed-1-8-control": {
+      "cycles": [
+        4016763,
+        552823,
+        3008137
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-1-8-flush": {
+      "cycles": [
+        4016763,
+        552823,
+        5026945
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-fixed-1-8-open": {
+      "cycles": [
+        4016763,
+        552823,
+        5026546
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-0-10-swap": {
+      "cycles": [
+        4685624,
+        637000,
+        5019207
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-0-8-close": {
+      "cycles": [
+        3820007,
+        553120,
+        4238601
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-0-8-verify": {
+      "cycles": [
+        3479009,
+        310897,
+        3756000
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-fixed-0-8-control": {
+      "cycles": [
+        3820007,
+        553120,
+        2296752
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-0-8-flush": {
+      "cycles": [
+        3820007,
+        553120,
+        4238584
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-0-8-open": {
+      "cycles": [
+        3820007,
+        553120,
+        4238749
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-1-10-swap": {
+      "cycles": [
+        4685016,
+        636674,
+        5019527
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-1-8-close": {
+      "cycles": [
+        3819538,
+        553051,
+        4238503
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-1-8-verify": {
+      "cycles": [
+        3477699,
+        310211,
+        3758387
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-fixed-1-8-control": {
+      "cycles": [
+        3819538,
+        553051,
+        2296468
+      ],
+      "reads": [
+        16,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-1-8-flush": {
+      "cycles": [
+        3819538,
+        553051,
+        4238084
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-fixed-1-8-open": {
+      "cycles": [
+        3819538,
+        553051,
+        4237824
+      ],
+      "reads": [
+        16,
+        0,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-0-20-swap": {
+      "cycles": [
+        8821011,
+        1160958,
+        9606139
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-0-8-close": {
+      "cycles": [
+        3625421,
+        523781,
+        4261041
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-0-8-verify": {
+      "cycles": [
+        3477163,
+        310822,
+        2363136
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-fixed-0-8-control": {
+      "cycles": [
+        3625421,
+        523781,
+        2223001
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-0-8-flush": {
+      "cycles": [
+        3625421,
+        523781,
+        4260947
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-0-8-open": {
+      "cycles": [
+        3625421,
+        523781,
+        4260993
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-1-20-swap": {
+      "cycles": [
+        8822039,
+        1160665,
+        9605826
+      ],
+      "reads": [
+        20,
+        0,
+        21
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-1-8-close": {
+      "cycles": [
+        3626441,
+        524177,
+        4260510
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-1-8-verify": {
+      "cycles": [
+        3476999,
+        310429,
+        2364954
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-fixed-1-8-control": {
+      "cycles": [
+        3626441,
+        524177,
+        2222306
+      ],
+      "reads": [
+        8,
+        0,
+        1
+      ],
+      "writes": [
+        0,
+        0,
+        2
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "0000",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-1-8-flush": {
+      "cycles": [
+        3626441,
+        524177,
+        4260362
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        1
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-fixed-1-8-open": {
+      "cycles": [
+        3626441,
+        524177,
+        4260508
+      ],
+      "reads": [
+        8,
+        0,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        1
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    }
+  },
+  "directory_baseline": {
+    "ibm-0": {
+      "cycles": [
+        25225510,
+        1759461,
+        4211646
+      ],
+      "reads": [
+        64,
+        8,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-1": {
+      "cycles": [
+        25225522,
+        1759617,
+        4210700
+      ],
+      "reads": [
+        64,
+        8,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-0": {
+      "cycles": [
+        12614146,
+        1562040,
+        3817468
+      ],
+      "reads": [
+        64,
+        8,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-1": {
+      "cycles": [
+        12614113,
+        1562379,
+        3816911
+      ],
+      "reads": [
+        64,
+        8,
+        17
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-0": {
+      "cycles": [
+        25225551,
+        3138958,
+        2816557
+      ],
+      "reads": [
+        64,
+        8,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-1": {
+      "cycles": [
+        25225914,
+        3138568,
+        2816488
+      ],
+      "reads": [
+        64,
+        8,
+        9
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    }
+  },
+  "grouping": {
+    "ibm-0-step5": {
+      "wd_reads": [
+        "39/5/0",
+        "39/2/0",
+        "39/7/0",
+        "39/4/0",
+        "39/1/1",
+        "39/6/1",
+        "39/3/1",
+        "39/8/1",
+        "39/5/1",
+        "39/2/1",
+        "39/7/1",
+        "39/4/1",
+        "38/1/1",
+        "38/6/1",
+        "38/3/1",
+        "38/8/1"
+      ],
+      "changed": 4088
+    },
+    "ibm-0-step1": {
+      "wd_reads": [
+        "39/5/0",
+        "39/6/0",
+        "39/7/0",
+        "39/8/0",
+        "39/1/1",
+        "39/2/1",
+        "39/3/1",
+        "39/4/1",
+        "39/5/1",
+        "39/6/1",
+        "39/7/1",
+        "39/8/1",
+        "38/1/1",
+        "38/2/1",
+        "38/3/1",
+        "38/4/1"
+      ],
+      "changed": 0,
+      "cycles": [
+        3463409,
+        309808,
+        4192880
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "ibm-1-step5": {
+      "wd_reads": [
+        "39/5/0",
+        "39/2/0",
+        "39/7/0",
+        "39/4/0",
+        "39/1/1",
+        "39/6/1",
+        "39/3/1",
+        "39/8/1",
+        "39/5/1",
+        "39/2/1",
+        "39/7/1",
+        "39/4/1",
+        "38/1/1",
+        "38/6/1",
+        "38/3/1",
+        "38/8/1"
+      ],
+      "changed": 4088
+    },
+    "ibm-1-step1": {
+      "wd_reads": [
+        "39/5/0",
+        "39/6/0",
+        "39/7/0",
+        "39/8/0",
+        "39/1/1",
+        "39/2/1",
+        "39/3/1",
+        "39/4/1",
+        "39/5/1",
+        "39/6/1",
+        "39/7/1",
+        "39/8/1",
+        "38/1/1",
+        "38/2/1",
+        "38/3/1",
+        "38/4/1"
+      ],
+      "changed": 0,
+      "cycles": [
+        3466142,
+        310439,
+        4188634
+      ],
+      "reads": [
+        0,
+        0,
+        16
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "kaypro-0-step5": {
+      "wd_reads": [
+        "0/17/1",
+        "0/10/1",
+        "15/18/1",
+        "15/13/1",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/10/1",
+        "16/5/1"
+      ],
+      "incomplete": true
+    },
+    "kaypro-0-step1": {
+      "wd_reads": [
+        "0/10/1",
+        "0/11/1",
+        "0/12/1",
+        "0/13/1",
+        "0/14/1",
+        "0/15/1",
+        "0/16/1",
+        "0/17/1",
+        "0/10/1",
+        "15/18/1",
+        "15/9/1"
+      ],
+      "incomplete": true
+    },
+    "kaypro-1-step5": {
+      "wd_reads": [
+        "0/17/1",
+        "0/10/1",
+        "15/18/1",
+        "15/13/1",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/0/0",
+        "16/5/0",
+        "16/10/1",
+        "16/5/1"
+      ],
+      "incomplete": true
+    },
+    "kaypro-1-step1": {
+      "wd_reads": [
+        "0/10/1",
+        "0/11/1",
+        "0/12/1",
+        "0/13/1",
+        "0/14/1",
+        "0/15/1",
+        "0/16/1",
+        "0/17/1",
+        "0/10/1",
+        "15/18/1",
+        "15/9/1"
+      ],
+      "incomplete": true
+    },
+    "maxi-0-step5": {
+      "wd_reads": [
+        "15/4/0",
+        "15/0/1",
+        "15/0/1",
+        "15/0/1",
+        "15/0/1",
+        "15/0/1",
+        "16/0/0",
+        "16/0/0"
+      ],
+      "changed": 5120
+    },
+    "maxi-0-step1": {
+      "wd_reads": [
+        "15/4/0",
+        "15/0/1",
+        "15/1/1",
+        "15/2/1",
+        "15/3/1",
+        "15/4/1",
+        "16/0/0",
+        "16/1/0"
+      ],
+      "changed": 0,
+      "cycles": [
+        3463678,
+        310097,
+        2394192
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    },
+    "maxi-1-step5": {
+      "wd_reads": [
+        "15/4/0",
+        "15/0/1",
+        "15/0/1",
+        "15/0/1",
+        "15/0/1",
+        "15/0/1",
+        "16/0/0",
+        "16/0/0"
+      ],
+      "changed": 5120
+    },
+    "maxi-1-step1": {
+      "wd_reads": [
+        "15/4/0",
+        "15/0/1",
+        "15/1/1",
+        "15/2/1",
+        "15/3/1",
+        "15/4/1",
+        "16/0/0",
+        "16/1/0"
+      ],
+      "changed": 0,
+      "cycles": [
+        3464857,
+        310030,
+        2392884
+      ],
+      "reads": [
+        0,
+        0,
+        8
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 0,
+      "persisted": true
+    }
+  },
+  "stale": {
+    "1541-0": {
+      "before": {
+        "status": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": 128
+      },
+      "after": {
+        "status": [
+          0,
+          0,
+          255,
+          2,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      }
+    },
+    "1541-1": {
+      "before": {
+        "status": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": 128
+      },
+      "after": {
+        "status": [
+          0,
+          0,
+          255,
+          2,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      }
+    },
+    "1571-0": {
+      "before": {
+        "status": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": 128
+      },
+      "after": {
+        "status": [
+          0,
+          0,
+          255,
+          2,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      }
+    },
+    "1571-1": {
+      "before": {
+        "status": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": 128
+      },
+      "after": {
+        "status": [
+          0,
+          0,
+          255,
+          2,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      }
+    },
+    "1581-0": {
+      "before": {
+        "status": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": 128
+      },
+      "after": {
+        "status": [
+          0,
+          0,
+          255,
+          2,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      }
+    },
+    "1581-1": {
+      "before": {
+        "status": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": 128
+      },
+      "after": {
+        "status": [
+          0,
+          0,
+          255,
+          2,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      }
+    },
+    "ibm-0": {
+      "before": {
+        "status": "000000000000",
+        "changed": 128
+      },
+      "after": {
+        "status": "0000ff02000002000000",
+        "changed": 0
+      }
+    },
+    "ibm-1": {
+      "before": {
+        "status": "000000000000",
+        "changed": 128
+      },
+      "after": {
+        "status": "0000ff02000002000000",
+        "changed": 0
+      }
+    },
+    "kaypro-0": {
+      "before": {
+        "status": "000000000000",
+        "changed": 128
+      },
+      "after": {
+        "status": "0000ff02000002000000",
+        "changed": 0
+      }
+    },
+    "kaypro-1": {
+      "before": {
+        "status": "000000000000",
+        "changed": 128
+      },
+      "after": {
+        "status": "0000ff02000002000000",
+        "changed": 0
+      }
+    },
+    "maxi-0": {
+      "before": {
+        "status": "000000000000",
+        "changed": 128
+      },
+      "after": {
+        "status": "0000ff02000002000000",
+        "changed": 0
+      }
+    },
+    "maxi-1": {
+      "before": {
+        "status": "000000000000",
+        "changed": 128
+      },
+      "after": {
+        "status": "0000ff02000002000000",
+        "changed": 0
+      }
+    }
+  },
+  "boundary": {
+    "ibm-0-empty": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-0-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-0-mismatch": {
+      "cycles": [
+        4016329,
+        553190,
+        581038
+      ],
+      "reads": [
+        16,
+        0,
+        0
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-1-empty": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-1-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-1-mismatch": {
+      "cycles": [
+        4017488,
+        553003,
+        581050
+      ],
+      "reads": [
+        16,
+        0,
+        0
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-0-empty": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-0-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-0-mismatch": {
+      "cycles": [
+        3819681,
+        553357,
+        581181
+      ],
+      "reads": [
+        16,
+        0,
+        0
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "kaypro-1-empty": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-1-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-1-mismatch": {
+      "cycles": [
+        3819774,
+        552552,
+        580871
+      ],
+      "reads": [
+        16,
+        0,
+        0
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-0-empty": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-0-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-0-mismatch": {
+      "cycles": [
+        3626769,
+        523677,
+        626265
+      ],
+      "reads": [
+        8,
+        0,
+        0
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "maxi-1-empty": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-1-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-1-mismatch": {
+      "cycles": [
+        3625662,
+        523906,
+        625831
+      ],
+      "reads": [
+        8,
+        0,
+        0
+      ],
+      "writes": [
+        0,
+        0,
+        0
+      ],
+      "wd_a8": 2,
+      "bdos_hl": "01ff",
+      "flag": [
+        0,
+        0
+      ],
+      "fresh": true,
+      "replaced_bytes": 0
+    },
+    "ibm-0-from-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-0-to-kaypro": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-0-to-maxi": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-1-from-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-1-to-kaypro": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "ibm-1-to-maxi": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-0-from-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-0-to-ibm": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-0-to-maxi": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-1-from-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-1-to-ibm": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "kaypro-1-to-maxi": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-0-from-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-0-to-ibm": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-0-to-kaypro": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-1-from-gcr": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-1-to-ibm": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    },
+    "maxi-1-to-kaypro": {
+      "bdos_hl": "01ff",
+      "changed": 0,
+      "flag": 1
+    }
+  },
+  "regression": {
+    "acia-0": [
+      "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1844461 5206411 777595 3863503 3211809",
+      "Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.",
+      "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1844422 5221836 777802 3870836 3212674",
+      "Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.",
+      "Verified both banks of N: and a distinct file on M:.",
+      "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1844435 5221173 777781 3871537 3212720",
+      "Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.",
+      "Verified both banks of N: with the REU disabled."
+    ],
+    "acia-1": [
+      "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1800525 5250388 777697 3861114 3212221",
+      "Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.",
+      "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1800284 5265905 777896 3870437 3212527",
+      "Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.",
+      "Verified both banks of N: and a distinct file on M:.",
+      "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1800392 5265371 777827 3872837 3213537",
+      "Verified QTERM chat and BDOS auxiliary I/O through the SwiftLink loopback.",
+      "Verified both banks of N: with the REU disabled."
+    ],
+    "benchmark-0": [
+      "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2676996 10249984 9654436 25190694 22089194",
+      "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1844435 8728877 1278975 3885782 15648700",
+      "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1844396 8728377 1278961 3887779 15844766"
+    ],
+    "benchmark-1": [
+      "assets/cpmfast.d71 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 2631075 10098870 9654189 25191042 22088975",
+      "standard 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1800248 8772840 1278713 3884642 15650370",
+      "expanded 20 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1799973 8772816 1278916 3886409 15648674"
+    ],
+    "irq-n-0": [
+      "QTERM IRQ received into bank 1 from both banks with I/O visible/hidden; mapping, registers and DI preserved."
+    ],
+    "irq-n-1": [
+      "QTERM IRQ received into bank 1 from both banks with I/O visible/hidden; mapping, registers and DI preserved."
+    ],
+    "irq-y-0": [
+      "QTERM IRQ received into bank 1 from both banks with I/O visible/hidden; mapping, registers and DI preserved."
+    ],
+    "irq-y-1": [
+      "QTERM IRQ received into bank 1 from both banks with I/O visible/hidden; mapping, registers and DI preserved."
+    ],
+    "test-0": [
+      "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1844053 5495621 778110 3881030 3135423",
+      "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1844318 5509905 778056 3883137 3135848",
+      "Verified both banks of N: and a distinct file on M:.",
+      "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1843988 5510971 778532 3882846 3135926",
+      "Verified both banks of N: with the REU disabled."
+    ],
+    "test-1": [
+      "standard 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1800636 5539137 777819 3876954 3135653",
+      "expanded 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1800034 5554247 778014 3883972 3135764",
+      "Verified both banks of N: and a distinct file on M:.",
+      "expanded-no-reu 12 KiB: console, first read, second read, 64 lookups, 8 directory scans (VICE cycles): 1800402 5554570 777911 3883943 3135978",
+      "Verified both banks of N: with the REU disabled."
+    ],
+    "test-formats-0": [
+      "Commodore format / 32 KiB PIP write / read cycles: 108608431 34412012 48920434",
+      "GP format / 32 KiB PIP write / read cycles: 100723567 35945099 49512660"
+    ],
+    "test-formats-1": [
+      "Commodore format / 32 KiB PIP write / read cycles: 108608096 34402325 48920403",
+      "GP format / 32 KiB PIP write / read cycles: 100723521 35877879 49512668"
+    ]
+  },
+  "firmware_pip": {
+    "ibm-0-pip": {
+      "track": [
+        75797299,
+        77331669
+      ],
+      "fixed": [
+        49192407,
+        50725995
+      ]
+    },
+    "ibm-1-pip": {
+      "track": [
+        75797297,
+        77331463
+      ],
+      "fixed": [
+        49192613,
+        50726052
+      ]
+    },
+    "kaypro-0-pip": {
+      "track": [
+        74768655,
+        76745186
+      ],
+      "fixed": [
+        48557275,
+        50140803
+      ]
+    },
+    "kaypro-1-pip": {
+      "track": [
+        74768620,
+        76745594
+      ],
+      "fixed": [
+        48557599,
+        50140533
+      ]
+    },
+    "maxi-0-pip": {
+      "track": [
+        44806312,
+        46403762
+      ],
+      "fixed": [
+        34754687,
+        36944292
+      ]
+    },
+    "maxi-1-pip": {
+      "track": [
+        44609080,
+        46404966
+      ],
+      "fixed": [
+        34754946,
+        36944219
+      ]
+    }
+  }
+}

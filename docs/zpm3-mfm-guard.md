@@ -1,5 +1,7 @@
 # 1571 MFM media changes and write verification
 
+The [directory and open-FCB follow-up](zpm3-mfmdir.md) extends both experimental builds to protect replacements and verify bank-1 writes. This page records the initial implementation.
+
 The optional `make all suffix=-mfm` experiment extends the ZPM3 stream
 build. The [earlier exchange tests](zpm3-mfm.md) reproduced stale reads
 and writes to the next disk. The default build still has that exposure.
