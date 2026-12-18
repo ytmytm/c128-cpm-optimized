@@ -17,11 +17,16 @@ from zpm3_profile import directory_table, media_commands
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('drive', choices=['1541', '1571', '1581', 'gp'])
-parser.add_argument('mode', choices=['normal', 'fixed', 'poll'])
+parser.add_argument('mode', choices=['normal', 'fixed', 'poll', 'media'])
 parser.add_argument('work', type=Path)
 parser.add_argument('--read-only', action='store_true')
 parser.add_argument('--payload', action='store_true', help='compare 12 KiB files with identical directories')
+parser.add_argument('--dirty', choices=['close', 'open', 'flush'], help='exchange with an uncommitted record before the specified call')
 args = parser.parse_args()
+if args.dirty:
+    if args.mode != 'media' or args.read_only or args.drive == 'gp':
+        parser.error('dirty requires media mode and writable native-format disks')
+    args.payload = True
 if args.payload and args.mode == 'fixed':
     parser.error('fixed media intentionally skip swap detection')
 drive = '1581' if args.drive == 'gp' else args.drive
@@ -35,8 +40,10 @@ def run(*cmd, **kwargs):
     subprocess.run(cmd, check=True, cwd=work, timeout=180, **kwargs)
 
 
-assemble(work, 'SWAP', f'payload equ {int(args.payload)}\n')
-shutil.copyfile(root / 'build/expanded.d71', work / 'boot.d71')
+dirty = {None: 0, 'close': 16, 'open': 15, 'flush': 48}[args.dirty]
+assemble(work, 'SWAP', f'payload equ {int(args.payload)}\ndirty equ {dirty}\n')
+profile = 'expanded-media' if args.mode == 'media' else 'expanded'
+shutil.copyfile(root / 'build' / (profile + '.d71'), work / 'boot.d71')
 (work / 'PROFILE.SUB').write_bytes(b'SWAP\r\n\x1a')
 for f in ('profile.sub', 'ed.com'):
     run(tools / 'ctools', 'boot.d71', 'e', f, capture_output=True)
@@ -68,7 +75,8 @@ def medium(name, size):
 
 
 first, second = medium('first', 1), medium('second', 3)
-system = (root / 'build/expanded/CPM+.SYS').read_bytes()
+original_second = (work / second).read_bytes()
+system = (root / 'build' / profile / 'CPM+.SYS').read_bytes()
 table = directory_table(system)
 read = int.from_bytes(system[4:6], 'little') + 39
 flag = 0x25 if drive == '1581' else 0x1C
@@ -89,6 +97,8 @@ for marker in (0x5F30, 0x5F31, 0x5F32, 0x5F33, 0x5F35, 0x5F34):
         monitor += ['bank ram00', 'bsave "poll1" 0 21ff 21ff', 'bank cpu']
         if args.payload:
             monitor += ['bank ram01', 'bsave "warm" 0 2000 4fff', 'fill 2000 4fff a5', 'bank cpu']
+        if args.dirty:
+            monitor += ['bank ram00', 'bsave "dirty" 0 0000 ffff', 'bank cpu']
         monitor += ['stopwatch', 'bsave "before" 0 9:0000 9:03ff', 'detach 9', f'attach "{second}" 9']
     elif marker == 0x5F33:
         monitor += ['bsave "after" 0 9:0000 9:03ff', f'trace exec {read:04x}']
@@ -119,7 +129,7 @@ for marker in (0x5F30, 0x5F31, 0x5F32, 0x5F33, 0x5F35, 0x5F34):
         monitor += ['break 5f36 if HL == $5f36', 'g', 'delete', f'trace exec {read:04x}', 'stopwatch reset']
 if args.payload:
     monitor += ['bank ram01', 'bsave "reset" 0 2000 4fff']
-monitor += ['bank ram01', 'bsave "result" 0 6000 6003', 'quit']
+monitor += ['bank ram01', 'bsave "result" 0 6000 6005', 'quit']
 (work / 'test.mon').write_text('\n'.join(monitor) + '\n')
 with (work / 'vice.log').open('w') as log:
     run(os.getenv('X128', 'x128'), '-default', '-console', '-warp', '+sound', '-80col',
@@ -133,13 +143,29 @@ if args.drive == 'gp':
 trace = (work / 'monitor').read_text().lower()
 assert re.findall(r'\.c:5f3([0-5]) +c9 +ret', trace) == list('012354')
 result = list((work / 'result').read_bytes())
+if args.dirty:
+    memory = (work / 'dirty').read_bytes()
+    def pointer(addr):
+        return int.from_bytes(memory[addr:addr+2], 'little')
+    bcb = pointer(pointer(table - 0x2837 + 0x27f6))
+    for _ in range(20):
+        if bcb and memory[bcb:bcb+5:4] == b'\x01\xff':
+            break
+        bcb = pointer(bcb + 13)
+    else:
+        raise AssertionError('no pending write on B:')
+    assert result[4:] == [255, 1], result
+    assert (work / second).read_bytes() == original_second
+result = result[:4]
 assert result == ([96] * 4 if args.payload else [1, 1, 1 if args.mode == 'fixed' else 3, 3]), result
 *cold, cycles = re.findall(r'stopwatch: +(\d+)', trace)
 reads = [p.count(f'.c:{read:04x} ') for p in trace.split('stopwatch:')]
 if not args.payload:
-    assert reads[0] == int(args.mode == 'normal') and bool(reads[1]) == (args.mode != 'fixed'), reads
+    expected = args.mode == 'normal' or (args.mode == 'media' and args.drive == 'gp')
+    assert reads[0] == int(expected) and bool(reads[1]) == (args.mode != 'fixed'), reads
 stats = {
     'drive': args.drive,
+    'dirty': args.dirty,
     'read_only': args.read_only,
     'mode': args.mode,
     'records': result,

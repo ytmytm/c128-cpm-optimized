@@ -21,6 +21,20 @@
 	call	5f31h
 	call	open
 	sta	6001h
+	if	dirty ne 0
+	mvi	c,45
+	mvi	e,0ffh	; return disk errors to the caller
+	call	5
+	call	openfile
+	lxi	d,2000h
+	mvi	c,26
+	call	5
+	lxi	d,fcb
+	mvi	c,21
+	call	5
+	ora	a
+	jnz	fail
+	endif
 	lxi	h,5f32h
 	call	5f32h
 	; Allow time for the simulated drive door to close.
@@ -31,6 +45,12 @@ delay:	dcx	b
 	jnz	delay
 	lxi	h,5f33h
 	call	5f33h
+	if	dirty ne 0
+	lxi	d,fcb
+	mvi	c,dirty
+	call	5
+	shld	6004h
+	endif
 	call	open
 	sta	6002h
 	lxi	h,5f35h
@@ -45,7 +65,7 @@ delay:	dcx	b
 	lxi	h,5f34h
 	call	5f34h
 	jmp	0
-open:	lxi	h,fcb+12
+openfile:	lxi	h,fcb+12
 	mvi	b,24
 clear:	mvi	m,0
 	inx	h
@@ -56,6 +76,8 @@ clear:	mvi	m,0
 	call	5
 	inr	a
 	jz	fail
+	ret
+open:	call	openfile
 	lda	fcb+15
 	push	psw
 	if	payload

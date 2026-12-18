@@ -164,6 +164,9 @@ iotbl:
 	else
 	dw	reub1rd,reub1wr
 	endif
+	if	zmedia
+	dw	media$check	;20 read drive change latch
+	endif
 NUMCMD		equ	($-IOTBL)/2	; NUMBER OF COMMANDS
 iotbl$low	equ	low(iotbl)
 
@@ -1107,3 +1110,44 @@ inq$cmd$lng	equ	3		; U0+cmd
 query$cmd:	equ	10001010b
 query$cmd$lng	equ	4		; U0+cmd+(track offset)
 
+
+	if	zmedia
+media$check:
+	@lda	vic$data
+	@sta	mr$cmd+3
+	@jsr	set$drv$num
+	@jsr	en$kernal
+	@ldx	cmdchn
+	@jsr	K$chkout
+	@bcs	mr$failed
+	@ldy	0,#
+mr$send:
+	@tya
+	@pha
+	@lda	mr$cmd,y
+	@jsr	K$chrout
+	@pla
+	@tay
+	@iny
+	@cpy	6,#
+	@bne	mr$send
+	@jsr	K$clrchn
+	@ldx	cmdchn
+	@jsr	K$chkin
+	@bcs	mr$failed
+	@jsr	K$chrin
+	@pha
+	@jsr	K$readst
+	@and	0bfh,#
+	@bne	mr$error
+	@pla
+	@jmp	mr$done
+mr$error:
+	@pla
+mr$failed:
+	@lda	0ffh,#
+mr$done:
+	@sta	vic$data
+	@jmp	K$clrchn
+mr$cmd:	db	'M-R',0,0,1
+	endif

@@ -33,6 +33,7 @@ def checkpoint(number):
 
 
 def trial(work, reference, gp):
+    profile = 'standard' + os.getenv('PROFILE_SUFFIX', '')
     disk = work / 'boot.d71'
     data = work / 'data.d81'
     shutil.copyfile(reference, data)
@@ -41,7 +42,7 @@ def trial(work, reference, gp):
         subprocess.run([ctools, disk, *args], cwd=work, capture_output=True, check=True)
 
     def stage(commands):
-        shutil.copyfile(root / 'build/standard.d71', disk)
+        shutil.copyfile(root / 'build' / (profile + '.d71'), disk)
         ct('e', 'help.hlp')
         ct('e', 'profile.sub')
         (work / 'PROFILE.SUB').write_bytes(('\r\n'.join(commands) + '\r\n\x1a').encode())
@@ -82,7 +83,7 @@ def trial(work, reference, gp):
     if gp:
         # Locate the selector using its call to dsk$window$remove, 0x73
         # bytes after the keyboard polling loop in this R6 BIOS.
-        system = (root / 'build/standard/CPM+.SYS').read_bytes()
+        system = (root / 'build' / profile / 'CPM+.SYS').read_bytes()
         match, = re.finditer(rb'\xcd..\x04\x28\xfa\x05\x78\xfe\x01\x20\x16\x79\xe6\x04\x28\x02\x3e\x80\x32..\xcd(..)', system, re.S)
         pc = int.from_bytes(match[1], 'little') - 0x73
         # Right moves from Epson QX10 to GP. Ctrl+Return locks the choice.

@@ -16,7 +16,7 @@ hardware = variant.removesuffix('-zccp')
 geo = hardware.endswith('-geo')
 parts = hardware.removesuffix('-geo').split('-')
 profile = parts.pop(0)
-mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combined') else None
+mode = parts.pop(0) if parts and parts[0] in ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combined', 'media') else None
 tpa60 = parts[:1] == ['tpa60']
 if tpa60:
     parts.pop(0)
@@ -66,17 +66,17 @@ with tempfile.TemporaryDirectory() as tmp:
     (output/'CXEQU.LIB').write_bytes((sources/'CXEQU.LIB').read_bytes())
     for src in sources.iterdir():
         data = src.read_bytes()
-        if mode in ('hash', 'combined') and src.name == 'RESBDOS3.SPR':
+        if mode in ('hash', 'combined', 'media') and src.name == 'RESBDOS3.SPR':
             # Hash miss. Keep HL on the slot and update the two stack
             # counters using DE and BC. JR NZ still targets $0348.
             assert data[0x45a:0x466] == bytes.fromhex('eb e1 23 e3 2b 7d b4 e3 e5 eb 20 e2')
             data = data[:0x45a] + bytes.fromhex('d1 13 c1 0b 78 b1 c5 d5 20 e4 00 00') + data[0x466:]
-        if mode in ('cpir', 'combined') and src.name == 'RESBDOS3.SPR':
+        if mode in ('cpir', 'combined', 'media') and src.name == 'RESBDOS3.SPR':
             # BDOS 2 checks five special characters before calling CONST.
             # LD BC,5 / CPIR / JR Z,$0117 / NOP. Keep both exits in place.
             assert data[0x1e9:0x1f1] == bytes.fromhex('06 05 be 28 29 23 10 fa')
             data = data[:0x1e9] + bytes.fromhex('01 05 00 ed b1 28 27 00') + data[0x1f1:]
-        if mode in ('head', 'combined') and src.name == 'BNKBDOS3.SPR':
+        if mode in ('head', 'combined', 'media') and src.name == 'BNKBDOS3.SPR':
             # Read the BCB list head in the same little-endian order as
             # the link traversal. A hit on the first BCB needs no relink.
             assert data[0x2bce:0x2bd7] == bytes.fromhex('2a 6c 28 56 23 5e 2a 68 28')
@@ -120,6 +120,7 @@ with tempfile.TemporaryDirectory() as tmp:
         submit = drive / 'CZ.SUB'
         submit.write_bytes(b'mac qtermirq $$pz-s\r\n' + submit.read_bytes())
     (drive / 'PROFILE.LIB').write_bytes((
+        f"zmedia equ {int(mode == 'media')}\r\n"
         f"bank23 equ {int(profile == 'expanded')}\r\nacia equ {int(bool(port))}\r\n"
         f"tpa60 equ {int(tpa60)}\r\n"
         f"georam equ {int(geo)}\r\n"
@@ -139,6 +140,8 @@ with tempfile.TemporaryDirectory() as tmp:
     listing = (drive / 'FAST8502.PRN').read_bytes()
     symbols = {name: int(value, 16) for value, name in re.findall(
         rb'([0-9A-F]{4}) ([A-Z0-9_?@]+)', (drive / 'FAST8502.SYM').read_bytes())}
+    if mode == 'media' and symbols[b'MRCMD'] + 6 > 0x2c00:
+        sys.exit('8502 media probe overlaps the VIC screen')
     branches = re.findall(rb'(?m)^ ([0-9A-F]{4})[ \t]+(?:[\w$]+:[ \t]*)?'
                           rb'@B(?:CC|CS|EQ|MI|NE|PL|VC|VS)[ \t]+([\w$]+)', listing)
     if not branches:
@@ -171,6 +174,33 @@ with tempfile.TemporaryDirectory() as tmp:
     system = drive / 'CPM+.SYS'
     if tpa60 and b' 60K TPA' not in system.read_bytes()[128:256]:
         sys.exit('GENCPM did not produce the requested 60K TPA')
+    if mode == 'media':
+        # GENCPM stores linked 128-byte records in descending address order.
+        # Resolve the cross-module calls only in the private system image.
+        raw = system.read_bytes()
+        def reverse_records(data):
+            return b''.join(reversed([data[i:i+128] for i in range(0, len(data), 128)]))
+        memory = bytearray(reverse_records(raw))
+        bank = int(re.search(rb'BNKBDOS3 SPR +([0-9A-F]{4})', raw[:256])[1], 16)
+        start = memory.index(bytes.fromhex('0f 10 11 13 16 17 1e 23 63 64 66 67 00')) - 0x2837
+        def word(offset):
+            return (bank + offset).to_bytes(2, 'little')
+        assert memory[start:start+6] == b'SIMEON'
+        assert memory[start+0xe11:start+0xe16] == b'\x3e\xff\x32' + word(0x2824)
+        hook = start + 0x1e9c
+        assert memory[hook:hook+3] == b'\xcc' + word(0x11bf)
+        assert memory[start+0x11ba:start+0x11c4] == b'\x2a' + word(0x27f6) + b'\x18\x03\x2a' + word(0x27f4) + b'\x06\x01'
+        # CXDISK emits two LHLD/RET pairs, three JPs and the linked entry.
+        vectors = bytes.fromhex('2a e2 27 c9 2a f6 27 c9 c3 ba 11 c3 bf 11 c3 11 0e')
+        assert memory.count(vectors) == 1
+        table = memory.index(vectors)
+        entry = memory[table+len(vectors):table+len(vectors)+2]
+        pc = start + int.from_bytes(entry, 'little') - bank
+        assert memory[pc:pc+3] == b'\xcd' + word(table-start)
+        memory[hook+1:hook+3] = entry
+        for index in (1, 5, 9, 12, 15):
+            memory[table+index:table+index+2] = word(int.from_bytes(vectors[index:index+2], 'little'))
+        system.write_bytes(reverse_records(memory))
     image = output / 'system.d71'
     shutil.copyfile(root / 'assets/cpmfast.d71', image)
     ctools = root / 'build/ctools/ctools'

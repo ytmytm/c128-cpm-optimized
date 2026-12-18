@@ -656,6 +656,21 @@ done$rd$1571:
 write$154X:
 	call	get$drv$info
 	jm	mfm$wr
+	if	zmedia
+	mov	c,a
+	ani	TypeX		; FORMAT uses raw Type0 after initializing the disk
+	mov	a,c
+	jrz	media$write
+	push	psw
+	call	media$probe
+	jrz	media$wrok
+	pop	psw
+	mvi	a,1		; ZPM3 silently accepts FF during BDOS 48
+	ret
+media$wrok:
+	pop	psw
+media$write:
+	endif
 	call	set$up$GCR
 	lda	vic$drv
 	mov	b,a
@@ -1785,5 +1800,112 @@ local$DMA:
 status$atr	equ	0
 offset:		db	0
 
+	if	zmedia
+	dseg
+; ZPM3 calls here for removable directory operations. GENCPM places
+; DPH+2 in BNKBDOS+27E2. The two bytes preceding the DPH are mask/type.
+media$entry:
+	call	media$dph
+	dcx	h
+	dcx	h
+	dcx	h
+	mov	a,m
+	cpi	dsk$c128
+	jrz	media$known
+	cpi	dsk$c64
+	jrz	media$known
+	cpi	dsk$1581
+	jnz	media$dir
+media$known:
+	mov	c,a
+	dcx	h
+	mov	a,m
+	sta	vic$drv
+	cpi	1		; A: and E: share one physical drive
+	jrnz	media$ready
+	lda	curdrv
+	lxi	h,@adrv
+	cmp	m
+	jnz	media$dir	; let the BIOS prompt for the right disk
+media$ready:
+	mov	a,c
+	push	b
+	call	media$probe
+	pop	b
+	jnz	media$changed
+	mov	a,b
+	cpi	15
+	rz
+	cpi	16
+	rz
+	jmp	media$dir
+media$changed:
+; A failed probe cannot confirm a change. Report an error without
+; discarding pending writes. On a real change never flush old BCBs.
+	inr	a
+	jrz	media$fail
+	call	media$head
+	mov	a,l
+	ana	h
+	inr	a
+	jrz	media$drop	; FFFF = no data buffers
+media$next:
+	mov	e,m
+	inx	h
+	mov	d,m
+	xchg
+	mov	a,h
+	ora	l
+	jrz	media$drop
+	lda	@adrv
+	cmp	m
+	jnz	media$skip
+	lxi	d,4
+	dad	d
+	mov	a,m
+	ora	a
+	jrz	media$clean
+	mvi	b,16		; force error even if OPEN found the dirty BCB
+	jr	media$drop
+media$clean:
+	lxi	d,9
+	jr	media$link
+media$skip:
+	lxi	d,13
+media$link:
+	dad	d
+	jr	media$next
+media$drop:
+	push	b
+	call	media$data
+	call	media$dir
+	pop	b
+	mov	a,b
+	cpi	16
+	rnz
+media$fail:
+	mvi	c,1
+	jmp	media$error
+
+media$probe:
+	cpi	dsk$1581
+	mvi	a,1ch
+	jrnz	media$send
+	mvi	a,25h
+media$send:
+	sta	vic$data
+	mvi	a,20
+	jmp	?fun65
+
+; Module offsets relocated by tools/build.py after GENCPM.
+media$dph:	lhld	27e2h
+	ret
+media$head:	lhld	27f6h
+	ret
+media$data:	jmp	11bah
+media$dir:	jmp	11bfh
+media$error:	jmp	0e11h
+	dw	media$entry
+	endif
 	end
 

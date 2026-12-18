@@ -74,6 +74,10 @@ The existing `ZCCP=y` environment implements ZCPR 3.3 for CP/M Plus; [Winchester
 
 The [VDC demo slideshow](demo.md) is a presentation artifact, separate from performance measurements. `make demo-gif` captures eight actual VDC frames from a disposable D81 with REU and D700 ACIA, using the normal BIOS keyboard queue. Pascal compilation/execution, WordStar editing and QTERM's ATDT transmit stream are exercised with original and optimized ROMs. The local modem simulator makes no external connection. Each frame lasts three seconds.
 
+## ZPM3 experiment
+
+The [linked media experiment](zpm3-linked.md) addresses a local finding in ZPM3. A 1571 disk exchange could return cached data from the previous disk when the two directories matched. The opt-in `-media` build checks the drive latch, invalidates the selected drive's buffers and rejects pending writes across detected exchanges. The swap guest checks both payloads and the replacement image. The test notes record the accompanying BCB, hash and console changes, emulator results and hardware limitations. Default images remain unchanged.
+
 ## Comparison material
 
 The [application inventory and regression](application-testing.md) uses Microsoft BASIC-80 5.21 from XmikeX's 2018 reference disk against my BIOS, with synthetic arithmetic and file write/readback. It passes both hardware profiles and both TPA layouts with the original ROM. The timed matrix now covers Turbo Pascal 3.00A and WordStar 3.00 as well. These applications and MBASIC are included on D81 at my request. dBASE and TE_C128 remain candidates for subsequent workloads; personal data stays outside tests and releases.
