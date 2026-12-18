@@ -1,7 +1,9 @@
 # CP/M Plus for the Commodore 128
 
-I built this edition around FastCPM’s 80-column console, Winchester R6 disk support and Simeon Cran’s ZPM3. My BIOS and ZPM3 changes reuse cached directory entries and group reads on the 1581. With the original C128 ROM, the four [benchmarks](#measured-speedups) ran **1.37× to 1.83× as fast** as Commodore CP/M 3.0 on the second pass.
+This edition combines FastCPM’s 80-column console, Winchester R6 disk support and Simeon Cran’s ZPM3 BDOS. With the original C128 ROM, the four [benchmarks](#measured-speedups) ran **1.37× to 1.83× as fast** as Commodore CP/M 3.0 on the second pass.
 
+- **Reuse cached directory entries.** After the BIOS confirms the disk hasn’t changed, [ZPM3](docs/performance.md#what-changed-in-zpm3) can reopen files and search the directory without rereading it from disk.
+- **Read several sectors in one command** on native 1581 disks. The BIOS groups consecutive reads up to the next head boundary.
 - **Boot from any IEC drive 8–11.** The boot disk becomes A:.
 - The **M:** driver automatically detects the size of an REU (128 KiB–16 MiB) or GeoRAM (512 KiB–4 MiB). Choose the matching driver in the filename.
 - **N:** uses internal banks 2 and 3 on a 256 KiB C128. You can use M: and N: together.
