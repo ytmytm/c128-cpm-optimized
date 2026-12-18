@@ -15,7 +15,7 @@ from d81 import pack
 from zpm3_poll import assemble, poll_commands
 from zpm3_profile import directory_table, media_commands
 
-linked_modes = ('media', 'lookup', 'burst', 'keep', 'stream', 'clean')
+linked_modes = ('media', 'lookup', 'burst', 'keep', 'stream', 'mfm', 'clean')
 dirty_calls = {'close': 16, 'open': 15, 'flush': 48, 'other': 16, 'delete': 19, 'make': 22, 'search': 17}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('drive', choices=['1541', '1571', '1581', 'gp'])
@@ -49,7 +49,7 @@ def run(*cmd, **kwargs):
 
 
 dirty = dirty_calls.get(args.dirty, 0)
-assemble(work, 'SWAP', f'mark equ 5f30h\nendpage equ 50h\npayload equ {int(args.payload)}\ndirty equ {dirty}\n'
+assemble(work, 'SWAP', f'guarded equ 0\nmark equ 5f30h\nendpage equ 50h\npayload equ {int(args.payload)}\ndirty equ {dirty}\n'
          f'opened equ {int(args.open_swap)}\nother equ {int(args.dirty == "other")}\n')
 profile = 'expanded-' + args.mode if linked else 'expanded'
 shutil.copyfile(root / 'build' / (profile + '.d71'), work / 'boot.d71')

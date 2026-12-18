@@ -17,7 +17,7 @@ from zpm3_poll import assemble, poll_commands
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('pico', type=Path)
 parser.add_argument('image', type=Path)
-parser.add_argument('profile', choices=['expanded', 'expanded-dir1', 'expanded-dir3', 'expanded-dir4', 'expanded-media'])
+parser.add_argument('profile', choices=['expanded', 'expanded-dir1', 'expanded-dir3', 'expanded-dir4', 'expanded-media', 'expanded-mfm'])
 parser.add_argument('--dense', action='store_true')
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--poll', action='store_true')

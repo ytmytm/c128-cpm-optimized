@@ -166,6 +166,10 @@ iotbl:
 	endif
 	if	zmedia
 	dw	media$check	;20 read drive change latch
+	if	zmfm
+	dw	media$rom	;21 read a byte from 1571 ROM page AB
+	dw	media$ack	;22 acknowledge MFM change at 001C
+	endif
 	endif
 NUMCMD		equ	($-IOTBL)/2	; NUMBER OF COMMANDS
 iotbl$low	equ	low(iotbl)
@@ -1112,7 +1116,29 @@ query$cmd$lng	equ	4		; U0+cmd+(track offset)
 
 
 	if	zmedia
+	if	zmfm
+media$ack:
+	@lda	1ch,#
+	@sta	vic$data
+	@lda	'W',#
+	@ldy	7,#
+	@ldx	0,#
+	@beq	mr$setup
+media$rom:
+	@ldx	0abh,#
+	@bne	mr$read
+	endif
 media$check:
+	if	zmfm
+	@ldx	0,#
+mr$read:
+	@lda	'R',#
+	@ldy	6,#
+mr$setup:
+	@sta	mr$cmd+2
+	@stx	mr$cmd+4
+	@sty	mr$length+1
+	endif
 	@lda	vic$data
 	@sta	mr$cmd+3
 	@jsr	set$drv$num
@@ -1129,9 +1155,19 @@ mr$send:
 	@pla
 	@tay
 	@iny
+mr$length:
 	@cpy	6,#
 	@bne	mr$send
 	@jsr	K$clrchn
+	if	zmfm
+	@lda	mr$cmd+2
+	@cmp	'W',#
+	@bne	mr$receive
+	@jsr	K$readst
+	@bne	mr$failed
+	@beq	mr$done
+mr$receive:
+	endif
 	@ldx	cmdchn
 	@jsr	K$chkin
 	@bcs	mr$failed
@@ -1150,4 +1186,7 @@ mr$done:
 	@sta	vic$data
 	@jmp	K$clrchn
 mr$cmd:	db	'M-R',0,0,1
+	if	zmfm
+	db	0
+	endif
 	endif

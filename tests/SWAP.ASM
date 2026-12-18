@@ -36,6 +36,12 @@ result	equ	mark+0d0h
 	call	openfile
 	endif
 	if	dirty ne 0
+	if	guarded
+	lxi	h,2000h
+	mov	a,m
+	xri	5ah
+	mov	m,a
+	endif
 	lxi	d,2000h
 	mvi	c,26
 	call	5
@@ -48,11 +54,18 @@ result	equ	mark+0d0h
 	lxi	h,mark+2
 	call	mark+2
 	; Allow time for the simulated drive door to close.
+	if	guarded
+	mvi	d,4	; wait through VICE's second write-protect transition
+	endif
 	lxi	b,0
 delay:	dcx	b
 	mov	a,b
 	ora	c
 	jnz	delay
+	if	guarded
+	dcr	d
+	jnz	delay
+	endif
 	lxi	h,mark+3
 	call	mark+3
 	if	(dirty ne 0) or opened

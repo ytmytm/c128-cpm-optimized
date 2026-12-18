@@ -348,6 +348,9 @@ set$this$entry:
 	mov	m,e
 	inx	h
 	mov	m,d		; save MFM table pointer at end of DPH
+	if	zmfm
+	jmp	mfm$identify
+	endif
 	ret
 
 	page
@@ -735,6 +738,17 @@ change$error:
 ;
 ;
 mfm$wr:
+	if	zmfm
+	push	psw
+	call	mfm$active
+	cnz	mfm$probe
+	jrz	mfm$write
+	pop	psw
+	mvi	a,1
+	ret
+mfm$write:
+	pop	psw
+	endif
 	call	set$up$MFM
 wr$fast$drive:
 	mvi	a,vic$wr$f
@@ -747,6 +761,18 @@ wr$multi$sect:
 	push	d			; save sector size
 	call	wr$1571$data		; write data to disk from DMA address
 	pop	d
+	if	zmfm
+	push	psw
+	ani	0fh
+	cpi	7
+	jnz	wr$status
+	pop	psw
+	pop	psw
+	ei
+	jmp	mfm$verify
+wr$status:
+	pop	psw
+	endif
 	ani	0eh
 	jrnz	test$error$pop
 	pop	psw
@@ -1132,6 +1158,11 @@ rd$1571$stat$wait:
 	ani	0eh			; any errors ?
 	jrnz	rd$1571$exit		; yes, exit
 
+	if	zmfm
+	lda	mfm$checking
+	ora	a
+	jrnz	mfm$compare
+	endif
 	lxi	b,0DD00h
 	inp	a			; get current clock polarity
 
@@ -1163,6 +1194,40 @@ rd$1571$exit:
 	ret
 
 	page
+
+	if	zmfm
+; Drain the whole burst even after a mismatch. Do not copy the
+; readback over the DMA buffer or use GENCPM's bank-0 workspace.
+mfm$checking: db 0
+mfm$compare:
+	lxi	b,0dd00h
+	inp	a
+mfm$byte:
+	lxi	b,0dd00h
+	xri	10h
+	outp	a
+	dcr	e
+	jrnz	mfm$more
+	dcr	d
+	jrz	rd$1571$exit
+mfm$more:
+	push	psw
+	lxi	b,0dc0dh
+mfm$wait:
+	inp	a
+	ani	8
+	jrz	mfm$wait
+	dcr	c
+	inp	a
+	cmp	m
+	jrz	mfm$equal
+	mvi	a,2
+	sta	mfm$checking
+mfm$equal:
+	inx	h
+	pop	psw
+	jr	mfm$byte
+	endif
 
 clk$in	equ	40h
 ;
@@ -1857,14 +1922,127 @@ burst$one:
 
 	if	zmedia
 	dseg
-; ZPM3 calls here for removable directory operations. GENCPM places
-; DPH+2 in BNKBDOS+27E2. The two bytes preceding the DPH are mask/type.
+	if	zmfm
+; 310654-05 $8E91 branches on carry after $AA7C. Successful
+; $8F10 keeps carry set from CPY, also producing error 7. Only
+; recover a single bank-0 MFM write with independent readback.
+	cseg
+mfm$verify:
+	lhld	DPH$pointer
+	dcx	h
+	bit	7,m
+	jz	test$error
+	call	mfm$active
+	jz	test$error
+	lda	@dbnk
+	ora	a
+	jnz	test$error
+	lda	vic$count
+	dcr	a
+	jnz	test$error
+	inr	a
+	sta	mfm$checking
+	call	rd$fast
+	mov	b,a
+	lda	mfm$checking
+	dcr	a
+	ora	b
+	mov	b,a
+	xra	a
+	sta	mfm$checking
+	mov	a,b
+	ora	a
+	jrnz	mfm$bad
+	call	mfm$probe
+	rz
+mfm$bad:
+	mvi	a,1
+	ret
+
+	dseg
+; Identify the 1571 latch setter before allowing M-W. The 1581 also
+; uses MFM for foreign formats and has a different RAM layout.
+mfm$mask: db 0
+mfm$fault: db 0
+mfm$active:
+	lda	mfm$mask
+	lxi	h,vic$drv
+	ana	m
+	ret
+	cseg
+mfm$identify:
+	lda	vic$drv
+	cma
+	lxi	h,mfm$mask
+	mov	b,a
+	ana	m
+	mov	m,a
+	inx	h
+	mov	a,b
+	ana	m
+	mov	m,a
+	lxi	h,mfm$setter
+	mvi	b,98h
+mfm$match:
+	mov	a,b
+	sta	vic$data
+	push	b
+	push	h
+	mvi	a,21
+	call	?fun65
+	pop	h
+	pop	b
+	cpi	0ffh
+	jrz	mfm$failed
+	cmp	m
+	rnz			; other firmware keeps original foreign-format path
+	inx	h
+	inr	b
+	mov	a,b
+	cpi	9eh
+	jrnz	mfm$match
+	call	mfm$ack
+	jrz	mfm$enable
+mfm$failed:
+; SELDSK ignores login status. Block probes and writes until relogin.
+	lda	vic$drv
+	lxi	h,mfm$fault
+	ora	m
+	mov	m,a
+mfm$enable:
+	lda	vic$drv
+	lxi	h,mfm$mask
+	ora	m
+	mov	m,a
+	ret
+	dseg
+mfm$setter: db 85h,1ch,8dh,0b4h,1,60h
+mfm$probe:
+	lda	mfm$fault
+	lxi	h,vic$drv
+	ana	m
+	mvi	a,0ffh
+	rnz
+mfm$read:
+	mvi	a,1ch
+	jmp	media$send
+mfm$ack:
+	mvi	a,22
+	call	?fun65
+	rnz
+	jr	mfm$read
+	endif
+; GENCPM places DPH+2 in BNKBDOS+27E2. DPH-2 and DPH-1 hold mask/type.
 media$entry:
 	call	media$dph
 	dcx	h
 	dcx	h
 	dcx	h
 	mov	a,m
+	if	zmfm
+	ora	a
+	jm	media$known
+	endif
 	cpi	dsk$c128
 	jrz	media$known
 	cpi	dsk$c64
@@ -1883,6 +2061,18 @@ media$known:
 	cmp	m
 	jnz	media$dir	; let the BIOS prompt for the right disk
 media$ready:
+	if	zmfm
+	bit	7,c
+	jrz	media$native
+	call	mfm$active
+	jz	media$dir
+	push	b
+	call	mfm$probe
+	pop	b
+	jz	media$dir
+	jr	media$changed
+media$native:
+	endif
 	if	zclean
 	extrn	@vinfo
 ; ZPM3 17A9 returns early for a clean FCB. Defer checking the
@@ -1969,6 +2159,15 @@ media$drop:
 	call	media$data
 	call	media$dir
 	pop	b
+	if	zmfm
+	bit	7,c
+	jrz	media$dropped
+	push	b
+	call	mfm$ack
+	pop	b
+	jrnz	media$fail
+media$dropped:
+	endif
 	mov	a,b
 	cpi	16
 	rnz

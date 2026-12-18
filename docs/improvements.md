@@ -86,6 +86,8 @@ The [physical I/O experiment](zpm3-io.md) extends the local media check to reuse
 
 The [1571 MFM experiment](zpm3-mfm.md) measures the 20-entry cache with 512-byte IBM-8 DS and KayPro IV sectors and 1024-byte Maxi 1571 sectors. It reproduces stale data and cross-disk writes in a private VICE model with both baseline and optimized ZPM3.
 
+The [optional MFM guard](zpm3-mfm-guard.md) checks the Commodore 310654-05 change latch, invalidates ZPM3 buffers and verifies ambiguous status 7 by reading back the sector. The project verified 72 guest cases and four injected mismatches using a [private VICE patch](vice-1571-mfm.md).
+
 ## Comparison material
 
 The [application inventory and regression](application-testing.md) uses Microsoft BASIC-80 5.21 from XmikeX's 2018 reference disk against my BIOS, with synthetic arithmetic and file write/readback. It passes both hardware profiles and both TPA layouts with the original ROM. The timed matrix now covers Turbo Pascal 3.00A and WordStar 3.00 as well. These applications and MBASIC are included on D81 at my request. dBASE and TE_C128 remain candidates for subsequent workloads; personal data stays outside tests and releases.

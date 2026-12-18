@@ -1,5 +1,7 @@
 # 1571 MFM and ZPM3 buffers
 
+These runs predate the WD CRC correction. See the [optional MFM guard and write tests](zpm3-mfm-guard.md) for the follow-up.
+
 **Exchange hazard on IBM-8 DS.** With identical directories, reopening an 8 or 10 KiB file returned every byte from the previous disk. With a pending write, 512 bytes from that disk reached the replacement. Both local ZPM3 builds reproduced this in the private emulator. Finish writes and check CLOSE and FLUSH on the original disk before removing it. After changing a clean disk, reset B: with BDOS 37 (DE=2) before opening files. Never rely on a reset to rescue an outstanding write.
 
 ## IBM-8 DS setup
