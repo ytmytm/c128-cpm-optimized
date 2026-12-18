@@ -1,0 +1,158 @@
+{
+  "vice": "3.10 157e7449f5 with local RAMBoard changes and tests/vice_1571_mfm.sh",
+  "sha256": {
+    "kernal.318020-05.bin": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "C128-U35-318020-05-Z80-optimized-16K.bin": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1",
+    "dos1571-310654-05.bin": "1fd73459b54a72a737609a879c283645acc37835de2c121633153db9fac81d45",
+    "1571-rom.310654-05-patched.bin": "493baae4978502aef04ecfd44af41423266ec5cd948749ea146bb7e6b411a2fc",
+    "x128": "334dc5f7753ec429a976789326362a185cbaa32d876afe8d18451a8d214b2c18",
+    "base.d71": "77714e3c1a3e09a9990adb8c12df7d20b0265d5e4c7787a1e5839c9155f176aa",
+    "expanded.d71": "3b7f2940dea407a7c701f44cf4aacc0a2b26969af2d52d078371cb677c4e9fbb"
+  },
+  "expanded": {
+    "zpm3_experiment": "stream",
+    "flags": {
+      "OPT_CONST": "y",
+      "OPT_AUXIST": "y",
+      "OPT_GEORAM": "y",
+      "OPT_BANK23": "y",
+      "OPT_MOVE_LDI": "y",
+      "OPT_ADM31": "y",
+      "OPT_PRINTER": "y",
+      "OPT_ZPM3": "y"
+    },
+    "applied_patches": [
+      "const-empty",
+      "n-hybrid",
+      "bank1-ldi",
+      "adm31-base",
+      "printer-short"
+    ],
+    "tpa60_omits_common_ldi": false
+  },
+  "base": "OPT_ZPM3=n, otherwise same flags",
+  "gcr_stream": [
+    {
+      "drive": "1571",
+      "dirty": null,
+      "open_swap": false,
+      "read_only": false,
+      "mode": "stream",
+      "records": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "repeat_cycles": 778088,
+      "reads": [
+        12,
+        0,
+        13
+      ],
+      "flag": [
+        0,
+        1
+      ],
+      "images": [
+        "5636588b80df0f406a8d7a62aa04a8f00b8fdfd81b6f1e057df9735a08d04ce7",
+        "f1141b7a2bddcf83c904998a14eb210d75738e2cf0c3c52212ef1394459c4a55"
+      ],
+      "cold_cycles": 4849073
+    },
+    {
+      "drive": "1571",
+      "dirty": null,
+      "open_swap": false,
+      "read_only": false,
+      "mode": "stream",
+      "records": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "repeat_cycles": 778762,
+      "reads": [
+        12,
+        0,
+        13
+      ],
+      "flag": [
+        0,
+        1
+      ],
+      "images": [
+        "5636588b80df0f406a8d7a62aa04a8f00b8fdfd81b6f1e057df9735a08d04ce7",
+        "f1141b7a2bddcf83c904998a14eb210d75738e2cf0c3c52212ef1394459c4a55"
+      ],
+      "cold_cycles": 4848476
+    }
+  ],
+  "runs": [
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "8-swap", "cycles": [4215458, 1410004, 754565], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "10-swap", "cycles": [5080832, 1476433, 951175], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "12-swap", "cycles": [5989196, 6701074, 6724379], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "8-close", "cycles": [4215458, 1704732, 2330268], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "8-open", "cycles": [4215458, 1704732, 1936108], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "8-control", "cycles": [4215458, 1704732, 2311444], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "8-flush", "cycles": [4215458, 1704732, 2032497], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "stock", "u35": "original", "test": "8-verify", "cycles": [12614037, 1582632, 4191467], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "8-swap", "cycles": [4214919, 1410074, 754262], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "10-swap", "cycles": [5080464, 1475959, 951527], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "12-swap", "cycles": [5989025, 6700704, 6724579], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "8-close", "cycles": [4214741, 1704716, 2330776], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "8-open", "cycles": [4214741, 1704716, 1936313], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "8-control", "cycles": [4214741, 1704716, 2311354], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "8-flush", "cycles": [4214741, 1704716, 2033190], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "stock", "u35": "companion", "test": "8-verify", "cycles": [12613817, 1582589, 4191947], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "8-swap", "cycles": [4215117, 1410703, 754091], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "10-swap", "cycles": [5080592, 1475998, 951395], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "12-swap", "cycles": [5989414, 6701240, 6724134], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "8-close", "cycles": [4214908, 1704356, 2330882], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "8-open", "cycles": [4214908, 1704356, 1936705], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "8-control", "cycles": [4214908, 1704356, 2311739], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "8-flush", "cycles": [4214908, 1704356, 2033380], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "track", "u35": "original", "test": "8-verify", "cycles": [12614453, 1581923, 4191676], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "8-swap", "cycles": [4215467, 1409993, 754131], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "10-swap", "cycles": [5080901, 1476317, 951500], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "12-swap", "cycles": [5989196, 6700814, 6724196], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "8-close", "cycles": [4215488, 1703808, 2330581], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "8-open", "cycles": [4215488, 1703808, 1936710], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "8-control", "cycles": [4215488, 1703808, 2311441], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "8-flush", "cycles": [4215488, 1703808, 2033074], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "base", "drive": "track", "u35": "companion", "test": "8-verify", "cycles": [12614296, 1581956, 4191674], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "8-swap", "cycles": [4214116, 1367177, 754293], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "10-swap", "cycles": [5079243, 1415682, 754672], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "12-swap", "cycles": [5987904, 6700738, 6724480], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "8-close", "cycles": [4214116, 1703738, 2332316], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "8-open", "cycles": [4214116, 1703738, 1938442], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "8-control", "cycles": [4214116, 1703738, 2313159], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "8-flush", "cycles": [4214116, 1703738, 1991808], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "stock", "u35": "original", "test": "8-verify", "cycles": [12614329, 1581488, 4191819], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "8-swap", "cycles": [4214101, 1367337, 754543], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "10-swap", "cycles": [5079463, 1415125, 754429], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "12-swap", "cycles": [5987776, 6701093, 6724057], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "8-close", "cycles": [4214101, 1703563, 2332593], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "8-open", "cycles": [4214101, 1703563, 1938417], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "8-control", "cycles": [4214101, 1703563, 2313452], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "8-flush", "cycles": [4214101, 1703563, 1992010], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "stock", "u35": "companion", "test": "8-verify", "cycles": [12614158, 1581774, 4191698], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "8-swap", "cycles": [4214017, 1367075, 753959], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "10-swap", "cycles": [5079156, 1415725, 754490], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "12-swap", "cycles": [5987969, 6701015, 6724491], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "8-close", "cycles": [4214017, 1704032, 2332213], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "8-open", "cycles": [4214017, 1704032, 1937735], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "8-control", "cycles": [4214017, 1704032, 2312778], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "8-flush", "cycles": [4214017, 1704032, 1991630], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "track", "u35": "original", "test": "8-verify", "cycles": [12614132, 1581784, 4191649], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "8-swap", "cycles": [4214496, 1367220, 754122], "reads": [17, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "10-swap", "cycles": [5079462, 1415700, 754311], "reads": [21, 1, 1], "writes": [0, 0, 0], "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "12-swap", "cycles": [5988501, 6700490, 6724406], "reads": [25, 25, 25], "writes": [0, 0, 0], "flag": [1, 1], "fresh": true},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "8-close", "cycles": [4214496, 1703724, 2332067], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "8-open", "cycles": [4214496, 1703724, 1937894], "reads": [17, 2, 2], "writes": [0, 0, 1], "bdos_hl": "0000", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 512},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "8-control", "cycles": [4214496, 1703724, 2313235], "reads": [17, 2, 2], "writes": [0, 0, 2], "bdos_hl": "01ff", "flag": [1, 1], "final_close_hl": "01ff", "replaced_bytes": 0},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "8-flush", "cycles": [4214496, 1703724, 1991460], "reads": [17, 2, 1], "writes": [0, 0, 1], "bdos_hl": "02ff", "flag": [1, 1], "fresh": false},
+    {"profile": "expanded", "drive": "track", "u35": "companion", "test": "8-verify", "cycles": [12614458, 1581433, 4191787], "reads": [64, 8, 17], "writes": [0, 0, 0], "old_bytes": 512}
+  ]
+}

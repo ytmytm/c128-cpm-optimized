@@ -49,7 +49,7 @@ def run(*cmd, **kwargs):
 
 
 dirty = dirty_calls.get(args.dirty, 0)
-assemble(work, 'SWAP', f'payload equ {int(args.payload)}\ndirty equ {dirty}\n'
+assemble(work, 'SWAP', f'endpage equ 50h\npayload equ {int(args.payload)}\ndirty equ {dirty}\n'
          f'opened equ {int(args.open_swap)}\nother equ {int(args.dirty == "other")}\n')
 profile = 'expanded-' + args.mode if linked else 'expanded'
 shutil.copyfile(root / 'build' / (profile + '.d71'), work / 'boot.d71')

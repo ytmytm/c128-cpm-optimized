@@ -1,4 +1,4 @@
-; The host changes unit 9 at 5F32. PAYLOAD also checks a 12 KiB file.
+; The host changes unit 9 at 5F32. PAYLOAD also checks the file up to ENDPAGE.
 	maclib	symbols
 	org	100h
 	lxi	h,0c9c9h
@@ -111,7 +111,7 @@ loop:	push	h
 	lxi	d,128
 	dad	d
 	mov	a,h
-	cpi	50h
+	cpi	endpage
 	jnz	loop
 	endif
 close:	lxi	d,fcb
