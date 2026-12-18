@@ -36,7 +36,7 @@ read = int.from_bytes(system[4:6], 'little') + 39
 guest = 'MFMRW' if mode == 'verify' else 'SWAP'
 # Keep the return checkpoints and status bytes above the file DMA range.
 mark = 0x7f30 if kib > 12 else 0x5f30
-guarded = profile.endswith(('-mfm', '-mfmdir'))
+guarded = json.loads((disk/'optimizations.json').read_text()).get('zpm3_experiment') in ('mfm', 'mfmdir')
 same = mode in ('control', 'mismatch')
 assert guarded or not (boundary or stale or mode == 'mismatch')
 symbols = (f'guarded equ {int(guarded)}\nmark equ {mark:04x}h\nendpage equ {32+4*kib}\npayload equ 1\n'

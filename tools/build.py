@@ -22,7 +22,7 @@ modes = ('both', 'read', 'head', 'dir1', 'dir3', 'dir4', 'cpir', 'hash', 'combin
 mode = parts.pop(0) if parts and parts[0] in modes else None
 flags = settings()
 if mode is None and flags['OPT_ZPM3'] == 'y':
-    mode = 'stream'
+    mode = 'mfmdir'
 media = mode in media_modes
 mfm = mode in ('mfm', 'mfmdir')
 tpa60 = parts[:1] == ['tpa60']
@@ -73,6 +73,9 @@ with tempfile.TemporaryDirectory() as tmp:
         'tpa60_omits_common_ldi': tpa60,
     }, indent=2)+'\n')
     (output/'CXEQU.LIB').write_bytes((sources/'CXEQU.LIB').read_bytes())
+    # Reserve one data buffer for MFM checks when ACIA or expanded REU MOVE
+    # also needs banked space.
+    reserve = mfm and (bool(port) or (reu_move and profile == 'expanded'))
     for src in sources.iterdir():
         data = src.read_bytes()
         if (media or mode in ('hash', 'combined')) and src.name == 'RESBDOS3.SPR':
@@ -117,8 +120,8 @@ with tempfile.TemporaryDirectory() as tmp:
             data = data.replace(b'NDTARECA = 14', f'NDTARECA = {22-directories:02X}'.encode())
         if src.name == 'GENCPM.DAT' and not geo and port != 'df00':
             data = data.replace(b'HASHDRVM = Y', b'HASHDRVM = N')
-        if src.name == 'GENCPM.DAT' and (tpa60 or geo or (mfm and port)):
-            buffers = 20 - 2 * tpa60 - geo - int(mfm and bool(port))
+        if src.name == 'GENCPM.DAT' and (tpa60 or geo or reserve):
+            buffers = 20 - 2 * tpa60 - geo - reserve
             data = data.replace(b'NDTARECA = 14', f'NDTARECA = {buffers:02X}'.encode())
         if src.name == 'GENCPM.DAT' and port == 'df00':
             # M: has no DPH in this configuration. N: owns its buffers.
@@ -186,6 +189,8 @@ with tempfile.TemporaryDirectory() as tmp:
     for listing in [*drive.glob('*.PRN'), *drive.glob('*.SYM')]:
         shutil.copyfile(listing, listings/listing.name)
     system = drive / 'CPM+.SYS'
+    if mfm and not tpa60 and b' 58K TPA' not in system.read_bytes()[128:256]:
+        sys.exit('GENCPM did not preserve the 58K TPA')
     if tpa60 and b' 60K TPA' not in system.read_bytes()[128:256]:
         sys.exit('GENCPM did not produce the requested 60K TPA')
     if media:

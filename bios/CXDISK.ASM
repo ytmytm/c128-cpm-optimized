@@ -1235,6 +1235,9 @@ clk$in	equ	40h
 ;		DE = number of bytes to write
 ;		HL = DMA address
 ;
+	if	tpa60 and zmfm
+	dseg			; caller and write setup use bank 0
+	endif
 wr$1571$data:
 	call	?di$int
 ; do spout inline
@@ -1259,6 +1262,11 @@ wr$1571$data:
 	dcr	c			; D1ICR
 	inp	a
 
+	if	tpa60 and zmfm
+	jmp	wr$map
+	cseg
+wr$map:
+	endif
 	lda	@dbnk			; get the disk DMA bank
 	call	?bank			; set it
 
@@ -1310,6 +1318,11 @@ send$wait:
 	outp	a			; set data direction to input
 	sta	bank$0			; disable MMU
 ; spin done
+	if	tpa60 and zmfm
+	jmp	wr$finish
+	dseg			; bank 0 restored before waiting for status
+wr$finish:
+	endif
 
 	page
 
@@ -1926,7 +1939,9 @@ burst$one:
 ; 310654-05 $8E91 branches on carry after $AA7C. Successful
 ; $8F10 keeps carry set from CPY, also producing error 7. Only
 ; recover a single MFM write with independent readback.
+	if	bank23 and (not georam) and (not tpa60)
 	cseg
+	endif
 mfm$verify:
 	lhld	DPH$pointer
 	dcx	h
@@ -1966,7 +1981,9 @@ mfm$active:
 	lxi	h,vic$drv
 	ana	m
 	ret
+	if	bank23 and (not georam) and (not tpa60)
 	cseg
+	endif
 mfm$identify:
 	lda	vic$drv
 	cma

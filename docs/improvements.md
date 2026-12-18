@@ -33,7 +33,7 @@ The [local release suite](release-testing.md) extends my hardware tests with a c
 
 ## Selected runtime optimization switches
 
-I enabled the seven recommended optimizations by default and gave each its own y/n switch. `OPT_CONST`, `OPT_AUXIST`, `OPT_GEORAM`, `OPT_BANK23`, `OPT_MOVE_LDI`, `OPT_ADM31` and `OPT_PRINTER` stage the corresponding local research patches in a private source copy. Hardware guards retain the applicable fallback, and TPA60 omits native common RAM engines/LDI to preserve the requested TPA. REU MOVE stays separately opt-in. The [technical comparisons](bios-optimization-changes.md) identify each implementation and its original measurements; the acceptance suite and paired-ROM benchmark now exercise production flag selection. Build manifests, effective equates and listings make the emitted configuration inspectable. Unrecommended experiments stay unshipped.
+I enabled eight optimizations by default. Each has a y/n switch. `OPT_ZPM3` combines private BDOS edits with the disk safeguards described [below](#zpm3-disk-optimizations). `OPT_CONST`, `OPT_AUXIST`, `OPT_GEORAM`, `OPT_BANK23`, `OPT_MOVE_LDI`, `OPT_ADM31` and `OPT_PRINTER` stage the corresponding local research patches in a private source copy. Hardware guards retain the applicable fallback, and TPA60 omits native common RAM engines/LDI to preserve the requested TPA. REU MOVE stays separately opt-in. The [technical comparisons](bios-optimization-changes.md) identify each implementation and its original measurements; the acceptance suite and paired-ROM benchmark now exercise production flag selection. Build manifests, effective equates and listings make the emitted configuration inspectable. Unrecommended experiments stay unshipped.
 
 ## RAM disks and block transfers
 
@@ -76,7 +76,7 @@ The [VDC demo slideshow](demo.md) is a presentation artifact, separate from perf
 
 ## ZPM3 disk optimizations
 
-On the optimization branch, OPT_ZPM3=y now selects the combined stream build for ordinary images. The [1581 fault tests](zpm3-crc.md) compare partial data, error status and recovery with individual and grouped reads. OPT_ZPM3=n restores the previous baseline. The following notes describe the original experiments.
+The default `OPT_ZPM3=y` integrates the `mfmdir` path with Simeon Cran’s ZPM3 and the C128 BIOS. Local work corrected reversed buffer-head comparison, shortened buffer and function searches, and optimized the resident hash and console paths. The BIOS retains directory entries after a successful media check, groups native 1581 MULTIO reads within a head, and write-protects detected replacements until drive reset. A recognized 1571 gets an independent readback on ambiguous MFM write status 7. The [1581 fault tests](zpm3-crc.md) cover partial transfers and recovery. The [current application comparison](bios-optimization-integration.md#incremental-zpm3-effect) isolates the effect of this switch. The following studies document the path to these defaults.
 
 The [linked media experiment](zpm3-linked.md) addresses a local finding in ZPM3. A 1571 disk exchange could return cached data from the previous disk when the two directories matched. The opt-in `-media` build checks the drive latch, invalidates the selected drive's buffers and rejects pending writes across detected exchanges. The swap guest checks both payloads and the replacement image. The test notes record the accompanying BCB, hash and console changes, emulator results and hardware limitations.
 

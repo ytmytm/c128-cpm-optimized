@@ -4,7 +4,7 @@ The local `-mfmdir` experiment keeps directory buffers when a recognized
 1571 reports unchanged MFM media. The cost of the M-R probe remains.
 Unknown firmware still takes the existing directory refresh path.
 `-mfm` is the matched control with directory refresh. Both include the
-write fixes below. Production defaults are unchanged.
+write fixes below. The [integrated build](building.md#zpm3-build-selection) now uses this path by default. The results here describe the original experimental images.
 
 [Measurements, build flags and SHA-256 hashes](benchmarks/zpm3-mfmdir.json).
 These are incremental comparisons on local ZPM3. All figures are PAL

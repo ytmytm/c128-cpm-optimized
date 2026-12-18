@@ -1,0 +1,382 @@
+{
+  "baselines": [
+    {
+      "file": "stock-1581.d81",
+      "url": "https://www.zimmers.net/anonftp/pub/cbm/demodisks/c128/cpm.622-5002336.d81.gz",
+      "sha256": "5d803c0222f15cac76a6cfd7a2f15c2db13a99a5489cf1a0ebfb26a024b58819",
+      "size": 819200
+    },
+    {
+      "file": "zpm.d81",
+      "url": "https://www.zimmers.net/anonftp/pub/cpm/sys/c128/system/Commodore_ZPM_System.d81.gz",
+      "sha256": "404d03ec390627eaec79231f6791d1ee4b7e0dbeafcbe29f3d4acd2a41df2fe5",
+      "size": 819200
+    }
+  ],
+  "frequency": 985248,
+  "controls": {
+    "final": {
+      "sha256": "81ef9ac39eb2aa7d71a255fd6e7e5636600c321d21cd34fdede02fbdf87fc338",
+      "zpm3_experiment": "mfmdir",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "y"
+      },
+      "applied_patches": [
+        "const-empty",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    },
+    "off": {
+      "sha256": "e195cd84b7c25991ec1ddedfac026d7b1c47f282e07eb3bb622dd505687a7e7d",
+      "flags": {
+        "OPT_CONST": "y",
+        "OPT_AUXIST": "y",
+        "OPT_GEORAM": "y",
+        "OPT_BANK23": "y",
+        "OPT_MOVE_LDI": "y",
+        "OPT_ADM31": "y",
+        "OPT_PRINTER": "y",
+        "OPT_ZPM3": "n"
+      },
+      "applied_patches": [
+        "const-empty",
+        "bank1-ldi",
+        "adm31-base",
+        "printer-short"
+      ],
+      "tpa60_omits_common_ldi": false
+    },
+    "alloff": {
+      "sha256": "f6fff2e1d772d5feadc5813d697ca545378471c97a0e97736b5b5b9682313621",
+      "flags": {
+        "OPT_CONST": "n",
+        "OPT_AUXIST": "n",
+        "OPT_GEORAM": "n",
+        "OPT_BANK23": "n",
+        "OPT_MOVE_LDI": "n",
+        "OPT_ADM31": "n",
+        "OPT_PRINTER": "n",
+        "OPT_ZPM3": "n"
+      },
+      "applied_patches": [],
+      "tpa60_omits_common_ldi": false
+    }
+  },
+  "applications": {
+    "basic": {
+      "disk": "5686f87b66dc2b75d8060efb6b850fcdc2721c4166f7f2973e8d156e78df97e4",
+      "files": {
+        "TURBO.COM": "4a757cc4571c942b4af0247836d4f926dfb328afec0b36a95a3e98abaec17f0a",
+        "TURBO.MSG": "b252e3b86080936a814c7ce3d3d14874dede662b5dc6e824c4931726e2fe0b2c",
+        "TURBO.OVR": "34a6ee6e5247828917ced2357696435b86419512c072ea8712777ead2cdbee81",
+        "TURBOMSG.OVR": "5b19ba411ade267cc05e85884909d0609ebbf2cb798209ce54df67538ea0239c",
+        "TINST.COM": "4a39b7ccf6d0f35cecdbac57dfc78bf8d3d9547ab06f1d9429db7ff6621bfbe7",
+        "TINST.DTA": "8315874175d3f497591049ca6100c96f6b0b76d3fbb767da92d1b0cc6fd1afb0",
+        "TINST.MSG": "0a6f253064e0cfe09d21c3321bd94a79258c858dba85509d1f7bd5ff966e7d0f",
+        "TINSTMSG.OVR": "b5d396210392059f9bba4444f59a6df8924f20da4253a22fefcfdd673dfc5aef",
+        "TLIST.COM": "77ebcd4533f9d398d56f524656fc6c4c3ac8eee9d128a17adfa1c3b52352db5c",
+        "WS.COM": "b5db13e64903f2a5c71968cf5a2820977979de7b1f9b507e73149a379b338727",
+        "WSMSGS.OVR": "55e6dfa52161d292739dc76b49e2e04c4e2b04c860e4d61646a5667307c480a9",
+        "WSOVLY1.OVR": "00bf1d3f02639afa54362314a461b8c17a64f948c2a51b8254e14ee9561db120",
+        "MAILMRGE.OVR": "f631fe5f3ab16085bbf996ad8c665b0a1e26d7f943777b6fb3860fb0b73b33db",
+        "MBASIC.COM": "4deccfc2cfd2af553cd15ff6ef21d11b97a23b50999d35d4d9cbb4db270fe91f",
+        "README.TXT": "e718f008c23a323cb7c289d7e67a6528565c1ff6ca68d8c1336893101e6a21bb"
+      },
+      "stock": {
+        "original": [
+          22569942,
+          25031489
+        ],
+        "companion": [
+          22551077,
+          25031388
+        ]
+      },
+      "zpm": {
+        "original": [
+          22435606,
+          24618390
+        ],
+        "companion": [
+          22392389,
+          24560514
+        ]
+      },
+      "final": {
+        "original": [
+          16808395,
+          16658784
+        ],
+        "companion": [
+          16770015,
+          16659349
+        ]
+      },
+      "off": {
+        "original": [
+          19652627,
+          20273235
+        ],
+        "companion": [
+          19652617,
+          20273571
+        ]
+      },
+      "alloff": {
+        "original": [
+          19748342,
+          20374501
+        ],
+        "companion": [
+          19748666,
+          20355267
+        ]
+      }
+    },
+    "pascal": {
+      "disk": "1650bc851b2b04f4de377ae5ecd2f202228ffee421ec2b731e58b77704bc234c",
+      "files": {
+        "TURBO.COM": "2850252603c04264914bc7e4e6fcde81f994ad13010318dc0f9f9bdef2e1d65a",
+        "TURBO.MSG": "b252e3b86080936a814c7ce3d3d14874dede662b5dc6e824c4931726e2fe0b2c",
+        "TURBO.OVR": "34a6ee6e5247828917ced2357696435b86419512c072ea8712777ead2cdbee81",
+        "TURBOMSG.OVR": "5b19ba411ade267cc05e85884909d0609ebbf2cb798209ce54df67538ea0239c",
+        "TINST.COM": "4a39b7ccf6d0f35cecdbac57dfc78bf8d3d9547ab06f1d9429db7ff6621bfbe7",
+        "TINST.DTA": "8315874175d3f497591049ca6100c96f6b0b76d3fbb767da92d1b0cc6fd1afb0",
+        "TINST.MSG": "0a6f253064e0cfe09d21c3321bd94a79258c858dba85509d1f7bd5ff966e7d0f",
+        "TINSTMSG.OVR": "b5d396210392059f9bba4444f59a6df8924f20da4253a22fefcfdd673dfc5aef",
+        "TLIST.COM": "77ebcd4533f9d398d56f524656fc6c4c3ac8eee9d128a17adfa1c3b52352db5c",
+        "WS.COM": "b5db13e64903f2a5c71968cf5a2820977979de7b1f9b507e73149a379b338727",
+        "WSMSGS.OVR": "55e6dfa52161d292739dc76b49e2e04c4e2b04c860e4d61646a5667307c480a9",
+        "WSOVLY1.OVR": "00bf1d3f02639afa54362314a461b8c17a64f948c2a51b8254e14ee9561db120",
+        "MAILMRGE.OVR": "f631fe5f3ab16085bbf996ad8c665b0a1e26d7f943777b6fb3860fb0b73b33db",
+        "MBASIC.COM": "4deccfc2cfd2af553cd15ff6ef21d11b97a23b50999d35d4d9cbb4db270fe91f",
+        "README.TXT": "e718f008c23a323cb7c289d7e67a6528565c1ff6ca68d8c1336893101e6a21bb"
+      },
+      "stock": {
+        "original": [
+          20739982,
+          23158422
+        ],
+        "companion": [
+          20600616,
+          22966594
+        ]
+      },
+      "zpm": {
+        "original": [
+          20562234,
+          22687962
+        ],
+        "companion": [
+          20403594,
+          22591972
+        ]
+      },
+      "final": {
+        "original": [
+          14876669,
+          15796141
+        ],
+        "companion": [
+          14838579,
+          15757426
+        ]
+      },
+      "off": {
+        "original": [
+          17486069,
+          18024716
+        ],
+        "companion": [
+          17422864,
+          17986615
+        ]
+      },
+      "alloff": {
+        "original": [
+          17447371,
+          18043907
+        ],
+        "companion": [
+          17384706,
+          17986599
+        ]
+      }
+    },
+    "wordstar": {
+      "disk": "c9fa9b690b1fe4311232593dc2b20c67b5354e8527bdf6be257b05017c70b02b",
+      "files": {
+        "TURBO.COM": "4a757cc4571c942b4af0247836d4f926dfb328afec0b36a95a3e98abaec17f0a",
+        "TURBO.MSG": "b252e3b86080936a814c7ce3d3d14874dede662b5dc6e824c4931726e2fe0b2c",
+        "TURBO.OVR": "34a6ee6e5247828917ced2357696435b86419512c072ea8712777ead2cdbee81",
+        "TURBOMSG.OVR": "5b19ba411ade267cc05e85884909d0609ebbf2cb798209ce54df67538ea0239c",
+        "TINST.COM": "4a39b7ccf6d0f35cecdbac57dfc78bf8d3d9547ab06f1d9429db7ff6621bfbe7",
+        "TINST.DTA": "8315874175d3f497591049ca6100c96f6b0b76d3fbb767da92d1b0cc6fd1afb0",
+        "TINST.MSG": "0a6f253064e0cfe09d21c3321bd94a79258c858dba85509d1f7bd5ff966e7d0f",
+        "TINSTMSG.OVR": "b5d396210392059f9bba4444f59a6df8924f20da4253a22fefcfdd673dfc5aef",
+        "TLIST.COM": "77ebcd4533f9d398d56f524656fc6c4c3ac8eee9d128a17adfa1c3b52352db5c",
+        "WS.COM": "03c966de6f1a7d651dd70a070462aae8303fb95681fab6d6f41008c24149f410",
+        "WSMSGS.OVR": "55e6dfa52161d292739dc76b49e2e04c4e2b04c860e4d61646a5667307c480a9",
+        "WSOVLY1.OVR": "00bf1d3f02639afa54362314a461b8c17a64f948c2a51b8254e14ee9561db120",
+        "MAILMRGE.OVR": "f631fe5f3ab16085bbf996ad8c665b0a1e26d7f943777b6fb3860fb0b73b33db",
+        "MBASIC.COM": "4deccfc2cfd2af553cd15ff6ef21d11b97a23b50999d35d4d9cbb4db270fe91f",
+        "README.TXT": "e718f008c23a323cb7c289d7e67a6528565c1ff6ca68d8c1336893101e6a21bb"
+      },
+      "stock": {
+        "original": [
+          40399910,
+          45380022
+        ],
+        "companion": [
+          40101644,
+          45068095
+        ]
+      },
+      "zpm": {
+        "original": [
+          39948525,
+          44452116
+        ],
+        "companion": [
+          39650461,
+          44158818
+        ]
+      },
+      "final": {
+        "original": [
+          28445215,
+          33098131
+        ],
+        "companion": [
+          28152119,
+          32800336
+        ]
+      },
+      "off": {
+        "original": [
+          32747714,
+          36430695
+        ],
+        "companion": [
+          32492734,
+          36094124
+        ]
+      },
+      "alloff": {
+        "original": [
+          32709008,
+          36430656
+        ],
+        "companion": [
+          32473834,
+          36137678
+        ]
+      }
+    },
+    "type": {
+      "disk": "e1196e70474eebacdc6cafbc7d71e4255795ea7098dbbdb9a7cd94cdde19c52c",
+      "files": {
+        "TURBO.COM": "4a757cc4571c942b4af0247836d4f926dfb328afec0b36a95a3e98abaec17f0a",
+        "TURBO.MSG": "b252e3b86080936a814c7ce3d3d14874dede662b5dc6e824c4931726e2fe0b2c",
+        "TURBO.OVR": "34a6ee6e5247828917ced2357696435b86419512c072ea8712777ead2cdbee81",
+        "TURBOMSG.OVR": "5b19ba411ade267cc05e85884909d0609ebbf2cb798209ce54df67538ea0239c",
+        "TINST.COM": "4a39b7ccf6d0f35cecdbac57dfc78bf8d3d9547ab06f1d9429db7ff6621bfbe7",
+        "TINST.DTA": "8315874175d3f497591049ca6100c96f6b0b76d3fbb767da92d1b0cc6fd1afb0",
+        "TINST.MSG": "0a6f253064e0cfe09d21c3321bd94a79258c858dba85509d1f7bd5ff966e7d0f",
+        "TINSTMSG.OVR": "b5d396210392059f9bba4444f59a6df8924f20da4253a22fefcfdd673dfc5aef",
+        "TLIST.COM": "77ebcd4533f9d398d56f524656fc6c4c3ac8eee9d128a17adfa1c3b52352db5c",
+        "WS.COM": "b5db13e64903f2a5c71968cf5a2820977979de7b1f9b507e73149a379b338727",
+        "WSMSGS.OVR": "55e6dfa52161d292739dc76b49e2e04c4e2b04c860e4d61646a5667307c480a9",
+        "WSOVLY1.OVR": "00bf1d3f02639afa54362314a461b8c17a64f948c2a51b8254e14ee9561db120",
+        "MAILMRGE.OVR": "f631fe5f3ab16085bbf996ad8c665b0a1e26d7f943777b6fb3860fb0b73b33db",
+        "MBASIC.COM": "4deccfc2cfd2af553cd15ff6ef21d11b97a23b50999d35d4d9cbb4db270fe91f",
+        "README.TXT": "e718f008c23a323cb7c289d7e67a6528565c1ff6ca68d8c1336893101e6a21bb"
+      },
+      "stock": {
+        "original": [
+          41760598,
+          44319046
+        ],
+        "companion": [
+          40655019,
+          43117148
+        ]
+      },
+      "zpm": {
+        "original": [
+          38208759,
+          40517701
+        ],
+        "companion": [
+          37122006,
+          39316238
+        ]
+      },
+      "final": {
+        "original": [
+          23229281,
+          24170721
+        ],
+        "companion": [
+          22359283,
+          23248101
+        ]
+      },
+      "off": {
+        "original": [
+          24516268,
+          24813973
+        ],
+        "companion": [
+          23627066,
+          23891680
+        ]
+      },
+      "alloff": {
+        "original": [
+          26073851,
+          26332799
+        ],
+        "companion": [
+          25146222,
+          25423974
+        ]
+      }
+    }
+  },
+  "emulator": "x128 (VICE 3.8 SVN r44935)",
+  "machine": "PAL C128, 128 KiB, 80 columns, original 16 KiB VDC; REU/GeoRAM off",
+  "drives": "1581 true-drive emulation on 8 (OS) and 9 (identical application disk)",
+  "application_hashes": {
+    "TURBO.COM": "4a757cc4571c942b4af0247836d4f926dfb328afec0b36a95a3e98abaec17f0a",
+    "TURBO.MSG": "b252e3b86080936a814c7ce3d3d14874dede662b5dc6e824c4931726e2fe0b2c",
+    "TURBO.OVR": "34a6ee6e5247828917ced2357696435b86419512c072ea8712777ead2cdbee81",
+    "TURBOMSG.OVR": "5b19ba411ade267cc05e85884909d0609ebbf2cb798209ce54df67538ea0239c",
+    "TINST.COM": "4a39b7ccf6d0f35cecdbac57dfc78bf8d3d9547ab06f1d9429db7ff6621bfbe7",
+    "TINST.DTA": "8315874175d3f497591049ca6100c96f6b0b76d3fbb767da92d1b0cc6fd1afb0",
+    "TINST.MSG": "0a6f253064e0cfe09d21c3321bd94a79258c858dba85509d1f7bd5ff966e7d0f",
+    "TINSTMSG.OVR": "b5d396210392059f9bba4444f59a6df8924f20da4253a22fefcfdd673dfc5aef",
+    "TLIST.COM": "77ebcd4533f9d398d56f524656fc6c4c3ac8eee9d128a17adfa1c3b52352db5c",
+    "WS.COM": "b5db13e64903f2a5c71968cf5a2820977979de7b1f9b507e73149a379b338727",
+    "WSMSGS.OVR": "55e6dfa52161d292739dc76b49e2e04c4e2b04c860e4d61646a5667307c480a9",
+    "WSOVLY1.OVR": "00bf1d3f02639afa54362314a461b8c17a64f948c2a51b8254e14ee9561db120",
+    "MAILMRGE.OVR": "f631fe5f3ab16085bbf996ad8c665b0a1e26d7f943777b6fb3860fb0b73b33db",
+    "MBASIC.COM": "4deccfc2cfd2af553cd15ff6ef21d11b97a23b50999d35d4d9cbb4db270fe91f",
+    "README.TXT": "e718f008c23a323cb7c289d7e67a6528565c1ff6ca68d8c1336893101e6a21bb"
+  },
+  "u35_sha256": {
+    "original": "64ed21ad31da2840aa90eab70c6ed4731f63268a1b3c5cf85273e28d6cfa6d4d",
+    "companion": "bf0816574b09cd28b4131b6121e1042dc9695b33f7a5e7e8d1dd5413fd9e11a1"
+  },
+  "key": "Pairs are [first, repeated] in emulated PAL cycles. final = default, off = only OPT_ZPM3=n, alloff = all eight OPT switches n."
+}

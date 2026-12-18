@@ -127,6 +127,24 @@ VDE 2.66 uses WordStar-style commands: **Ctrl-K S** saves and continues editing,
 
 **RAM preload scripts on D81.** From user 0, run `SUBMIT RAM512` for a 512 KiB REU/GeoRAM, `SUBMIT RAMBIG` for a volume of at least 1 MiB, or `SUBMIT RAMN128` for internal N:. The scripts copy selected programs from A:, then use `SETDEF M:,*,A:` (or N:) to search RAM before the current drive and A:. ZCCP builds also set their Z-System path with SETPTH10. The working drive stays unchanged. Scripts refresh named files and preserve other GeoRAM files; they require enough free space and never format the volume. [Contents, capacity and overlay handling](ram-cache.md)
 
+## ZPM3 build selection
+
+`OPT_ZPM3=y` selects the integrated `mfmdir` path. The historical field
+`zpm3_experiment` in the build manifest identifies that path even on
+normal images. The builder checks the original instruction bytes before
+editing private SPR copies and relocates BIOS calls against the linked
+BDOS after GENCPM. The original SPR files stay intact. The optimization
+works with the classic CCP and ZCCP.
+
+The disk-change and verification routines run in bank 0 on 128 KiB,
+GeoRAM and 60K builds. On 256 KiB REU layouts the routines use common
+space to leave room for data buffers. The byte comparison itself stays
+in common memory so it can check DMA in either bank. For 60K the write
+setup and final status wait run in bank 0 around the common transfer
+loop. GENCPM must report the requested TPA before installation.
+See [buffer allocation](performance.md#current-buffer-allocation) for
+the cost of ACIA and REU MOVE.
+
 ## Transient program area
 
 **GENCPM reports `58K TPA` for all 72 release images.** This is the memory layout label. To find the space available to a COM program, read the jump at `$0005` after startup. Take the start of the page containing its destination and subtract `$0100`, where the program loads. ZCCP reserves four pages (1 KiB) for its environment.
@@ -160,7 +178,7 @@ All ACIA-enabled D64, D71 and D81 images include INITACIA and QTERM 4.2g for the
 
 ## Select runtime optimizations
 
-The seven recommended runtime switches all default to **`y`**. Set an individual switch to `n` to use its baseline path; correctness fixes remain part of the BIOS. Hardware-specific switches only take effect in applicable variants.
+The eight recommended runtime switches all default to **`y`**. Set an individual switch to `n` to use its baseline path. Keep `OPT_ZPM3=y` on removable media because it also enables the disk-change safeguards. Hardware-specific switches only take effect in applicable variants.
 
 | Switch | Default | With `y` | With `n` / applicability |
 | --- | --- | --- | --- |
@@ -171,6 +189,7 @@ The seven recommended runtime switches all default to **`y`**. Set an individual
 | `OPT_MOVE_LDI` | `y` | Copy staged bank-1 data in sixteen-LDI bursts. | Retain LDIR. Effective in 58K only; 60K always omits the helper. |
 | `OPT_ADM31` | `y` | Literal-base default terminal entry. | Use the general terminal entry. The public ADM31 entry remains available with either setting. |
 | `OPT_PRINTER` | `y` | Shorter IEC-printer dispatch, removing thirteen banked code bytes. | Retain the baseline dispatch. Applies to both profiles. |
+| `OPT_ZPM3` | `y` | Optimize the ZPM3 buffer list, directory checks and console path. Group native 1581 reads and protect replacement disks. | Restore the previous BDOS and disk paths for comparison. This also disables the [exchange and MFM write fixes](performance.md#changing-floppies). |
 
 ```sh
 make image ACIA=y OPT_AUXIST=n               # Disable only the ACIA status shortcut
@@ -179,11 +198,11 @@ make image GEORAM=y OPT_GEORAM=n             # Use the baseline GeoRAM path
 make family OPT_MOVE_LDI=n                   # Disable the LDI helper throughout the family
 ```
 
-For an all-off control image, specify all seven switches explicitly:
+For an all-off control image, specify all eight switches explicitly:
 
 ```sh
 make image OPT_CONST=n OPT_AUXIST=n OPT_GEORAM=n OPT_BANK23=n \
-    OPT_MOVE_LDI=n OPT_ADM31=n OPT_PRINTER=n
+    OPT_MOVE_LDI=n OPT_ADM31=n OPT_PRINTER=n OPT_ZPM3=n
 ```
 
 For example, `make family OPT_MOVE_LDI=n` rebuilds the release family without that helper. Flags stage selected patches into private build sources; they do not edit `bios/`. Changing them rebuilds the existing image names. Each build records requested flags and applied patches in `build/<variant>/optimizations.json`, effective equates in `CXEQU.LIB`, and assembler listings in `listings/`. Keep different configuration builds sequential and copy images before comparative tests.

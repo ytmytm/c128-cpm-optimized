@@ -4,9 +4,38 @@ For the promoted default-y OPT_* paths, matched all-off controls and both-ROM me
 
 The [real-application comparison](application-performance.md) provides the identified official Commodore CP/M 3.0 and independent ZPM baselines, with absolute times for BASIC, Pascal, WordStar and TYPE. Historical entries below sometimes use “stock” to mean our 128 KiB hardware profile; those are not measurements of the unmodified Commodore system.
 
-The 128 KiB build gives the floppy drives two directory buffers and twenty data buffers. B: through E: share A:'s pools. M: has one private directory buffer and one private data buffer. The 256 KiB build gives the floppy drives the same budget and shares M:'s pair between M: and N:. Both RAM disks present 256-byte records to BDOS. Their buffers occupy system memory even when the optional REU is absent. The entire 128 KiB of expansion memory stays available to N:. In a DF00 SwiftLink build M: is absent. GENCPM gives N: its own pair on the expanded machine.
+## What changed in ZPM3
 
-GENCPM reads the counts in hexadecimal. `NDTARECA = 14` requests twenty data buffers. For N:, the two zero counts and `ODIRDRVN = M`, `ODTADRVN = M` tell the generator which pool to share. The standard BIOS omits the N: drive header, so GENCPM skips those entries. GENCPM reserves space for 256 directory entries on each removable drive so that any of them can mount a PCW 720K disk. A: and B: retain directory hashing. C: through E: use directory scans. The standard REU configuration keeps twenty shared floppy data buffers, and the GeoRAM configuration keeps nineteen. The parameter file is [bios/GENCPM.DAT](../bios/GENCPM.DAT).
+The [application comparison](bios-optimization-integration.md#incremental-zpm3-effect) holds the BIOS switches and ROM fixed while toggling `OPT_ZPM3`. On the original U35, the second BASIC-80 run dropped from 20.58 to 16.91 seconds. TYPE saved only 2.6% because it spends much of the run displaying text.
+
+A directory hash narrows the search for a filename. ZPM3 still needs the directory record to confirm a match. Previously it could discard the directory buffer before checking a name, even on a disk that had stayed in the drive. The new path checks the drive first. A confirmed unchanged disk can satisfy repeated opens and searches directly from RAM. It also compares the buffer list head in the correct byte order, moves a hit to the front with less work and stops a sorted function search once the requested number has been passed. [BDOS analysis](zpm3-review.md)
+
+On native 1581 disks, a consecutive MULTIO read can transfer several BIOS sectors in one Burst command. The BIOS restarts at each 5 KiB head boundary. [Fault injection](zpm3-crc.md) checks recovery after an error within a group. Writes remain individual. The 1571 MFM prototype returned sectors out of order with the factory interleave, so it remains excluded. [MFM formats and results](zpm3-mfmdir.md)
+
+## Changing floppies
+
+Save and close files and let pending writes finish before removing the disk. If the BIOS detects a change it invalidates stale buffers. The directory check can mark the replacement read-only to keep an old file control block from writing its previous disk's block numbers. A second check before physical writes also covers a pending FLUSH. Unsaved changes can be lost when a disk is removed.
+
+Programs should discard old file control blocks, reset the drive with BDOS 37 (`DE=2` for B:) and reopen files. Check CLOSE and FLUSH errors before ejecting. Reads through an already open file and removal during a transfer are still unsafe. These checks rely on tested drive firmware. On 1571 MFM, the BIOS verifies the 310654-05 latch routine before clearing the change flag. Other MFM firmware retains the conservative directory refresh. PCW and GP on a 1581 do not use the 1571 latch.
+
+A verified 1571 write can still report error 7 with DOS 310654-05. For a single sector on recognized firmware the BIOS reads it back and compares every byte with the original DMA buffer in bank 0 or 1. A bad status, mismatched data or changed medium fails the check. The separate [TrackCacheROM results](zpm3-mfmdir.md#bank-1-and-drive-firmware) show the benefit of fixing the drive itself. The README figures use unmodified 1581 drive firmware.
+
+## Current buffer allocation
+
+A: through E: share two directory buffers and a pool of data buffers on both RAM sizes. The default 58K images allocate the following counts.
+
+| Configuration | Data buffers |
+| --- | ---: |
+| REU without ACIA | 20 |
+| REU or no M: with ACIA | 19 |
+| GeoRAM without ACIA | 19 |
+| GeoRAM with ACIA | 18 |
+
+Custom 60K builds subtract two more data buffers. On a 256 KiB build with REU MOVE, the extra driver code uses the same one-buffer allowance as ACIA. Enabling both costs one buffer in total. With 20 entries the data pool holds 20 KiB of native 1 KiB BIOS sectors or 10 KiB of 512-byte MFM sectors.
+
+M: has one private directory buffer and one private data buffer. The 256 KiB build gives the floppy drives the same budget and shares M:'s pair between M: and N:. Both RAM disks present 256-byte records to BDOS. Their buffers occupy system memory even when the optional REU is absent. The entire 128 KiB of expansion memory stays available to N:. In a DF00 SwiftLink build M: is absent. GENCPM gives N: its own pair on the expanded machine.
+
+GENCPM reads the counts in hexadecimal. `NDTARECA = 14` requests twenty data buffers. For N:, the two zero counts and `ODIRDRVN = M`, `ODTADRVN = M` tell the generator which pool to share. The standard BIOS omits the N: drive header, so GENCPM skips those entries. GENCPM reserves space for 256 directory entries on each removable drive so that any of them can mount a PCW 720K disk. A: and B: retain directory hashing. C: through E: use directory scans. Without ACIA or REU MOVE, the standard REU configuration keeps twenty shared floppy data buffers and the GeoRAM configuration keeps nineteen. The parameter file is [bios/GENCPM.DAT](../bios/GENCPM.DAT).
 
 ## What the counts buy
 
@@ -15,6 +44,8 @@ BDOS applications read 128-byte logical records. The D71 BIOS presents 1,024-byt
 The D71 has 128 directory entries of 32 bytes each. Its entire 4 KiB directory fits in four 1 KiB directory buffers. The directory hash helps locate a name. A repeated open of the same file touches a much smaller working set than a scan across many names. RAM disks also need deblocking for their 256-byte records, but a missed buffer there incurs a memory copy. Allocating a large private cache to a RAM disk consumes space that could hold floppy data. The BDOS buffer roles and GENCPM questions are described in sections 3.3 and 5.1 of the [Digital Research CP/M 3 System Guide](https://bitsavers.trailing-edge.com/pdf/digitalResearch/cpm_plus/CPM_Plus_System_Guide_Jan83.pdf).
 
 ## Initial 12 KiB measurements
+
+The following tuning runs predate the integrated ZPM3 path. For current results see the [production report](bios-optimization-integration.md).
 
 VICE x128 3.8 SVN r44935, PAL default, 80-column VDC, true-drive 1571 with DOS 310654-05. The stopwatch measures emulated cycles inside a guest COM program. The first read opens a freshly staged file after boot and console output. The second reopens it and reads the same records. Each lookup opens and closes the same file. Counts include guest BDOS and BIOS overhead. The test program, input file, boot disk template and temporary disk edits were the same for the three integrated configurations.
 
@@ -31,7 +62,7 @@ The current stock console takes 2,011,496 cycles for the same 1,024 printable ch
 
 ## Profile tuning
 
-With the current BIOS memory layout and four floppy directory buffers, the standard build generated successfully with eighteen data buffers and failed at nineteen. The expanded build reached seventeen with private M: and N: buffers. Sharing the two RAM-disk buffers allowed eighteen, and GENCPM rejected nineteen. Both final systems report `58K TPA` in the generated load map. [Exact program space by BIOS and shell](building.md#transient-program-area)
+With the earlier BIOS memory layout and four floppy directory buffers, the standard build generated successfully with eighteen data buffers and failed at nineteen. The expanded build reached seventeen with private M: and N: buffers. Sharing the two RAM-disk buffers allowed eighteen, and GENCPM rejected nineteen. Both final systems report `58K TPA` in the generated load map. [Exact program space by BIOS and shell](building.md#transient-program-area)
 
 The shipped split exchanges two of those four floppy directory buffers for two more 1 KiB data records. With a twenty-record sequential file the second pass fits. Two directory records also leave room to cache one record from each of two active floppy drives.
 

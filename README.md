@@ -1,6 +1,6 @@
 # CP/M Plus for the Commodore 128
 
-I built this version of **CP/M Plus for the Commodore 128** around FastCPM's 80-column console, Winchester R6 disk support and Simeon Cran's ZPM3 BDOS. It runs on the original C128 ROM. My BIOS changes speed up console output, memory copies and RAM-disk transfers, and tune the floppy cache for repeated reads.
+I built this edition around FastCPM’s 80-column console, Winchester R6 disk support and Simeon Cran’s ZPM3. My BIOS and ZPM3 changes reuse cached directory entries and group reads on the 1581. With the original C128 ROM, the four [benchmarks](#measured-speedups) ran **1.37× to 1.83× as fast** as Commodore CP/M 3.0 on the second pass.
 
 - **Boot from any IEC drive 8–11.** The boot disk becomes A:.
 - The **M:** driver automatically detects the size of an REU (128 KiB–16 MiB) or GeoRAM (512 KiB–4 MiB). Choose the matching driver in the filename.
@@ -14,16 +14,16 @@ For faster 80-column output and scrolling, I also offer an optional [optimized C
 
 ## Measured speedups
 
-I compared the 128 KiB REU build with Commodore CP/M 3.0 (28 May 1987, disk 622-5002336) on an emulated 128 KiB C128 with no cartridge attached. The first speedup uses the original ROM. The second includes the ROM upgrade. Both use the same stock baseline.
+I compared the 128 KiB REU build with Commodore CP/M 3.0 (28 May 1987, disk 622-5002336) on an emulated 128 KiB C128 with no cartridge attached. The table shows the **second run** of each task in the same session. The first speedup uses the original ROM. The second includes the ROM upgrade. Both use the same stock baseline.
 
 | Workload | CP/M speedup | With [optimized ROM](https://github.com/ytmytm/c128-z80-rom-optimized) | Stock (s) | Optimized CP/M (s) | CP/M + [optimized ROM](https://github.com/ytmytm/c128-z80-rom-optimized) (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| BASIC-80 file I/O | **1.24×** | **1.24×** | 25.41 | 20.56 | 20.56 |
-| Turbo Pascal compile/run | **1.28×** | **1.29×** | 23.51 | 18.29 | 18.25 |
-| WordStar edit/save | **1.25×** | **1.26×** | 46.06 | 36.92 | 36.62 |
-| TYPE text/scrolling | **1.79×** | **1.86×** | 44.98 | 25.19 | 24.22 |
+| BASIC-80 file I/O | **1.50×** | **1.50×** | 25.41 | 16.91 | 16.91 |
+| Turbo Pascal compile/run | **1.47×** | **1.47×** | 23.51 | 16.03 | 15.99 |
+| WordStar edit/save | **1.37×** | **1.38×** | 46.06 | 33.59 | 33.29 |
+| TYPE text/scrolling | **1.83×** | **1.91×** | 44.98 | 24.53 | 23.60 |
 
-Times include loading and I/O in emulated PAL seconds on VICE x128 3.8 r44935, with 80 columns, 16 KiB VDC and matched true-drive 1581s. [Method, cycles, ZPM comparison and paired-ROM results](docs/bios-optimization-integration.md)
+Times include loading and file I/O in emulated PAL seconds on VICE x128 3.8 r44935, with 80 columns, 16 KiB VDC and matched true-drive 1581s. [First runs, cycles, ZPM3 changes and paired-ROM results](docs/bios-optimization-integration.md)
 
 ![C128 CP/M: D81 boot, REU preload, Pascal, WordStar and SwiftLink](docs/images/c128-cpm-demo.gif)
 
@@ -59,6 +59,8 @@ The BIOS swaps the boot unit with #8; it does not shift the other devices or ski
 For example, without a device #9, B: still refers to #9.
 
 All 72 images use the **58K TPA** layout. The exact space available to a program depends on the BIOS and shell. ZCCP reserves 1 KiB. [Program memory by configuration](docs/building.md#transient-program-area)
+
+**When changing floppies**, save and close files before ejecting. Reset the drive and reopen files on the new disk before writing. The new [ZPM3 media checks](docs/performance.md#changing-floppies) can mark a replacement read-only to protect it from writes through an old file handle.
 
 ## Tools and RAM disks
 

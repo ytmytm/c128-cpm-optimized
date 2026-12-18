@@ -4,7 +4,7 @@ The [directory and open-FCB follow-up](zpm3-mfmdir.md) extends both experimental
 
 The optional `make all suffix=-mfm` experiment extends the ZPM3 stream
 build. The [earlier exchange tests](zpm3-mfm.md) reproduced stale reads
-and writes to the next disk. The default build still has that exposure.
+and writes to the next disk. The [current default](zpm3-mfmdir.md) incorporates the follow-up fixes.
 Keep the original disk inserted until CLOSE and FLUSH succeed. After a
 change use BDOS 37 to reset the drive (DE=2 for B:) and reopen files.
 
